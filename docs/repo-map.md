@@ -32,7 +32,6 @@ What's in each folder, and what each include does. For the file formats see [dat
 | [presets/](../presets) | Toolset presets that fill in creature event scripts: one for normal creatures (`ai_on*`), one for henchmen (`j_ai_on*`) |
 | [seeded_database/](../seeded_database) | SQL dumps of data worked out in advance, about 80 MB. See [Seeded databases](building-and-deploying.md#seeded-databases) |
 | [server/](../server) | Two compose templates. On a live host it also holds the running server, which git ignores |
-| [spec/](../spec) | Two Ruby specs, run by GitHub |
 | [src/](../src) | The module |
 | [templates/](../templates) | Blank `env.2da` and `env_dm.2da` for a live server |
 | [tests/](../tests) | See [testing.md](testing.md) |
@@ -85,7 +84,6 @@ Run these from inside `tools/`, since their paths are relative to it.
 | `*_run_server.*`, `*_stop_server.*`, `win_run_latest_server.bat` | Live server |
 | `mod_desc.txt` | Description shown in the server browser |
 | `pytest.ini`, `.env.sample` | Test settings |
-| `Gemfile`, `Gemfile.lock` | Ruby gems for `spec/` |
 | `.gitignore`, `.gitattributes` | Git settings |
 | `README.md`, `LICENSE.md` | Intro and the AGPL v3 licence |
 

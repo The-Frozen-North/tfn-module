@@ -171,18 +171,12 @@ There are no haks and no custom TLK. `Mod_HakList` and `Mod_CustomTlk` in [modul
 
 | Job | Checks |
 |---|---|
-| `test` | `rspec spec`, the two Ruby specs below |
 | `data` | The Python data tests and a full compile |
 | `engine` | Boots a server in Docker and runs the in-game suites |
 
-`data` and `engine` are new and described in [testing.md](testing.md).
+Both are described in [testing.md](testing.md).
 
-The Ruby specs:
-
-- [areas_spec.rb](../spec/features/areas_spec.rb) checks that area variables named `random`, `random1` and so on point to an encounter in `src/ute`. That's all. It doesn't check `random1_spawn1`, events, links or scripts.
-- [scripts_spec.rb](../spec/features/scripts_spec.rb) compiles every script with the Linux nwnsc and expects exit code 0. Until December 2026 it ended in `expect(scripts_compiled)` with no matcher, which can never fail, so older green builds say nothing about whether the scripts compiled.
-
-The Linux nwnsc won't create folders, and it adds the source path to the output path. `-b spec_output src/nss/x.nss` writes to `spec_output/src/nss/x.ncs`. That's why the spec makes `spec_output` and changes to `src/nss` first.
+The Linux nwnsc won't create folders, and it adds the source path to the output path. `-b out src/nss/x.nss` writes to `out/src/nss/x.ncs`. So make the folder first, then run it from `src/nss` with bare file names.
 
 ## Known problems in the scripts
 

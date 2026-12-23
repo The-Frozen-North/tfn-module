@@ -16,21 +16,6 @@ on:
     branches: [ master ]
 
 jobs:
-  test:
-
-    runs-on: ubuntu-latest
-
-    steps:
-      - uses: actions/checkout@v3
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: '3.1'
-      - name: Install dependencies
-        run: bundle install
-      - name: Run tests
-        run: rspec spec
-
   data:
     # Data checks, golden snapshots and a full compile. Needs no game files.
     runs-on: ubuntu-latest

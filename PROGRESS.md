@@ -11,7 +11,7 @@ Phase 1, safety net. See the [refactor plan](docs/plans/refactor-plan.md) and th
 - 2026-12-22: data tests, golden snapshots and baselines for everything in `src/`, plus a full compile check. Six deliberately broken files were all caught.
 - 2026-12-22: engine tests on a real server in Docker with fake players. Ten suites, 2,622 checks passing, nine known bugs recorded.
 - 2026-12-22: `CLAUDE.md`, the docs and both plans.
-- 2026-12-22: CI jobs for both kinds of test. The old compile check in `spec/` could never fail and never compiled anything on Linux. Both are fixed.
+- 2026-12-22: CI jobs for both kinds of test. The old Ruby tests in `spec/` are gone, since the data tests cover both of them.
 
 No game files have changed yet.
 

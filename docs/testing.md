@@ -94,4 +94,4 @@ void main()
 
 ## CI
 
-[build.yml](../.github/workflows/build.yml) runs three jobs on every push to master and every pull request: the older Ruby specs, the data tests and the engine tests. The server log is attached to each engine run.
+[build.yml](../.github/workflows/build.yml) runs the data tests and the engine tests on every push to master and every pull request. The server log is attached to each engine run.
