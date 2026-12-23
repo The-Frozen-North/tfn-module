@@ -2,13 +2,15 @@
 #include "inc_test"
 #include "util_i_csvlists"
 
-void main()
+// Rows from i on, a batch per script call. All of them at once is right at the
+// game's instruction limit, so it would only fail some of the time.
+void Rows(int i)
 {
+    int nEnd = i + 100;
     object oModule = GetModule();
     string sQuests = GetLocalString(oModule, "quests"), sBounties = GetLocalString(oModule, "bounties");
-    int i;
-    string sKind = Get2DAString("tfn_tests", "Kind", 0);
-    while (sKind != "")
+    string sKind = Get2DAString("tfn_tests", "Kind", i);
+    while (sKind != "" && i < nEnd)
     {
         string sName = Get2DAString("tfn_tests", "Name", i);
         if (sKind == "area")
@@ -25,6 +27,13 @@ void main()
             Check(GetIsObjectValid(GetObjectByTag(sName)), "store " + sName + " exists");
         sKind = Get2DAString("tfn_tests", "Kind", ++i);
     }
+    if (sKind != "")
+    {
+        DelayCommand(0.1, Rows(i));
+        return;
+    }
     Check(i > 100, "the test list was read");
     EndSuite();
 }
+
+void main() { Rows(0); }

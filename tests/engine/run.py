@@ -170,6 +170,9 @@ def report(lines, suites):
         if suite not in ended:
             bad.append(suite)
             print(f"FAIL  {suite}: never finished. It crashed, hit an error, or didn't call EndSuite().")
+    if bad and os.environ.get("GITHUB_ACTIONS"):  # shows up on the run's summary page
+        for r in bad[:10]:
+            print("::error::" + (f"{r}: never finished" if isinstance(r, str) else f"{r[1]}: {r[2]}"))
     count = {k: sum(r[0] == k for r in results) for k in ("PASS", "KNOWN")}
     print(f"\n{count['PASS']} passed, {len(bad)} failed, {count['KNOWN']} known bugs, {len(suites)} suites")
     if bad:
