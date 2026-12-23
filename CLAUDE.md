@@ -1,0 +1,72 @@
+# The Frozen North: guide for AI sessions
+
+A Neverwinter Nights: Enhanced Edition persistent world. The server is live with players, and their characters and saved data have to keep working after every change.
+
+Read [PROGRESS.md](PROGRESS.md) first, and update it before you stop.
+
+## Rules that protect players
+
+- Saved names are frozen: quest tags, stage numbers, journal tags and every key in [docs/persistence.md](docs/persistence.md). Renaming one silently loses player data, so a rename needs a migration.
+- Don't change gameplay as a side effect of a refactor. If a test in `tests/golden` changes, say what changed and why.
+- Leave AI and combat behaviour alone. It has no tests, on purpose, so nothing will catch a mistake there.
+- Never commit `.env`, `env.2da`, server configs, `.mod` or `.ncs` files.
+- This repo is public. If you find something a player could abuse, tell the maintainer directly. Keep it out of docs, tests, commit messages, issues and pull requests until it's fixed on the live server.
+- Back up the live databases before deploying anything that touches saved data.
+
+## Before you edit
+
+- Big files: `src/git` is 362 MB and one file is 17 MB. `src/dlg` files run to thousands of lines. Search them or load them with Python. Don't open them whole.
+- Most dialogue text isn't in the repo. A node with only an `id` points into the game's own `dialog.tlk`.
+- More than half of `src/nss` came from somewhere else (`nw_`, `x0_`, `x2_`, `x3_`, `70_`, `nwnx_`, `j_`, `util_` and others). Check [docs/vendored-code.md](docs/vendored-code.md) before editing one.
+- Systems are driven by local variables that shared scripts read by name. A typo does nothing and reports nothing. Search `src/nss` for the exact name before you use it.
+- `area_init` deletes most placed creatures at start-up and `area_refresh` makes them again from the blueprint. Variables you put on one placed copy can be lost. See [areas and spawns](docs/systems/areas-and-spawns.md).
+- Script, blueprint and dialogue names are 16 characters at most, lower case.
+- Edit `.json` files with small text changes that keep the existing formatting, so the diff stays readable. See [docs/data-format.md](docs/data-format.md).
+
+## Check your work
+
+```
+python -m pytest                              # data, golden and compile checks, about a minute
+python tests/engine/run.py                    # packs the module and tests it on a real server in Docker
+python tests/engine/run.py --no-pack test_xp  # one suite, when only the test changed
+```
+
+Run pytest after any change. Run the engine tests too if you touched quests, loot, XP, gold, saving, spawns or start-up. Setup is in [docs/testing.md](docs/testing.md).
+
+- Every bug fix gets a check that fails without it.
+- `tests/baselines` lists problems we already know about. When you fix one, run `python -m pytest --update-baselines` and check that the list only got shorter.
+- A `KnownBug` check in `tests/engine/nss` fails once someone fixes the bug. Change it to `Check` then.
+
+## Where things are
+
+| Topic | Doc |
+|---|---|
+| Every folder, every `inc_` file | [docs/repo-map.md](docs/repo-map.md) |
+| Names, prefixes, NWScript traps | [docs/conventions.md](docs/conventions.md) |
+| Packing, dev server, seeding, CI | [docs/building-and-deploying.md](docs/building-and-deploying.md) |
+| JSON format of game files | [docs/data-format.md](docs/data-format.md) |
+| Everything we save | [docs/persistence.md](docs/persistence.md) |
+| Code from elsewhere | [docs/vendored-code.md](docs/vendored-code.md) |
+| Quests and bounties | [docs/systems/quests.md](docs/systems/quests.md) |
+| Conversations | [docs/systems/dialogue.md](docs/systems/dialogue.md) |
+| Loot and treasure | [docs/systems/loot.md](docs/systems/loot.md) |
+| XP, rested XP, gold | [docs/systems/xp-and-gold.md](docs/systems/xp-and-gold.md) |
+| Shops and items | [docs/systems/merchants-and-items.md](docs/systems/merchants-and-items.md) |
+| What happens when the server starts | [docs/systems/module-startup.md](docs/systems/module-startup.md) |
+| Areas, spawns, events | [docs/systems/areas-and-spawns.md](docs/systems/areas-and-spawns.md) |
+| Treasure maps, random adventurers | [docs/systems/treasure-maps-and-adventurers.md](docs/systems/treasure-maps-and-adventurers.md) |
+| Henchmen, followers, pets | [docs/systems/henchmen-and-followers.md](docs/systems/henchmen-and-followers.md) |
+| Login, death, rest, logout | [docs/systems/player-lifecycle.md](docs/systems/player-lifecycle.md) |
+| Player houses | [docs/systems/housing.md](docs/systems/housing.md) |
+| Creature AI | [docs/systems/creature-ai.md](docs/systems/creature-ai.md) |
+| Spells, feats, combat | [docs/systems/spells-and-combat.md](docs/systems/spells-and-combat.md) |
+| Windows, chat commands, webhooks | [docs/systems/ui.md](docs/systems/ui.md) |
+| Bugs we know about | [docs/known-bugs.md](docs/known-bugs.md) |
+| Plans | [refactor](docs/plans/refactor-plan.md), [tests](docs/plans/test-plan.md) |
+
+## Style
+
+- Match the file you're in. New code: small functions that take plain values, with the reading and writing of objects and databases kept in a thin outer function. Those are the ones we can test.
+- Per-player state goes through `SQLocalsPlayer_*`. A local variable on a PC is gone after they log out.
+- Stay close to vanilla NWN: level cap 12, no haks, tough fights, rarity in place of nerfs.
+- Text players read is casual and plain.
