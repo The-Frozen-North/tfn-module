@@ -10,6 +10,8 @@ The server is hosted 24/7. Look for "The Frozen North" in the server column.
 
 Working on the code? Start with [CLAUDE.md](CLAUDE.md), which maps out the docs, and [docs/testing.md](docs/testing.md) for the tests.
 
+For a separate AI-enabled test world, see the [optional Role Weaver integration](integrations/roleweaver/README.md).
+
 Feel free to hop in to the [Discord](https://discord.gg/qKqRUDZ) if you have any questions.
 
 # License
