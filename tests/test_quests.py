@@ -63,3 +63,48 @@ def test_dialogue_quest_hooks_match_a_speaker(facts, baseline):
             have = slots.get(tfn.resref(name), set())
             baseline("hook_speakers", name, {f"no speaker has quest{slot} for {script}"
                                              for script, slot, _ in fact["hooks"] if int(slot) not in have})
+
+
+SCRIPT_QUEST_CALLS = [
+    # (pattern, what it does). Group 1 is the tag, group 2 the stage if there is one.
+    (r'\b(?:Get|Set)QuestEntry\s*\([^,;()]*,\s*"([^"]*)"\s*(?:,\s*(\d+)\s*)?\)', "quest call"),
+    (r'\bGetQuestEntry\s*\([^,;()]*,\s*"([^"]*)"\s*\)\s*(?:==|!=|>=|<)\s*(\d+)', "stage comparison"),
+    (r'\b(?:Add|Remove)JournalQuestEntry\s*\(\s*"([^"]*)"\s*(?:,\s*(\d+))?', "journal call"),
+    (r'"(\d\d?)_([qb]_[a-z0-9_]+)"', "stage string"),
+]
+
+
+def quest_references(text):
+    """[(tag, stage or None, kind)] for every quest a script names in a literal."""
+    import re
+    found = []
+    for pattern, kind in SCRIPT_QUEST_CALLS:
+        for m in re.finditer(pattern, text):
+            if kind == "stage string":
+                found.append((m[2], int(m[1]), kind))
+            else:
+                found.append((m[1], int(m[2]) if m[2] else None, kind))
+    return found
+
+
+@pytest.mark.parametrize("path", [p for p in tfn.files("nss") if not tfn.VENDORED.match(p.stem)],
+                         ids=lambda p: p.stem)
+def test_scripts_name_real_quests(path, baseline):
+    found = []
+    for tag, stage, kind in quest_references(tfn.script(path)):
+        if tag not in JOURNAL:
+            found.append(f"{kind} names missing journal quest {tag!r}")
+        elif stage and stage not in JOURNAL[tag]["stages"]:
+            found.append(f"{kind} uses stage {stage} of {tag}, which it doesn't have")
+    baseline("script_quest_references", path.name, found)
+
+
+def test_quest_reference_patterns():
+    """Guards the patterns above against silently matching nothing."""
+    text = '''
+        if (GetQuestEntry(oPC, "q_a") == 3) SetQuestEntry(oPC, "q_b", 2);
+        AddJournalQuestEntry("q_c", 4, oPC); SetLocalString(OBJECT_SELF, "quest1", "05_b_d");
+    '''
+    assert sorted(quest_references(text), key=str) == sorted([
+        ("q_a", None, "quest call"), ("q_a", 3, "stage comparison"), ("q_b", 2, "quest call"),
+        ("q_c", 4, "journal call"), ("b_d", 5, "stage string")], key=str)

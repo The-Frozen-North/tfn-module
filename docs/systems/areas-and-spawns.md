@@ -42,7 +42,7 @@ The counter adds `refresh_speed` every 6 seconds and the area cleans at 600, so 
 | Variable | Type | Meaning |
 |---|---|---|
 | `cr` | int | Area CR. Drives loot, locks, traps, treasure maps and adventurer level |
-| `climate` | string | Overrides the climate guessed from name and tileset |
+| `climate` | string | Overrides the climate guessed from name and tileset. One of `moderate`, `highland`, `polar`, `desert` or `jungle`. Live areas that are outdoors and above ground need one, or they never get weather; `tests/test_areas.py` checks this |
 | `explored` | int | 1 reveals the whole minimap |
 | `underdark` | int | 1 disables the minimap. Set by [init_ud](../../src/nss/init_ud.nss) |
 | `horse` | int | 1 allows riding. Placeable loot drops to 30% |

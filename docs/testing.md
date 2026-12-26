@@ -26,7 +26,8 @@ python -m pytest
 |---|---|
 | `test_data.py` | Every file in `src/`: names, types, and that each script, conversation, creature and item it mentions exists |
 | `test_scripts.py` | Variables nobody reads, items and scripts that code asks for but nobody made |
-| `test_quests.py` | Stages a player can't reach, dialogue hooks pointing at empty quest slots |
+| `test_quests.py` | Stages a player can't reach, dialogue hooks pointing at empty quest slots, quests and stages that scripts name but the journal doesn't have |
+| `test_areas.py` | Live areas without a loading screen, outdoor areas without a climate, and a module area list that would stop the module loading |
 | `test_persistence.py` | Every name we save data under is unchanged and listed in [persistence.md](persistence.md) |
 | `test_golden.py` | Snapshots of quest steps, rewards, shop stock, area settings and balance numbers |
 | `test_compile.py` | Every script compiles |
