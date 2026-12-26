@@ -8,6 +8,7 @@ to create a separate module and matching service data from current source.
 
 | File | Purpose |
 | --- | --- |
+| `automate.py` and the two root launchers | Check prerequisites, fetch the pinned Add-on, run the build and create a new offline service configuration |
 | `stage.py` | Copy the module sources to a fresh workspace, overlay the matching NWNX headers and pack the native module |
 | `build.py` | Call the pinned full-world converter, configure the three trusted treasure handlers, optionally attach the new adventurer scripts and verify the output |
 | `translate.py` | Wrap eligible dialogue conditions, keep unknown links native and check the dialogue graph, scripts and parameters |
@@ -48,7 +49,7 @@ matched the original input, but 92 compiled scripts differed. Validate the
 new build in game before deploying. Never substitute a new hash in the
 reference file to force a match.
 
-Using the variables from the build guide, point `$native` at the original
+Using the variables from the [manual build](README.md#manual-build-for-maintainers), point `$native` at the original
 TFN source checkout containing its original `.build/modules/TFN.mod`.
 Use new output paths for the following commands.
 
@@ -78,6 +79,14 @@ namespace belongs to an existing world.
 - 45,118 resources in the final module. No server vault, chat history, player
   data, saved characters, credentials, live configuration, database or compiled
   game file is distributed through this patch.
+
+## Test the launchers
+
+Run `python -m unittest discover -s integrations/roleweaver/tests -b` from the
+repository root for the offline tests. They cover argument validation, missing
+dialogue data, failure handling and configuration. They need no game files.
+For a full test use the [one-command build](README.md#build-with-one-command)
+on each platform and verify the module, configuration and seed together.
 
 ## Staging acceptance
 

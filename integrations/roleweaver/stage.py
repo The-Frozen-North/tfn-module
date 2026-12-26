@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 
-def stage(repo, includes, out):
+def check_headers(repo, includes):
     src = repo / "src"
     # Overlay the official NWNX include set, retaining TFN's legacy includes
     # that have no replacement. The converter rejects legacy ABI in bytecode.
@@ -21,6 +21,12 @@ def stage(repo, includes, out):
     missing = sorted(name for name in required if not (includes / name).is_file())
     if not names or missing:
         raise ValueError("Check NWNX and nwscript.nss headers: " + str(missing))
+    return names
+
+
+def stage(repo, includes, out):
+    names = check_headers(repo, includes)
+    src = repo / "src"
     if any(
         out == folder or folder in out.parents
         for folder in (src, repo / "nwn-base-scripts", includes)
@@ -36,6 +42,22 @@ def stage(repo, includes, out):
     for name in names:
         shutil.copyfile(includes / name, out / "src/nss" / name)
     print("Staged", len(names), "matching NWNX headers", flush=True)
+
+
+def tool_paths(repo):
+    win = os.name == "nt"
+    if not win and not sys.platform.startswith("linux"):
+        raise ValueError("Use stage.py --stage-only and local tools on this platform")
+    tools = repo / "tools" / ("win" if win else "linux")
+    suffix = ".exe" if win else ""
+    utils = tools / ("neverwinter64" if win else "neverwinter")
+    nasher = tools / "nasher" / ("nasher" + suffix)
+    compiler = tools / "nwnsc" / ("nwnsc" + suffix)
+    return (
+        nasher,
+        compiler,
+        {name: utils / f"nwn_{name}{suffix}" for name in ("erf", "gff", "tlk")},
+    )
 
 
 def main():
@@ -55,17 +77,8 @@ def main():
     stage(repo, includes, out)
     if args.stage_only:
         return
-    win = os.name == "nt"
-    if not win and not sys.platform.startswith("linux"):
-        parser.error("Use --stage-only and local tools on this platform")
-    tools = repo / "tools" / ("win" if win else "linux")
-    suffix = ".exe" if win else ""
-    utils = tools / ("neverwinter64" if win else "neverwinter")
-    nasher = tools / "nasher" / ("nasher" + suffix)
-    options = [
-        f"--{name}Util:{utils}/nwn_{name}{suffix}" for name in ("erf", "gff", "tlk")
-    ]
-    compiler = tools / "nwnsc" / ("nwnsc" + suffix)
+    nasher, compiler, utilities = tool_paths(repo)
+    options = [f"--{name}Util:{tool}" for name, tool in utilities.items()]
     (out / ".build/modules").mkdir(parents=True, exist_ok=True)
     subprocess.run(
         [

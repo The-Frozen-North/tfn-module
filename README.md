@@ -10,7 +10,7 @@ The server is hosted 24/7. Look for "The Frozen North" in the server column.
 
 Working on the code? Start with [CLAUDE.md](CLAUDE.md), which maps out the docs, and [docs/testing.md](docs/testing.md) for the tests.
 
-For a separate AI-enabled test world, see the [optional Role Weaver integration](integrations/roleweaver/README.md).
+The standard build still produces `TFN.mod`. To build a separate AI-enabled copy, run `win_build_roleweaver.bat` on Windows or `./linux_build_roleweaver.sh` on Linux. See the [Role Weaver setup guide](integrations/roleweaver/README.md) for prerequisites and options.
 
 Feel free to hop in to the [Discord](https://discord.gg/qKqRUDZ) if you have any questions.
 
