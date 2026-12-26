@@ -38,6 +38,24 @@ def context(value):
     return value
 
 
+def opened(entries, value):
+    """What an NPC will tell this speaker, going by the quests in the journal the game sent.
+
+    An entry with a quest needs that quest there, and the journal text in it if it names some.
+    """
+    quests = [q for q in value.get("quests", []) if isinstance(q, dict)]
+    return [
+        entry["lore"]
+        for entry in entries
+        if "quest" not in entry
+        or any(
+            q.get("name") == entry["quest"]
+            and entry.get("journal", "") in q.get("journal", "")
+            for q in quests
+        )
+    ]
+
+
 def facts(value):
     """Only this listener's authorized narrative facts go to the lore reviewer."""
     value = context(value)

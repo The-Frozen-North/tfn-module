@@ -59,6 +59,8 @@ They can't pick up, hand over or trade items, and they won't list what's in a ch
 
 Ask a henchman you hired, or your familiar, what to do next and they'll go by your journal. They get the name and current entry of each unfinished quest and bounty you have, so they can't spoil later stages. With a very full journal, the last ones are sent by name only.
 
+They open up more to whoever hired them. Daelan, Linu, Sharwyn and Tomi go by their personal quests: once you've heard the tale they'll talk about it freely, and once you've brought back what they lost they'll tell you the rest of their past. The other henchmen tell theirs to anyone who hired them. If your journal is so full that entries go by name only, the last part stays shut until there's room.
+
 They only read it. Taking a quest, handing it in and getting the reward still happen in the normal conversations. A henchman nobody hired, or one hired by someone else, doesn't see your journal.
 
 ### Familiars
@@ -100,7 +102,7 @@ The game makes the list of things that can be done and checks it again before do
 | [rw_item_ai](../../src/nss/rw_item_ai.nss), [rw_supplies](../../src/nss/rw_supplies.nss) | Using their own potions and kits |
 | [rw_health](../../src/nss/rw_health.nss) | Tells the dashboard which NWNX plugins are loaded |
 | [run.py](../../roleweaver/run.py) | Reads the settings, loads the personalities, starts the service |
-| [npcs.json](../../roleweaver/npcs.json) | The personalities. `world` and `guidance` are for everyone, and a group like `henchmen` for whoever is in it |
+| [npcs.json](../../roleweaver/npcs.json) | The personalities. `world` and `guidance` are for everyone, and a group like `henchmen` for whoever is in it. `opens_up` is what someone only tells whoever hired them |
 | `roleweaver/` | Role Weaver's service. Plain Python, nothing to install |
 
 The service runs outside the game because NWScript would freeze the server while it waited for an AI.
@@ -128,5 +130,13 @@ What a player says to an NPC goes to whichever AI you set up, with the names of 
 1. Check that their tag and resref are the same, and that there's only one of them in the world.
 2. Add the resref to `RW_NPCS` in `rw_settings`.
 3. Add a personality to `npcs.json`. Leave out `group` for anyone who isn't for hire.
+
+### Writing a good one
+
+- `lore` is what they know and who they are. Give them people, places and opinions, since that's what players ask about. An answer can only be as good as what's in here, and the AI makes things up to fill the gaps.
+- `opens_up` is a list of stories for whoever hired them. An entry with only `lore` is always open. One with `quest` needs that quest in the player's journal, by its journal name, and `journal` is a piece of text the entry has to contain. The AI isn't given a story that's still shut, so nobody can trick it out of them. They have no effect for NPCs nobody can hire.
+- `world` is common knowledge, and familiars get it too. Keep it to what people say in the street. Players are at different points in the story, so don't write what happens later or who is behind the plague.
+- Lore, guidance and the others are cut at 6,000 characters each once the group's text is added. The tests fail if that happens.
+- Use your own words. The game's dialogue isn't ours to copy.
 
 `tests/test_roleweaver.py` fails if someone is in one place and not the other. Every NPC on the list sends a small update once a second, so try it on the dev server before adding dozens.

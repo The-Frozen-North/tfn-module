@@ -13,6 +13,7 @@ Phase 1, safety net. See the [refactor plan](docs/plans/refactor-plan.md) and th
 - 2026-12-22: `CLAUDE.md`, the docs and both plans.
 - 2026-12-22: CI jobs for both kinds of test. The old Ruby tests in `spec/` are gone, since the data tests cover both of them.
 - 2026-12-25: on branch `pr-882`, [Role Weaver](docs/systems/roleweaver.md) is part of the module, so NPCs can talk with AI. The 12 henchmen and players' familiars use it. They can wave, bow and salute, and whoever hired a henchman can ask about the quests in their journal. `TFN_ROLEWEAVER=y` turns it on, and it's off by default. It's Role Weaver's own code, brought in as `rw_*` scripts and the `roleweaver` folder. The service is nearly untouched and the scripts are cut down a lot. It replaces PR 882's separate module and its eight new characters. This is the first change to game scripts: a line in `on_mod_load`, a branch in `on_nwnx_chat` and the `rw_*` scripts. No areas, dialogue or blueprints changed. Tested with it on, using a fake player and a local model. A real player typing in chat hasn't been tested yet.
+- 2026-12-26: much more for the talking NPCs to go on, in `roleweaver/npcs.json`. There's common knowledge about Neverwinter and the North, and each henchman has a past, opinions and thoughts about the others, taken from their own dialogue. Some stories they only tell whoever hired them, and four henchmen go by how far the player is in their personal quest. Familiars know the common knowledge too. Only the service changed, no game scripts. Tried on all 12 with a local model.
 
 ## Next
 

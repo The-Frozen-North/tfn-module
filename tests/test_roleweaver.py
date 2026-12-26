@@ -9,7 +9,7 @@ import pytest
 import tfn
 
 sys.path.insert(0, str(tfn.ROOT))
-from roleweaver import actions, inventory, provider, run  # noqa: E402
+from roleweaver import actions, inventory, provider, run, story  # noqa: E402
 from roleweaver.service import Service  # noqa: E402
 
 QWEN = {"ROLEWEAVER_URL": "http://192.168.1.5:8080/v1", "ROLEWEAVER_MODEL": "m", "ROLEWEAVER_API_KEY": "k"}
@@ -203,6 +203,42 @@ def test_a_hired_henchman_knows_they_are_hired(app, monkeypatch):
     assert "already hired you" in json.dumps(prompts)
 
 
+def tale(npc, stage):
+    """The personal quest an NPC opens up about, as the game sends it at that stage."""
+    name = next(o["quest"] for o in run.opens_up()[npc] if "quest" in o)
+    quests = json.loads((tfn.ROOT / "src/jrl/module.jrl.json").read_text(encoding="utf-8"))["Categories"]["value"]
+    entries = next(q["EntryList"]["value"] for q in quests if q["Name"]["value"].get("0") == name)
+    return dict(STORY, quests=[dict(name=name, journal=entries[stage - 1]["Text"]["value"]["0"])])
+
+
+@pytest.mark.parametrize("npc", ["hen_daelan", "hen_linu", "hen_sharwyn", "hen_tomi"])
+def test_personal_quests_open_up_one_story_at_a_time(npc):
+    stories = run.opens_up()[npc]
+    assert [len(story.opened(stories, s)) for s in (STORY, tale(npc, 1), tale(npc, 2))] == [1, 2, 3]
+
+
+def test_a_henchman_only_opens_up_to_whoever_hired_them(app, monkeypatch):
+    hired = {"player_companion": 1, "party_owner_key": "SECRETKEY:Arlen Moss"}
+    first, told, last = (o["lore"] for o in run.opens_up()["hen_tomi"])
+
+    def heard(**extra):
+        prompt = "".join(m["content"] for m in say(app, "Got a story?", monkeypatch, "Aye.", **extra)[0][-1])
+        return [json.dumps(text)[1:-1] in prompt for text in (first, told, last)]
+
+    assert heard() == heard(story=tale("hen_tomi", 2)) == [False, False, False]
+    assert heard(state=hired, story=STORY) == [True, False, False]
+    assert heard(state=hired, story=tale("hen_tomi", 1)) == [True, True, False]
+    assert heard(state=hired, story=tale("hen_tomi", 2)) == [True, True, True]
+
+
+def test_nothing_gets_cut_off_when_it_is_saved(app):
+    lore, rows = run.profiles()
+    assert app.store.world_lore() == lore
+    for row in rows:
+        saved = app.store.get(row["id"])
+        assert {k: saved[k] for k in row} == row
+
+
 def test_the_journal_is_only_read_for_the_leader_and_never_written():
     chat = (tfn.NSS / "rw_chat_inc.nss").read_text(encoding="utf-8")
     assert chat.index("if(RWLeader(npc)==speaker)") < chat.index("RWStory(speaker)")
@@ -239,7 +275,7 @@ def test_familiars_talk_remember_and_follow(app, monkeypatch):
     prompts, sent = pet(app, "Quoth, I like purple. Come along.", monkeypatch,
                         '{"speech": "Right behind you.", "action": "companion:follow"}', story=STORY)
     assert [(c["text"], c["action"], c["object"]) for c in sent] == [("Right behind you.", "companion:follow", "c3")]
-    assert "sardonic" in prompts and "Lysanna" in prompts
+    assert "sardonic" in prompts and "Lysanna" in prompts and "Wailing Death" in prompts
     assert "SECRETKEY" not in prompts and "Arlen" not in prompts
     assert "cpinv:" not in prompts and "cpvisit:" not in prompts
     stay = '{"speech": "Purple.", "action": ""}'

@@ -376,6 +376,7 @@ class CompanionService(CompanionVisitService, CompanionAdminService):
                         voice=companion_preferences.voice(
                             profile.get("voice", ""), preference
                         ),
+                        world_lore="" if guest else self.store.world_lore(),
                         perception=view,
                         heard_speech=heard,
                         inventory=cargo,

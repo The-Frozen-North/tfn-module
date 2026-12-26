@@ -53,6 +53,11 @@ HIRED = (
     "journal with you, so when they ask what to do or what they are working on, answer from it by name."
 )
 
+OPENS_UP = (
+    "This speaker has earned it, so you may tell it, a piece at a time, when they ask or it fits the moment. "
+    "It overrides any reluctance about the same subject in your profile."
+)
+
 
 class Service(
     CompanionService,
@@ -101,6 +106,7 @@ class Service(
         self.set_setting("name_privacy_cutoff", self.name_privacy_cutoff)
         self.control_sessions = self.setting("control_sessions", {})
         self.startup_auto = self.setting("startup_auto", True)
+        self.opens_up = self.setting("tfn_opens_up", {})  # From npcs.json, see run.py
         self.suppressed_session = self.setting("suppressed_session", "")
         self.world_session = ""
         self.dms = {}
@@ -839,6 +845,10 @@ class Service(
             # this they go by their profile and think they're still waiting for work.
             if profile["story"] and state.get("player_companion"):
                 profile["story"] = dict(profile["story"], companion_relationship=HIRED)
+                profile["access_lore"] = profile["access_lore"] + [
+                    dict(title="What you will tell this speaker", text=text, disclosure=OPENS_UP)
+                    for text in story.opened(self.opens_up.get(npc, []), profile["story"])
+                ]
             mode = (
                 self.action_config["npcs"]
                 .get(npc, {})

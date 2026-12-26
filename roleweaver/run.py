@@ -72,12 +72,21 @@ def settings(env):
     return config
 
 
+def load():
+    return json.loads((HERE / "npcs.json").read_text(encoding="utf-8"))
+
+
+def opens_up():
+    """What each NPC only tells whoever hired them. Kept out of the profile so strangers can't get it."""
+    return {key: npc["opens_up"] for key, npc in load()["npcs"].items() if npc.get("opens_up")}
+
+
 def profiles():
     """World lore for everyone, and one profile per NPC with its group's text mixed in."""
-    data = json.loads((HERE / "npcs.json").read_text(encoding="utf-8"))
+    data = load()
     rows = []
     for key, npc in data["npcs"].items():
-        text = {k: v for k, v in npc.items() if k != "group"}
+        text = {k: v for k, v in npc.items() if k not in ("group", "opens_up")}
         group = data["groups"][npc["group"]] if "group" in npc else {}
         for part in ("lore", "guidance"):
             pieces = (text.get(part), group.get(part), data["guidance"] if part == "guidance" else "")
@@ -108,6 +117,8 @@ def seed(app):
         if saved.get(key, first) == first:
             saved[key] = actions.policy(dict(first, enabled=True, gestures=list(actions.GESTURES)), points)
     app.persist_actions()
+    app.opens_up = opens_up()
+    app.set_setting("tfn_opens_up", app.opens_up)
     app.set_setting("tfn_seed", dict({row["id"]: row for row in rows}, lore=lore))
 
 
