@@ -683,6 +683,9 @@ void main()
    SetEventScript(GetModule(), EVENT_SCRIPT_MODULE_ON_PLAYER_GUIEVENT, "on_guiselect");
    SetEventScript(GetModule(), EVENT_SCRIPT_MODULE_ON_NUI_EVENT, "on_nuievent");
 
+// AI conversations for the NPCs. Does nothing unless the server turns it on.
+   ExecuteScript("rw_init", GetModule());
+
 // Load treasure tables
    int nIndex;
    for (nIndex = 1; nIndex < 6; nIndex++)

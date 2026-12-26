@@ -1,0 +1,132 @@
+# Role Weaver, NPCs that talk with AI
+
+Players can talk to some NPCs in normal chat and get an AI answer. The 12 henchmen have it for now, and so do players' familiars. [Any NPC can be added](#adding-an-npc). Whoever hired a henchman can also ask for simple things out loud, like opening a chest. It's off by default, and one server setting turns it on.
+
+It runs on [Role Weaver](https://github.com/RoleWeaverInfo/roleweaver-server), an MIT licensed add-on. We brought its code into the module and cut it down. [vendored-code.md](../vendored-code.md) says what was left out.
+
+With it off, nothing changes. With it on, hiring, dismissing, levelling, quests and the henchmen's own conversation menus still work the same.
+
+## Turning it on and off
+
+Set `TFN_ROLEWEAVER=y` in the server's environment and restart. Anything else means off. It also needs NWNX_Redis (`NWNX_REDIS_SKIP=n`), a Redis server and the service in `roleweaver`.
+
+If the setting is on but NWNX_Redis isn't loaded, the server says so in the log and leaves the AI off.
+
+If Redis goes away while the server is running, the AI turns itself off and logs one line. The NWNX version we use can't reconnect, so restart the game server to get it back. The AI service can be restarted any time.
+
+### On the dev server
+
+1. Copy [config/roleweaver-template.env](../../config/roleweaver-template.env) to `config/roleweaver.env`. Fill in the address, model and key of any AI that speaks the OpenAI chat format, local or hosted. Git ignores that file.
+2. Install the module as usual.
+3. Start it with the extra compose file, which adds Redis and the service and flips the setting:
+
+```
+cd .build
+docker-compose -f docker-compose-dev.yml -f ../docker-compose-roleweaver.yml up -d
+```
+
+On another server, copy the same three pieces from [docker-compose-roleweaver.yml](../../docker-compose-roleweaver.yml) into its compose file and fix the paths. Don't publish the Redis port.
+
+If your AI is on your home network and the service can't reach it, run `docker network inspect` on the network it uses. Docker sometimes picks a 192.168 range that covers your own. Set a `subnet` in the compose file, such as `10.89.34.0/24`.
+
+## In game
+
+- Stand within 10 metres and say their name: "Tomi, who are you?" or "Hello Tomi".
+- For the next three minutes you can leave the name out, unless another player is standing close by.
+- "Goodbye" ends it.
+- If an answer takes a while they say "*They pause to think.*" first.
+- You get up to six answers a minute. Talking over an answer that's still coming does nothing.
+- Lines starting with `/`, `(`, `[` or `!` are never sent. Neither are whispers, party chat, shouts or tells.
+- They can wave, bow or salute while they talk, when it fits or when you ask. No more than once every 20 seconds.
+- NPCs don't chat in combat, when dead, or when a DM possesses them.
+
+### Asking them to do things
+
+Only the player who hired the henchman can do this. The party leader can't, and neither can anyone else. NPCs who can't be hired only talk.
+
+| Say something like | What happens |
+|---|---|
+| "Tomi, open the chest", "unlock that door" | They walk over and use their real Open Lock skill. On our treasure chests they deal with the lock and you open it |
+| "Tomi, disarm the trap on the chest" | They use their real Disable Trap skill, if the trap was found |
+| "Linu, heal me", "cast Bless on me" | They cast a spell they have ready, or use a healing kit. This works in a fight too |
+| "Tomi, drink a potion" | They use something from their own pack on themselves |
+
+They have to be within 15 metres. Doors to other areas, plot objects and locks that need a key are refused. They only do it when asked, never on their own, so combat AI is the same as before.
+
+They can't pick up, hand over or trade items, and they won't list what's in a chest. A test checks that the scripts have no way to do it.
+
+### Asking about quests
+
+Ask a henchman you hired, or your familiar, what to do next and they'll go by your journal. They get the name and current entry of each unfinished quest and bounty you have, so they can't spoil later stages. With a very full journal, the last ones are sent by name only.
+
+They only read it. Taking a quest, handing it in and getting the reward still happen in the normal conversations. A henchman nobody hired, or one hired by someone else, doesn't see your journal.
+
+### Familiars
+
+Say your familiar's name the same way, like "Quoth, what do you see?". Each kind has its own personality, so a raven is dry and an imp likes to bargain. It remembers what you've told it, even after you dismiss it or log out.
+
+- "Follow me" and "stay here" do the same as the radial menu.
+- Only you can talk to it. It ignores everyone else.
+- It stays quiet in a fight and while you possess it.
+
+Druid and ranger animal companions don't talk. Role Weaver can also have familiars carry and trade items, run errands and chat with other players. We left those out, because moving items is an easy way to end up with copies.
+
+## How it works
+
+```mermaid
+sequenceDiagram
+    Player->>on_nwnx_chat: "Tomi, open the chest"
+    on_nwnx_chat->>Redis: what was said, what's around, what Tomi could do
+    Redis->>Service: event
+    Service->>AI: personality, memories, the choices
+    AI->>Service: answer and a choice
+    Service->>Redis: command
+    Redis->>rw_tick: command, checked once a second
+    rw_tick->>Player: Tomi says it, then rw_orders does it
+```
+
+The game makes the list of things that can be done and checks it again before doing one. The AI only picks from the list. Simple orders are matched by the service, so they don't depend on the AI.
+
+| File | Job |
+|---|---|
+| [rw_init](../../src/nss/rw_init.nss) | Checks the setting when the module loads |
+| [rw_settings](../../src/nss/rw_settings.nss) | Which NPCs can talk, distances and Redis names |
+| [rw_core](../../src/nss/rw_core.nss) | Shared parts: hooking up NPCs, what they can see, sending events |
+| [rw_tick](../../src/nss/rw_tick.nss) | The one second timer. Reads commands, plays gestures and picks up NPCs that respawned |
+| [rw_chat](../../src/nss/rw_chat.nss), [rw_chat_inc](../../src/nss/rw_chat_inc.nss), [rw_address](../../src/nss/rw_address.nss), [rw_talk_inc](../../src/nss/rw_talk_inc.nss) | Who a line is for, and who is talking to who |
+| [rw_companion](../../src/nss/rw_companion.nss), [rw_cp_order](../../src/nss/rw_cp_order.nss) | Familiars: talking, follow and stay |
+| [rw_story_ctx](../../src/nss/rw_story_ctx.nss) | Reads the player's journal. The one script here that's ours. Role Weaver leaves it to each module |
+| [rw_orders](../../src/nss/rw_orders.nss), [rw_locks](../../src/nss/rw_locks.nss), [rw_cast](../../src/nss/rw_cast.nss) | Spoken orders |
+| [rw_item_ai](../../src/nss/rw_item_ai.nss), [rw_supplies](../../src/nss/rw_supplies.nss) | Using their own potions and kits |
+| [rw_health](../../src/nss/rw_health.nss) | Tells the dashboard which NWNX plugins are loaded |
+| [run.py](../../roleweaver/run.py) | Reads the settings, loads the personalities, starts the service |
+| [npcs.json](../../roleweaver/npcs.json) | The personalities. `world` and `guidance` are for everyone, and a group like `henchmen` for whoever is in it |
+| `roleweaver/` | Role Weaver's service. Plain Python, nothing to install |
+
+The service runs outside the game because NWScript would freeze the server while it waited for an AI.
+
+## Dashboard
+
+Role Weaver has a web page for reading conversations, editing personalities, adding memories and pausing an NPC. On the dev server it's `http://localhost:8743`, once you've set `ROLEWEAVER_PASSWORD`. It only opens on the computer the service runs on, and it should stay that way.
+
+Changes you make to an NPC there win over `npcs.json`. A lot of the page is for features we left out, so those parts do nothing.
+
+## Saved data
+
+The game saves nothing. The service keeps profiles, conversations and memories in its data folder, `.build/roleweaver` on the dev server. Back it up with the other databases.
+
+An NPC's resref, such as `hen_tomi`, is their ID in there. There is no variable on the blueprint. Renaming a resref loses what that NPC remembers, and so does renaming a player's character.
+
+A familiar's ID comes from the player's CD key, the character's name and the kind of familiar, scrambled. Picking another kind starts a new one. The dashboard lists familiars with their owner's character name.
+
+## Privacy
+
+What a player says to an NPC goes to whichever AI you set up, with the names of nearby NPCs and objects. Talking to a henchman you hired or to your familiar also sends your unfinished journal entries. CD keys are never sent. A character's name is sent if they type it, or when whoever hired the henchman gives an order that could be aimed at them, like "heal me". Conversations are saved under a scrambled player ID, but the text itself is readable, so treat the data folder like the player databases. Tell your players before you turn this on.
+
+## Adding an NPC
+
+1. Check that their tag and resref are the same, and that there's only one of them in the world.
+2. Add the resref to `RW_NPCS` in `rw_settings`.
+3. Add a personality to `npcs.json`. Leave out `group` for anyone who isn't for hire.
+
+`tests/test_roleweaver.py` fails if someone is in one place and not the other. Every NPC on the list sends a small update once a second, so try it on the dev server before adding dozens.

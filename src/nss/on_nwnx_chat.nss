@@ -35,4 +35,8 @@ void main()
     {
         NWNX_Player_PlaySound(NWNX_Chat_GetTarget(), "gui_dm_alert");
     }
+    else if (nChannel == NWNX_CHAT_CHANNEL_PLAYER_TALK && GetLocalInt(GetModule(), "rw_on"))
+    {
+        ExecuteScript("rw_chat", OBJECT_SELF);
+    }
 }

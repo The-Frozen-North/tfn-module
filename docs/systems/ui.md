@@ -74,7 +74,7 @@ Window positions and window options are stored separately by `inc_nui_config`.
 
 ## Chat
 
-[on_pc_chat](../../src/nss/on_pc_chat.nss) handles player chat and logs all of it. [on_nwnx_chat](../../src/nss/on_nwnx_chat.nss) adds the DM channel echo and a note when no DM is online.
+[on_pc_chat](../../src/nss/on_pc_chat.nss) handles player chat and logs all of it. [on_nwnx_chat](../../src/nss/on_nwnx_chat.nss) adds the DM channel echo and a note when no DM is online. With [Role Weaver](roleweaver.md) on, it also passes player Talk to `rw_chat`.
 
 | Typed | Result |
 |---|---|

@@ -73,6 +73,7 @@ Run these from inside `tools/`, since their paths are relative to it.
 |---|---|
 | [nasher.cfg](../nasher.cfg) | Build config |
 | `docker-compose-dev.yml`, `docker-compose-dev-seed.yml` | Dev and seed servers. The install script copies them to `.build` |
+| `docker-compose-roleweaver.yml`, `roleweaver/` | Turn on [Role Weaver](systems/roleweaver.md) on the dev server, and the service it uses |
 | `docker-compose-macos-dev.yml`, `docker-compose-macos-dev-seed.yml` | Same for macOS |
 | `win_nasher_install.bat`, `linux_nasher_install.sh`, `macos_nasher_install.sh` | Build the module |
 | `win_nasher_unpack.bat`, `linux_nasher_unpack.sh`, `macos_nasher_unpack_folder.sh` | Write toolset changes back to `src`, then stage everything |
@@ -143,6 +144,7 @@ Run these from inside `tools/`, since their paths are relative to it.
 | File | Purpose |
 |---|---|
 | [inc_party](../src/nss/inc_party.nss) | Works out who in the party counts for a kill |
+| [rw_core](../src/nss/rw_core.nss) | [Role Weaver](systems/roleweaver.md), NPCs that talk with AI. Off by default. The other `rw_*` files go with it |
 | [inc_henchman](../src/nss/inc_henchman.nss) | Hiring, levelling and respawning henchmen |
 | [inc_follower](../src/nss/inc_follower.nss) | Followers |
 | [inc_horse](../src/nss/inc_horse.nss) | Mounting and its effects |

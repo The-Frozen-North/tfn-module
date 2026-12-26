@@ -1,0 +1,264 @@
+"""Role Weaver, the NPC AI: the switch, the IDs, and Role Weaver's service with a pretend game and AI."""
+import json
+import re
+import sys
+import time
+
+import pytest
+
+import tfn
+
+sys.path.insert(0, str(tfn.ROOT))
+from roleweaver import actions, inventory, provider, run  # noqa: E402
+from roleweaver.service import Service  # noqa: E402
+
+QWEN = {"ROLEWEAVER_URL": "http://192.168.1.5:8080/v1", "ROLEWEAVER_MODEL": "m", "ROLEWEAVER_API_KEY": "k"}
+
+
+def respawned():
+    return set(re.findall(r'TFNRespawnHenchman\("(\w+)"\)', (tfn.NSS / "hen_respawn.nss").read_text()))
+
+
+def talkers():
+    return set(constant("RW_NPCS").strip(",").split(","))
+
+
+def constant(name):
+    text = (tfn.NSS / "rw_settings.nss").read_text(encoding="utf-8")
+    return re.search(rf'const string {name} = "([^"]+)";', text)[1]
+
+
+class Redis:
+    """Just enough to catch what the service sends to the game."""
+
+    def __init__(self):
+        self.sent = []
+
+    def call(self, name, key, *rest):
+        if name in ("RPUSH", "LPUSH"):
+            self.sent.append(json.loads(rest[0]))
+
+
+@pytest.fixture
+def app(tmp_path):
+    a = Service(tmp_path / "data", run.settings(QWEN))
+    a.redis = Redis()
+    run.seed(a)
+    yield a
+    a.close()
+
+
+def say(app, text, monkeypatch, answer="", player="SECRETKEY:Arlen Moss", state=None, **extra):
+    """A player says something to Tomi. Returns what the AI was told and what the game was told to do."""
+    prompts = []
+
+    def attempt(url, body, headers, timeout, limit, decode, config=None):
+        prompts.append(json.loads(body)["messages"])
+        return decode({"choices": [{"message": {"content": answer}}]})
+
+    monkeypatch.setattr(provider, "_attempt", attempt)
+    base = dict(npc="hen_tomi", session="s", epoch=1, tick=10, world="tfn")
+    app.last_reply.clear()
+    app.event({**base, "kind": "state", "mode": "auto", "object": "a1", "area": "Trade of Blades", "combat": 0,
+               "dead": 0, "possessed": 0, "nearby_players": 1, "player_companion": 0, "perception_protocol": 3,
+               "perception_tick": 10, "surroundings": [], **(state or {})})
+    app.redis.sent.clear()
+    say.count += 1
+    app.event(dict(base, kind="chat", event_id=f"s:{say.count}", player=player, listener="b2", text=text,
+                   speech_format=1, conversation_revision=app.conversation_revision, **extra))
+    end = time.monotonic() + 10
+    while app.busy and time.monotonic() < end:
+        time.sleep(0.01)
+    sent = [c for c in app.redis.sent if c["kind"] in ("say", "field_order", "item_order")]
+    for c in sent:
+        app.event(dict(base, kind="ack", request=c["request"], ok=1))
+    return prompts, sent
+
+
+say.count = 0
+
+
+def test_every_henchman_can_talk():
+    assert constant("RW_NPCS").endswith(",")
+    assert respawned() <= talkers()
+
+
+def test_every_talker_exists_and_has_a_personality(app):
+    assert {p["id"] for p in app.store.list_npcs()} == talkers()
+    for name in talkers():
+        blueprint = json.loads((tfn.ROOT / "src/utc" / f"{name}.utc.json").read_text(encoding="utf-8"))
+        assert blueprint["Tag"]["value"] == name
+    for p in app.store.list_npcs():
+        assert p["mode"] == "auto" and all(p[k] for k in ("name", "role", "personality", "voice", "lore", "guidance"))
+
+
+def test_the_service_and_the_game_use_the_same_names():
+    assert (run.WORLD, run.PREFIX) == (constant("RW_WORLD"), constant("RW_REDIS_PREFIX"))
+
+
+def test_it_is_off_by_default():
+    config = (tfn.ROOT / "config" / "common.env").read_text(encoding="utf-8")
+    assert re.findall(r"TFN_ROLEWEAVER=(\w+)", config) == ["n"]
+    assert "TFN_ROLEWEAVER=y" not in (tfn.ROOT / "docker-compose-dev.yml").read_text(encoding="utf-8")
+
+
+def test_dashboard_changes_survive_a_restart(app, monkeypatch):
+    app.store.save(dict(app.store.get("hen_tomi"), voice="Whispers."))
+    lore, rows = run.profiles()
+    monkeypatch.setattr(run, "profiles", lambda: (lore, [dict(r, voice="New.") for r in rows]))
+    run.seed(app)
+    assert app.store.get("hen_tomi")["voice"] == "Whispers."
+    assert app.store.get("hen_linu")["voice"] == "New."
+
+
+def test_only_henchmen_say_they_are_for_hire():
+    rows = {r["id"]: r for r in run.profiles()[1]}
+    assert "for hire" not in run.profiles()[0] and "for hire" in rows["hen_tomi"]["lore"]
+
+
+@pytest.mark.parametrize("url, kind", [
+    ("https://api.openai.com/v1", "openai"), ("http://192.168.1.5:8080/v1", "lmstudio"),
+    ("http://host.docker.internal:8080/v1", "lmstudio"), ("https://openrouter.ai/api/v1", ""),
+])
+def test_addresses(url, kind):
+    assert run.provider(url) == kind
+
+
+def test_the_ai_never_gets_cd_keys_or_character_names(app, monkeypatch):
+    said = say(app, "Who are you?", monkeypatch, "Tomi, at your service.")
+    assert [c["text"] for c in said[1]] == ["Tomi, at your service."]
+    again = say(app, "Say that again?", monkeypatch, "Still Tomi.")
+    sent = json.dumps([said[0], again[0]])
+    assert "SECRETKEY" not in sent and "Arlen" not in sent and "Trade of Blades" in sent
+    assert "Tomi, at your service." in json.dumps(again[0])
+
+
+def test_memories_are_kept_apart(app, monkeypatch):
+    say(app, "My favourite colour is purple.", monkeypatch, "Good choice.")
+    prompts, _ = say(app, "Hello.", monkeypatch, "Hi.", player="OTHERKEY:Arlen Moss")
+    assert "purple" not in json.dumps(prompts)
+
+
+def field(**target):
+    return dict(targets=[dict(dict(kind="chest", name="Old Chest", metres=3, open=0, trap=0), **target)],
+                spells=[dict(name="Bless", left=1, mask=3)], creatures=[dict(kind="leader", name="Arlen", wounded=0)],
+                kits=0, potions=0, pack=[], combat=0)
+
+
+def test_orders_only_work_for_whoever_hired_them(app, monkeypatch):
+    hired = {"player_companion": 1, "party_owner_key": "SECRETKEY:Arlen Moss"}
+    _, sent = say(app, "Tomi, open the chest", monkeypatch, "Right away.", state=hired, field_orders=field())
+    assert [c["order_action"] for c in sent] == ["order:0:open"]
+    _, sent = say(app, "Tomi, open the chest", monkeypatch, "I'd need hiring first.")
+    assert [c["order_action"] for c in sent] == [""]
+
+
+def test_orders_in_a_fight_skip_the_talking(app, monkeypatch):
+    prompts, sent = say(app, "Tomi, cast Bless on me", monkeypatch, state={"player_companion": 1, "combat": 1},
+                        field_orders=dict(field(), combat=1, targets=[]))
+    assert not prompts and [(c["kind"], c["order_action"]) for c in sent] == [("field_order", "order:cast:0:0")]
+
+
+def test_gestures_play_once_the_line_is_said(app, monkeypatch):
+    hello = dict(kind="hello", npc="", session="s", epoch=0, tick=10, world="tfn", actions_protocol=6,
+                 conversation_protocol=2, conversation_revision=app.conversation_revision)
+    app.event(hello)
+    prompts, sent = say(app, "Tomi, take a bow", monkeypatch, '{"speech": "Ta-da!", "action": "gesture:bow"}')
+    assert [c["text"] for c in sent] == ["Ta-da!"] and "gesture:salute" in json.dumps(prompts)
+    done = [c for c in app.redis.sent if c["kind"] == "controlled_action"]
+    assert [(c["npc"], c["action"], c["target"]) for c in done] == [("hen_tomi", "gesture", "bow")]
+
+
+def test_a_local_ai_can_think_out_loud_before_its_answer(app, monkeypatch):
+    answer = 'The operation is "order:0:open". Here goes.\n\n{"speech": "Right away.", "action": "order:0:open"}'
+    hired = {"player_companion": 1, "party_owner_key": "SECRETKEY:Arlen Moss"}
+    prompts, sent = say(app, "Tomi, open the chest", monkeypatch, answer, state=hired, field_orders=field())
+    assert len(prompts) == 1 and [(c["text"], c["order_action"]) for c in sent] == [("Right away.", "order:0:open")]
+
+
+def test_gestures_reach_servers_that_ran_before_there_were_any(app):
+    old = actions.policy(dict(actions.DEFAULT_POLICY, inventory=dict(inventory.DEFAULT, self_care="orders")), {})
+    app.action_config["npcs"].update(hen_tomi=old, hen_linu=dict(old, follow=True))
+    run.seed(app)
+    assert app.action_config["npcs"]["hen_tomi"]["gestures"] == list(actions.GESTURES)
+    assert app.action_config["npcs"]["hen_linu"] == dict(old, follow=True)  # changed in the dashboard
+
+
+STORY = dict(protocol=1, token="s", actions=[], read_only_quests=1,
+             quests=[dict(name="A Favor", journal="Bring the amulet back to Lysanna.")])
+
+
+def test_the_journal_reaches_the_ai(app, monkeypatch):
+    prompts, sent = say(app, "What should we do now?", monkeypatch, "Back to Lysanna.", story=STORY)
+    assert "Bring the amulet back to Lysanna." in json.dumps(prompts)
+    assert [(c["text"], c["story_action"]) for c in sent] == [("Back to Lysanna.", "")]
+    assert "already hired you" not in json.dumps(prompts)
+    prompts, _ = say(app, "And now?", monkeypatch, "No idea.")
+    assert "amulet" not in json.dumps(prompts)
+
+
+def test_a_hired_henchman_knows_they_are_hired(app, monkeypatch):
+    hired = {"player_companion": 1, "party_owner_key": "SECRETKEY:Arlen Moss"}
+    prompts, _ = say(app, "What should we do now?", monkeypatch, "Back to Lysanna.", state=hired, story=STORY)
+    assert "already hired you" in json.dumps(prompts)
+
+
+def test_the_journal_is_only_read_for_the_leader_and_never_written():
+    chat = (tfn.NSS / "rw_chat_inc.nss").read_text(encoding="utf-8")
+    assert chat.index("if(RWLeader(npc)==speaker)") < chat.index("RWStory(speaker)")
+    code = "".join(tfn.strip_comments(p.read_text(encoding="utf-8")) for p in tfn.NSS.glob("rw_*.nss"))
+    for call in ("JournalQuestEntry", "CustomJournalEntry", "GetQuestEntry", "SetQuestEntry", "AdvanceQuest", "SQLocals"):
+        assert call not in code, call
+
+
+def pet(app, text, monkeypatch, answer, owner="SECRETKEY:Arlen Moss", **extra):
+    """A player says something to their raven."""
+    prompts = []
+
+    def attempt(url, body, headers, timeout, limit, decode, config=None):
+        prompts.append(json.loads(body)["messages"])
+        return decode({"choices": [{"message": {"content": answer}}]})
+
+    monkeypatch.setattr(provider, "_attempt", attempt)
+    say.count += 1
+    app.redis.sent.clear()
+    event = dict(kind="companion_chat", npc="", session="s", epoch=0, tick=10, world="tfn", owner=owner, object="c3",
+                 name="Quoth", creature="familiar:7", species="nw_fm_rave01", token="t", sequence=say.count,
+                 opted_in=1, active=1, perception_protocol=3, perception_tick=10, surroundings=[], text=text, **extra)
+    app.event(event)
+    end = time.monotonic() + 10
+    while app.companion_work and time.monotonic() < end:
+        time.sleep(0.01)
+    sent = [c for c in app.redis.sent if c["kind"] == "companion_reply"]
+    for c in sent:
+        app.event(dict(event, kind="companion_ack", request=c["request"], ok=1))
+    return json.dumps(prompts), sent
+
+
+def test_familiars_talk_remember_and_follow(app, monkeypatch):
+    prompts, sent = pet(app, "Quoth, I like purple. Come along.", monkeypatch,
+                        '{"speech": "Right behind you.", "action": "companion:follow"}', story=STORY)
+    assert [(c["text"], c["action"], c["object"]) for c in sent] == [("Right behind you.", "companion:follow", "c3")]
+    assert "sardonic" in prompts and "Lysanna" in prompts
+    assert "SECRETKEY" not in prompts and "Arlen" not in prompts
+    assert "cpinv:" not in prompts and "cpvisit:" not in prompts
+    stay = '{"speech": "Purple.", "action": ""}'
+    assert "I like purple" in pet(app, "What do I like?", monkeypatch, stay)[0]
+    assert "I like purple" not in pet(app, "What do I like?", monkeypatch, stay, owner="OTHER:Arlen Moss")[0]
+
+
+def test_the_game_checks_who_gives_the_orders():
+    """The service can't be the only thing that does."""
+    core = (tfn.NSS / "rw_core.nss").read_text(encoding="utf-8")
+    assert re.search(r"object RWLeader\(object npc\)\s*{\s*object master=GetMaster\(npc\);", core)
+    for name in ("rw_orders", "rw_item_ai"):
+        assert "RWLeader(n)==pc" in (tfn.NSS / f"{name}.nss").read_text(encoding="utf-8")
+
+
+def test_the_ai_gets_no_way_to_move_items_or_open_shops():
+    """Everything that would let a player empty a henchman's pack was left out on purpose."""
+    code = "".join(tfn.strip_comments(p.read_text(encoding="utf-8")) for p in tfn.NSS.glob("rw_*.nss"))
+    for call in ("NWNX_Item_MoveTo", "OpenInventory", "ActionGiveItem", "ActionTakeItem", "ActionPickUpItem",
+                 "CreateItemOnObject", "GiveGold", "TakeGold", "OpenStore", "CopyItem", "AddHenchman",
+                 "SetEventScript", "CreateObject"):
+        assert call not in code, call

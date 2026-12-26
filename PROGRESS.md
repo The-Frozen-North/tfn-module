@@ -12,8 +12,7 @@ Phase 1, safety net. See the [refactor plan](docs/plans/refactor-plan.md) and th
 - 2026-12-22: engine tests on a real server in Docker with fake players. Ten suites, 2,622 checks passing, nine known bugs recorded.
 - 2026-12-22: `CLAUDE.md`, the docs and both plans.
 - 2026-12-22: CI jobs for both kinds of test. The old Ruby tests in `spec/` are gone, since the data tests cover both of them.
-
-No game files have changed yet.
+- 2026-12-25: on branch `pr-882`, [Role Weaver](docs/systems/roleweaver.md) is part of the module, so NPCs can talk with AI. The 12 henchmen and players' familiars use it. They can wave, bow and salute, and whoever hired a henchman can ask about the quests in their journal. `TFN_ROLEWEAVER=y` turns it on, and it's off by default. It's Role Weaver's own code, brought in as `rw_*` scripts and the `roleweaver` folder. The service is nearly untouched and the scripts are cut down a lot. It replaces PR 882's separate module and its eight new characters. This is the first change to game scripts: a line in `on_mod_load`, a branch in `on_nwnx_chat` and the `rw_*` scripts. No areas, dialogue or blueprints changed. Tested with it on, using a fake player and a local model. A real player typing in chat hasn't been tested yet.
 
 ## Next
 
