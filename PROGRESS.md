@@ -13,7 +13,7 @@ Phase 1, safety net. See the [refactor plan](docs/plans/refactor-plan.md) and th
 - 2026-12-22: `CLAUDE.md`, the docs and both plans.
 - 2026-12-22: CI jobs for both kinds of test. The old Ruby tests in `spec/` are gone, since the data tests cover both of them.
 
-- 2026-12-26, branch `more-unit-tests-507` (issue #507): checks for loading screens, climates, the module area list, quests and stages named by scripts and `dlg_q_chk_multi`, and quest variable types. Fixed what they found: 13 loading screens, climates for `northern_east` and `valleyofthedead`, nine Ferron lines that had lost their condition script, a stage list typo, and `core_warden_s` `quest2_nohighlight`. Not merged yet.
+- 2026-12-26, branch `more-unit-tests-507` (issue #507): checks for loading screens, climates, the module area list, quests and stages named by scripts and `dlg_q_chk_multi`, and quest variable types. Fixed what they found: 13 loading screens, climates for `northern_east` and `valleyofthedead`, nine Ferron lines that had lost their condition script, a stage list typo, `core_warden_s` `quest2_nohighlight`, and the underground flag on `ud_behold1`, `ud_behold2` and `ud_maker1`. Draft PR #883, not merged yet.
 
 On master, no game files have changed yet.
 

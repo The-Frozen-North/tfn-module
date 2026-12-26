@@ -50,7 +50,6 @@ Read twice, by two sessions. Not reproduced in game.
 | Golem quest steps pay no XP | `aghaazfacdummy` and `ferronfacdummy`, two slots each | They set `questN_xp_tier` and `questN_xp_level`. The code reads `questN_reward_xp_tier` and `questN_reward_xp_level` |
 | Commoner scripts never run on core and dock | `core` and `dock` areas | The variable is spelled `heartbeatr_script`. Decided: fix it |
 | Shadowdancer and Pale Master shadows skip their own AI | `sum_sd_shadow`, `sum_pm_shadow` | The variable name has a space at the end |
-| Three Underdark areas are flagged as outdoors and above ground | `ud_behold1`, `ud_behold2`, `ud_maker1` | They get the grass sky from `area_init`, and creature AI, henchman banter and treasure maps treat them as surface areas. Every other Underdark area is flagged underground. Fixing the flags changes AI torch use, so it needs a decision |
 | Old Valen journal script names quests that don't exist | [q2_valjournal10](../src/nss/q2_valjournal10.nss), run by `cavallas.dlg` and `q2acavallas.dlg` | It adds `q2_maker` and `q2_mirror` from the original campaign, which TFN's journal doesn't have, so nothing happens |
 | Bug reports go to the log channel | `SendDiscordMessage` in [inc_webhook](../src/nss/inc_webhook.nss) | It replaces the key it was given |
 
