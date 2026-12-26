@@ -129,12 +129,24 @@ def bad_stage(value, ctx):
         return f"journal quest {tag} has no stage {stage}"
 
 
+def quest_type(var):
+    """The type a quest script reads this variable as. A string read with GetLocalInt is 0."""
+    if QUEST_SLOT.match(var) or var == "quest_item":
+        return str
+    m = QUEST_VAR.match(var)
+    if not m or not QUEST_SUFFIX.match(m[2]):
+        return int if var == "quest_kill" else None
+    return str if m[2].startswith("prereq") or m[2].endswith(("_item", "_script")) else int
+
+
 @check("git", "utc", "utd", "uti", "utp", "utt")
 def quest_variables(name, data, ctx):
     for owner, table in owners(data):
         d = dict(table)
         for var, value in table:
             slot, extra = QUEST_SLOT.match(var), QUEST_VAR.match(var)
+            if (want := quest_type(var)) and not isinstance(value, want):
+                yield f"{owner}: {var} is {type(value).__name__}, but scripts read it as {want.__name__}"
             if slot:
                 if not 1 <= int(slot[1]) <= MAX_SLOT:
                     yield f"{owner}: {var} is outside slots 1 to {MAX_SLOT}"
@@ -239,6 +251,42 @@ def dialogue_journal_tags_exist(name, data, ctx):
             yield f"sets missing journal tag {tag}"
 
 
+@check("dlg")
+def dialogue_quest_stages(name, data, ctx):
+    """Journal stages a conversation sets or checks by number."""
+    for list_name, i, node, out in nodes(data):
+        tag, stage = val(node, "Quest"), val(node, "QuestEntry")
+        if tag in ctx["journal"] and stage not in ctx["journal"][tag]:
+            yield f"sets journal quest {tag} to stage {stage}, which it doesn't have"
+    for ref, extra in conditions(data):
+        if "quest" not in extra and "stages" not in extra:
+            continue
+        if not ref:
+            yield f"quest {extra.get('quest')!r} stages {extra.get('stages')!r} are set on a line with no condition script"
+            continue
+        if ref.lower() != "dlg_q_chk_multi":
+            continue
+        tag, stages = extra.get("quest") or "", extra.get("stages") or ""
+        if tag not in ctx["journal"]:
+            yield f"dlg_q_chk_multi checks missing journal quest {tag!r}"
+            continue
+        if not re.fullmatch(r"\s*\d+\s*(,\s*\d+\s*)*", stages):
+            yield f"dlg_q_chk_multi stages for {tag} aren't a list of numbers: {stages!r}"
+            continue
+        for n in sorted({int(x) for x in stages.split(",")}):
+            if n not in ctx["journal"][tag]:
+                yield f"dlg_q_chk_multi checks stage {n} of {tag}, which it doesn't have"
+
+
+def conditions(data):
+    """(script, params) for every condition in a conversation."""
+    for s in val(data, "StartingList", []):
+        yield val(s, "Active"), params(s, "ConditionParams")
+    for _, _, _, out in nodes(data):
+        for link in out:
+            yield val(link, "Active"), params(link, "ConditionParams")
+
+
 def quest_hooks(data):
     """[script, slot, aoe] for every numbered quest hook, in node order."""
     found = []
@@ -271,12 +319,16 @@ def facts(kind, name, data):
         return out
     if kind == "git":
         out["area"] = dict(variables(data))
+    if kind == "are":
+        out["are"] = {"name": (val(data, "Name") or {}).get("0", ""), "flags": val(data, "Flags", 0),
+                      "tileset": (val(data, "Tileset") or "").lower(), "loadscreen": val(data, "LoadScreenID", 0)}
     if kind == "utm":
         out["stock"] = sorted(val(i, "InventoryRes", "") for page in val(data, "StoreList", [])
                               for i in val(page, "ItemList", []) or [])
     if kind == "ifo":
         out["areas"] = sorted(val(a, "Area_Name").lower() for a in val(data, "Mod_Area_list"))
         out["events"] = {k: v["value"] for k, v in data.items() if k.startswith("Mod_On")}
+        out["entry"] = (val(data, "Mod_Entry_Area") or "").lower()
     for where, obj in walk(data):
         d = dict(variables(obj))
         out["vars"] |= set(d)
