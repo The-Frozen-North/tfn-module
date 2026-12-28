@@ -4,12 +4,33 @@ A Neverwinter Nights: Enhanced Edition persistent world. The server is live with
 
 Read [PROGRESS.md](PROGRESS.md) first, and update it before you stop.
 
+## How to do a task
+
+1. Read the issue and its comments, and say in one sentence what changes for players.
+2. Check [docs/workflow.md](docs/workflow.md#2-what-kind-of-task-is-it) for whether to go ahead or ask first.
+3. Check it isn't already fixed: read the code as it is now, and `git log` the files.
+4. Find things with `python tools/lookup.py` ([docs/finding-things.md](docs/finding-things.md)), not by opening big files.
+5. Follow the matching recipe in [docs/recipes.md](docs/recipes.md), and read the system doc it links to.
+6. Run `python -m pytest`, go through [docs/pitfalls.md](docs/pitfalls.md), and open a draft pull request from a branch.
+
+[docs/walkthroughs](docs/walkthroughs/README.md) has three real issues done this way. Words you don't know are in [docs/glossary.md](docs/glossary.md). On Linux and macOS, type `python3` for `python`.
+
+```
+python tools/lookup.py text "words players see"   # which file has this text
+python tools/lookup.py dlg <conversation>         # a conversation as a readable tree
+python tools/lookup.py var <name>                 # who sets and who reads a local variable
+python tools/lookup.py script <name>              # does it exist, and who runs it
+python tools/lookup.py func <Name>                # where a function or constant is defined and used
+python tools/lookup.py quest <tag>                # a quest's stages and who moves it
+```
+
 ## Rules that protect players
 
 - Saved names are frozen: quest tags, stage numbers, journal tags and every key in [docs/persistence.md](docs/persistence.md). Renaming one silently loses player data, so a rename needs a migration.
 - Don't change gameplay as a side effect of a refactor. If a test in `tests/golden` changes, say what changed and why.
 - Leave AI and combat behaviour alone. It has no tests, on purpose, so nothing will catch a mistake there.
 - Never commit `.env`, `env.2da`, server configs, `.mod` or `.ncs` files.
+- Don't push to `master` unless the maintainer asks. The live server is built from it. Work on a branch and open a draft pull request.
 - This repo is public. If you find something a player could abuse, tell the maintainer directly. Keep it out of docs, tests, commit messages, issues and pull requests until it's fixed on the live server.
 - Back up the live databases before deploying anything that touches saved data.
 
@@ -41,6 +62,12 @@ Run pytest after any change. Run the engine tests too if you touched quests, loo
 
 | Topic | Doc |
 |---|---|
+| Working an issue from start to pull request | [docs/workflow.md](docs/workflow.md) |
+| Step-by-step recipes for common changes | [docs/recipes.md](docs/recipes.md) |
+| Checklist before you commit | [docs/pitfalls.md](docs/pitfalls.md) |
+| Searching without opening huge files | [docs/finding-things.md](docs/finding-things.md) |
+| Game and module terms | [docs/glossary.md](docs/glossary.md) |
+| Worked examples | [docs/walkthroughs](docs/walkthroughs/README.md) |
 | Every folder, every `inc_` file | [docs/repo-map.md](docs/repo-map.md) |
 | Names, prefixes, NWScript traps | [docs/conventions.md](docs/conventions.md) |
 | Packing, dev server, seeding, CI | [docs/building-and-deploying.md](docs/building-and-deploying.md) |

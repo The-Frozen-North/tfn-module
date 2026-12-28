@@ -24,7 +24,7 @@ What's in each folder, and what each include does. For the file formats see [dat
 |---|---|
 | [.github/](../.github) | The [build workflow](../.github/workflows/build.yml) |
 | [config/](../config) | `common.env` for all servers, and templates for the analytics passwords |
-| [docs/](.) | These docs |
+| [docs/](.) | These docs. Start with [workflow.md](workflow.md) |
 | [grafana-provisioning/](../grafana-provisioning) | Grafana dashboards and a data source template, for the optional analytics setup |
 | [movies/](../movies) | `prelude.wbm`, the start movie. The Windows and Linux install scripts copy it to `.build` |
 | [nwn-base-scripts/](../nwn-base-scripts) | 4144 base game scripts for the compiler. Don't edit them, put your version in `src/nss` |
@@ -56,7 +56,9 @@ Created locally and ignored by git: `.build/` (built module and dev server), `.n
 
 ### Python tools
 
-Run these from inside `tools/`, since their paths are relative to it.
+[lookup.py](../tools/lookup.py) answers questions about `src/` without opening big files. Run it from the repo root. See [finding-things.md](finding-things.md).
+
+Run the others from inside `tools/`, since their paths are relative to it.
 
 | Script | What it does |
 |---|---|
@@ -83,7 +85,9 @@ Run these from inside `tools/`, since their paths are relative to it.
 | `*_run_server_dev_seed.*`, `*_stop_server_dev_seed.*` | Seed server. There's no macOS stop script |
 | `*_run_server.*`, `*_stop_server.*`, `win_run_latest_server.bat` | Live server |
 | `mod_desc.txt` | Description shown in the server browser |
-| `pytest.ini`, `.env.sample` | Test settings |
+| `.env.sample` | Local settings for the tests and tools. Copy it to `.env` |
+| `CLAUDE.md`, `AGENTS.md` | Start here if you're an AI session. `AGENTS.md` only points to `CLAUDE.md` |
+| `PROGRESS.md` | Where the refactor stands |
 | `.gitignore`, `.gitattributes` | Git settings |
 | `README.md`, `LICENSE.md` | Intro and the AGPL v3 licence |
 

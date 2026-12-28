@@ -12,6 +12,7 @@ Phase 1, safety net. See the [refactor plan](docs/plans/refactor-plan.md) and th
 - 2026-12-22: engine tests on a real server in Docker with fake players. Ten suites, 2,622 checks passing, nine known bugs recorded.
 - 2026-12-22: `CLAUDE.md`, the docs and both plans.
 - 2026-12-22: CI jobs for both kinds of test. The old Ruby tests in `spec/` are gone, since the data tests cover both of them.
+- 2026-12-28: docs for smaller models: [workflow](docs/workflow.md), [recipes](docs/recipes.md), [pitfalls](docs/pitfalls.md), [finding things](docs/finding-things.md), [glossary](docs/glossary.md), three [walkthroughs](docs/walkthroughs/README.md), and the search helper `tools/lookup.py` with its tests.
 
 No game files have changed yet.
 

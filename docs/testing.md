@@ -30,6 +30,7 @@ python -m pytest
 | `test_persistence.py` | Every name we save data under is unchanged and listed in [persistence.md](persistence.md) |
 | `test_golden.py` | Snapshots of quest steps, rewards, shop stock, area settings and balance numbers |
 | `test_compile.py` | Every script compiles |
+| `test_lookup.py` | [tools/lookup.py](../tools/lookup.py) still answers correctly, including reading game files from a small fake install |
 
 Two folders hold expected results:
 
