@@ -1,6 +1,8 @@
 // From Role Weaver (MIT), cut down to what this module uses. See docs/vendored-code.md.
 #include "rw_companion"
 
+void RWSendChat(object speaker, object npc, string text);
+
 int RWOtherPlayerNear(object speaker)
 {
     object pc=GetFirstPC();
@@ -90,6 +92,13 @@ void RWHandleChat(object speaker, string text)
             return;
         }
     }
+    RWSendChat(speaker, npc, text);
+}
+
+// What a player said to this NPC goes to the service.
+void RWSendChat(object speaker, object npc, string text)
+{
+    object m = GetModule();
     if (!GetIsObjectValid(npc) || GetIsDMPossessed(npc) || GetLocalString(npc, "rw_mode") != "auto") return;
     // The service only answers when it knows how they're doing right now.
     RWState(npc);
@@ -118,4 +127,63 @@ void RWHandleChat(object speaker, string text)
     payload = JsonObjectSet(payload, "text", JsonString(text));
     payload = JsonObjectSet(payload, "speech_format", JsonInt(1));
     RWEmit(payload);
+}
+
+// Someone else in the party who would read this line, so it may not be for the NPC.
+int RWOtherPartyPlayer(object speaker)
+{
+    object pc=GetFirstPC();
+    while(GetIsObjectValid(pc))
+    {
+        if(pc!=speaker && !GetIsDM(pc) && GetFactionEqual(pc,speaker))return TRUE;
+        pc=GetNextPC();
+    }
+    return FALSE;
+}
+
+// The henchman in their party this party chat line is for. Saying a name starts it, and
+// with no other player in the party you can leave the name out afterwards.
+object RWPartyTarget(object speaker, string text)
+{
+    string address = RWAddress(text);
+    string exact = RWTrimAddress(text);
+    object target = OBJECT_INVALID;
+    int matches = 0;
+    string left=RW_NPCS;
+    while(left!="")
+    {
+        int comma=FindSubString(left,",");
+        object npc=RWFind(GetStringLeft(left,comma));
+        left=GetSubString(left,comma+1,GetStringLength(left));
+        if(!RWPartyCanHear(speaker,npc) || !RWNameMatch(address,exact,npc))continue;
+        matches++;target=npc;
+    }
+    if(matches>1) {RWEndTalk(speaker);return OBJECT_INVALID;}
+    if(GetIsObjectValid(target))
+    {
+        if(RWBeginTalk(speaker,target,TRUE))return target;
+        return OBJECT_INVALID;
+    }
+    target = RWCurrentTalk(speaker);
+    if(!GetIsObjectValid(target) || !GetLocalInt(speaker,"rw_talk_party") || RWOtherPartyPlayer(speaker))return OBJECT_INVALID;
+    RWBeginTalk(speaker,target,TRUE);
+    return target;
+}
+
+// A player said something in party chat. Only henchmen in their party and their own
+// familiar listen, from anywhere, and they answer in party chat.
+void RWHandlePartyChat(object speaker, string text)
+{
+    if (!RWOn() || !GetIsPC(speaker) || GetIsDM(speaker) || GetIsDMPossessed(speaker)
+        || GetIsPossessedFamiliar(speaker) || GetIsDead(speaker)) return;
+    if (RWPlayerAIOff(speaker)) { RWEndTalk(speaker); RWCPEndTalk(speaker); return; }
+    string end = RWTrimAddress(text);
+    if (end == "goodbye" || end == "bye" || end == "farewell") { RWEndTalk(speaker);RWCPEndTalk(speaker);return; }
+    if (end == "" || FindSubString("/([!", GetStringLeft(text, 1)) >= 0 || GetStringLength(text) > 1000) return;
+    object familiar = RWCPFind(speaker);
+    if (RWCPNamed(familiar, text) && RWCPSend(speaker, familiar, text, TRUE)) return;
+    object npc = RWPartyTarget(speaker, text);
+    if (GetIsObjectValid(npc)) { RWCPEndTalk(speaker); RWSendChat(speaker, npc, text); return; }
+    if (GetLocalInt(speaker, "rw_cp_party") && !RWOtherPartyPlayer(speaker) && RWCPCurrentTalk(speaker, familiar))
+        RWCPSend(speaker, familiar, text, TRUE);
 }

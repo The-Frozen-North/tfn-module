@@ -305,11 +305,11 @@ def rw_default(key):
     return int(re.search(rf'RWConversationValue\("{key}", (\d+)\)', text)[1])
 
 
-def test_henchmen_hear_you_up_to_30_metres():
-    """The game and the service start from the same distances, and either can go up to 30."""
+def test_henchmen_hear_talk_up_to_20_metres():
+    """The game and the service start from the same Talk distances, and either can go up to 30."""
     for key in ("close_range", "hearing_range"):
-        assert conversation.DEFAULTS[key] == rw_default(key) == 30
-    assert conversation.settings(dict(conversation.DEFAULTS))["hearing_range"] == 30
+        assert conversation.DEFAULTS[key] == rw_default(key) == 20
+    assert conversation.settings(dict(conversation.DEFAULTS))["hearing_range"] == 20
     with pytest.raises(ValueError):
         conversation.settings(dict(conversation.DEFAULTS, hearing_range=31))
     assert "hearing > 30" in (tfn.NSS / "rw_talk_inc.nss").read_text(encoding="utf-8")

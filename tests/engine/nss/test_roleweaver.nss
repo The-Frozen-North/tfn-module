@@ -89,7 +89,7 @@ void main()
     Addressed("", FALSE);
 
     SetLocalObject(oModule, "rw_npc_hen_tomi", oTomi);
-    CheckInt(FloatToInt(RWHearingRange()), 30, "henchmen hear you up to 30 metres away");
+    CheckInt(FloatToInt(RWHearingRange()), 20, "henchmen hear Talk up to 20 metres away");
     CheckInt(RWCanHear(oPC, oTomi, RWHearingRange()), TRUE, "a player close by can talk to them");
     SetLocalInt(oPC, "rw_off", TRUE);
     CheckInt(RWPlayerAIOff(oPC), TRUE, "Player Options can turn it off for one player");
@@ -102,6 +102,14 @@ void main()
     Check(RWLeader(oTomi) == oPC, "whoever hired them can give orders");
     AddToParty(oPC, oOther);
     Check(RWLeader(oTomi) == oPC, "the party leader can't");
+
+    SetLocalObject(oModule, "rw_npc_hen_tomi", oTomi);
+    CheckInt(RWPartyCanHear(oPC, oTomi), TRUE, "whoever hired them can talk in party chat");
+    CheckInt(RWPartyCanHear(oOther, oTomi), TRUE, "so can the rest of the party, from anywhere");
+    RemoveFromParty(oOther);
+    CheckInt(RWPartyCanHear(oOther, oTomi), FALSE, "but not someone who left the party");
+    AddToParty(oOther, oPC);
+    DeleteLocalObject(oModule, "rw_npc_hen_tomi");
 
     CheckString(RWSpokenPunctuation("<cABC>Hi <CUSTOM1></c>"), "cABCHi CUSTOM1/c", "answers can't carry colours or tokens");
 

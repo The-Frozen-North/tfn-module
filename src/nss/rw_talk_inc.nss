@@ -6,8 +6,8 @@ int RWConversationValue(string key, int fallback)
     return GetLocalInt(GetModule(), "rw_talk_" + key);
 }
 float RWSelectionRange() { return IntToFloat(RWConversationValue("selection_range", 3)); }
-float RWCloseRange() { return IntToFloat(RWConversationValue("close_range", 30)); }
-float RWHearingRange() { return IntToFloat(RWConversationValue("hearing_range", 30)); }
+float RWCloseRange() { return IntToFloat(RWConversationValue("close_range", 20)); }
+float RWHearingRange() { return IntToFloat(RWConversationValue("hearing_range", 20)); }
 int RWTalkTimeout() { return RWConversationValue("timeout", 180); }
 int RWRequireSight() { return RWConversationValue("line_of_sight", TRUE); }
 int RWDirectAddress() { return RWConversationValue("direct_address", TRUE); }
@@ -78,6 +78,7 @@ void RWEndTalk(object pc)
     DeleteLocalInt(pc, "rw_talk_epoch");
     DeleteLocalString(pc, "rw_talk_policy");
     DeleteLocalInt(pc, "rw_talk_follow_until");
+    DeleteLocalInt(pc, "rw_talk_party");
 }
 
 int RWCanHear(object pc, object npc, float range)
@@ -89,14 +90,32 @@ int RWCanHear(object pc, object npc, float range)
         && (!RWRequireSight() || LineOfSightObject(pc, npc));
 }
 
-int RWBeginTalk(object pc, object npc)
+// A henchman hired by this player or by someone in their party.
+int RWInParty(object pc, object npc)
+{
+    object master = GetMaster(npc);
+    return GetIsPC(pc) && GetIsPC(master) && GetFactionEqual(master, pc);
+}
+
+// Party chat has no range and needs no line of sight. It only has to be their party.
+int RWPartyCanHear(object pc, object npc)
+{
+    return GetIsObjectValid(npc) && !GetIsDead(npc) && !RWPlayerAIOff(pc)
+        && GetLocalString(npc, "rw_id") != ""
+        && GetLocalObject(GetModule(), "rw_npc_" + GetLocalString(npc, "rw_id")) == npc
+        && RWInParty(pc, npc);
+}
+
+// bParty is a conversation in party chat, answered in party chat.
+int RWBeginTalk(object pc, object npc, int bParty = FALSE)
 {
     int followUntil=0;
     if (GetLocalObject(pc,"rw_talk_target")==npc) followUntil=GetLocalInt(pc,"rw_talk_follow_until");
     RWEndTalk(pc);
-    if (!RWCanHear(pc, npc, RWHearingRange()) || GetIsDMPossessed(npc)
+    if ((bParty ? !RWPartyCanHear(pc, npc) : !RWCanHear(pc, npc, RWHearingRange())) || GetIsDMPossessed(npc)
         || GetLocalString(npc, "rw_mode") != "auto") return FALSE;
     SetLocalObject(pc, "rw_talk_target", npc);
+    SetLocalInt(pc, "rw_talk_party", bParty);
     SetLocalInt(pc,"rw_talk_follow_until",followUntil);
     SetLocalString(pc, "rw_talk_policy", GetLocalString(GetModule(), "rw_talk_revision"));
     SetLocalInt(pc, "rw_talk_until", GetLocalInt(GetModule(), "rw_tick") + RWTalkTimeout());
@@ -121,13 +140,14 @@ float RWFollowupRange(object pc, object npc)
 object RWCurrentTalk(object pc)
 {
     object npc = GetLocalObject(pc, "rw_talk_target");
-    if (!RWCanHear(pc, npc, RWRetainRange()) || GetIsDMPossessed(npc)
+    int party = GetLocalInt(pc, "rw_talk_party");
+    if ((party ? !RWPartyCanHear(pc, npc) : !RWCanHear(pc, npc, RWRetainRange())) || GetIsDMPossessed(npc)
         || GetLocalString(npc, "rw_mode") != "auto"
         || GetLocalInt(pc, "rw_talk_until") <= GetLocalInt(GetModule(), "rw_tick")
         || GetLocalInt(pc, "rw_talk_epoch") != GetLocalInt(npc, "rw_epoch")
         || GetLocalString(pc, "rw_talk_policy") != GetLocalString(GetModule(), "rw_talk_revision")
         || GetLocalString(pc, "rw_talk_session") != GetLocalString(GetModule(), "rw_session"))
     { RWEndTalk(pc); return OBJECT_INVALID; }
-    RWFollowupRange(pc,npc);
+    if (!party) RWFollowupRange(pc,npc);
     return npc;
 }

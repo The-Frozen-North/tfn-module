@@ -150,7 +150,7 @@ class NPCService:
         elif npc in self.busy:
             status = "Preparing a reply"
         elif s.get("nearby_players") == 0:
-            status = "No eligible player within 10 metres and line of sight"
+            status = "No eligible player within hearing range and line of sight"
         else:
             status = "Ready for player Talk; use Name: to address this NPC"
         d["status"] = status

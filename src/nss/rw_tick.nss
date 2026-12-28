@@ -67,10 +67,13 @@ int RWSay(object npc,json cmd)
 {
     object listener=StringToObject(RWS(cmd,"listener"));
     string speech=RWS(cmd,"text");
+    // They answer in the channel they were spoken to in.
+    int party=GetIsPC(listener) && GetLocalInt(listener,"rw_talk_party") && GetLocalObject(listener,"rw_talk_target")==npc;
     if(GetLocalString(npc,"rw_mode")!="auto" || GetIsDMPossessed(npc) || GetIsDead(npc) || GetIsInCombat(npc)
-        || !GetIsPC(listener) || !RWCanHear(listener,npc,RWHearingRange())
+        || !GetIsPC(listener) || (party ? !RWPartyCanHear(listener,npc) : !RWCanHear(listener,npc,RWHearingRange()))
         || RWS(cmd,"conversation_revision")!=GetLocalString(GetModule(),"rw_talk_revision")
-        || GetStringLength(speech)<1 || GetStringLength(speech)>1000 || !RWSpeakTo(speech,npc,listener))return FALSE;
+        || GetStringLength(speech)<1 || GetStringLength(speech)>1000
+        || !(party ? RWPartySpeak(speech,npc,listener) : RWSpeakTo(speech,npc,listener)))return FALSE;
     if(RWS(cmd,"order_action")!="")
     {
         SetLocalString(npc,"rwo_cmd",JsonDump(cmd));SetLocalString(npc,"rwo_job","start");

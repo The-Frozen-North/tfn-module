@@ -50,6 +50,21 @@ int RWSpeakTo(string text, object speaker, object listener)
     return TRUE;
 }
 
+// An answer to something said in party chat goes to everyone in that player's party,
+// wherever they are.
+int RWPartySpeak(string text, object speaker, object listener)
+{
+    int sent=FALSE;
+    object pc=GetFirstPC();
+    while(GetIsObjectValid(pc))
+    {
+        if(!GetIsDM(pc) && GetFactionEqual(pc,listener)
+            && NWNX_Chat_SendMessage(NWNX_CHAT_CHANNEL_PLAYER_PARTY,RWSpokenPunctuation(text),speaker,pc))sent=TRUE;
+        pc=GetNextPC();
+    }
+    return sent;
+}
+
 // Describe the displayed model, never underlying race/class or blueprint tags.
 // Reading the world's own table also supports custom appearance rows.
 string RWVisibleAppearance(object creature)

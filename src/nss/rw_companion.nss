@@ -22,6 +22,7 @@ void RWCPEndTalk(object owner)
     DeleteLocalObject(owner,"rw_cp_talk_area");
     DeleteLocalInt(owner,"rw_cp_talk_until");
     DeleteLocalString(owner,"rw_cp_talk_policy");
+    DeleteLocalInt(owner,"rw_cp_party");
 }
 int RWCPReady(object owner,object familiar)
 {
@@ -59,13 +60,14 @@ int RWCPCurrentTalk(object owner,object familiar)
         || GetLocalObject(owner,"rw_cp_talk_area")!=GetArea(owner)
         || GetLocalInt(owner,"rw_cp_talk_until")<=GetLocalInt(GetModule(),"rw_tick")
         || GetLocalString(owner,"rw_cp_talk_policy")!=GetLocalString(GetModule(),"rw_talk_revision")
-        || !RWCPNear(owner,familiar,RWHearingRange()))
+        || (!GetLocalInt(owner,"rw_cp_party") && !RWCPNear(owner,familiar,RWHearingRange())))
     {RWCPEndTalk(owner);return FALSE;}
     return TRUE;
 }
-void RWCPBeginTalk(object owner,object familiar)
+void RWCPBeginTalk(object owner,object familiar,int bParty=FALSE)
 {
     RWEndTalk(owner);
+    SetLocalInt(owner,"rw_cp_party",bParty);
     SetLocalObject(owner,"rw_cp_talk_target",familiar);
     SetLocalObject(owner,"rw_cp_talk_area",GetArea(owner));
     SetLocalInt(owner,"rw_cp_talk_until",GetLocalInt(GetModule(),"rw_tick")+RWTalkTimeout());
@@ -101,11 +103,12 @@ int RWCPNamed(object familiar,string text)
 }
 
 // Send a line to the owner's familiar. FALSE when it can't listen right now.
-int RWCPSend(object owner,object familiar,string text)
+// In party chat (bParty) distance and line of sight don't matter, and it answers there.
+int RWCPSend(object owner,object familiar,string text,int bParty=FALSE)
 {
-    if(!RWCPReady(owner,familiar) || !RWCPNear(owner,familiar,RWHearingRange()))return FALSE;
+    if(!RWCPReady(owner,familiar) || (!bParty && !RWCPNear(owner,familiar,RWHearingRange())))return FALSE;
     RWCPInvalidate(owner);
-    RWCPBeginTalk(owner,familiar);
+    RWCPBeginTalk(owner,familiar,bParty);
     json e=RWCPEvent("companion_chat",owner,familiar);
     DeleteLocalInt(familiar,"rw_perception_tick");
     e=JsonObjectSet(e,"surroundings",RWSurroundings(familiar));
@@ -132,7 +135,7 @@ void RWCPReply(json cmd)
     if(ok)
     {
         SetLocalString(owner,"rw_cp_ack",RWS(cmd,"request"));
-        ok=RWSpeakTo(text,familiar,owner);
+        ok=GetLocalInt(owner,"rw_cp_party") ? RWPartySpeak(text,familiar,owner) : RWSpeakTo(text,familiar,owner);
     }
     json ack=JsonObjectSet(cmd,"kind",JsonString("companion_ack"));
     RWEmit(JsonObjectSet(ack,"ok",JsonInt(ok)));

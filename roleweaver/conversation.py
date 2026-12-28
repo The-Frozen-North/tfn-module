@@ -2,8 +2,8 @@
 
 DEFAULTS = dict(
     selection_range=3,
-    close_range=30,
-    hearing_range=30,
+    close_range=20,
+    hearing_range=20,
     timeout=180,
     line_of_sight=True,
     direct_address=True,

@@ -31,14 +31,15 @@ If your AI is on your home network and the service can't reach it, run `docker n
 
 ## In game
 
-- Stand within 30 metres, where they can see you, and say their name: "Tomi, who are you?" or "Hello Tomi".
-- For the next three minutes you can leave the name out, still within 30 metres, unless another player is standing within 10 metres of you.
-- Normal Talk only carries 20 metres, so when you're further away than that the answer is sent straight to you.
+- In Talk, stand within 20 metres, where they can see you, and say their name: "Tomi, who are you?" or "Hello Tomi".
+- For the next three minutes you can leave the name out, still within 20 metres, unless another player is standing within 10 metres of you.
+- In party chat, say the name of a henchman in your party, or of your familiar. Distance and line of sight don't matter, and henchmen can be in another area. Your familiar still has to be in your area. You can leave the name out afterwards while you're the only player in the party.
+- They answer in the channel you used. A party chat answer goes to everyone in your party, wherever they are.
 - Each player can turn it off for themselves with "NPCs Talk With AI" in Player Options. It's per account, like the other options. While it's off nothing they say goes to the AI, henchmen and their familiar don't answer them, and nobody can give their henchman spoken orders. The box only shows while the server has Role Weaver on.
 - "Goodbye" ends it.
 - If an answer takes a while they say "*They pause to think.*" first.
 - You get up to six answers a minute. Talking over an answer that's still coming does nothing.
-- Lines starting with `/`, `(`, `[` or `!` are never sent. Neither are whispers, party chat, shouts or tells.
+- Lines starting with `/`, `(`, `[` or `!` are never sent. Neither are whispers, shouts or tells.
 - They can wave, bow or salute while they talk, when it fits or when you ask. No more than once every 20 seconds.
 - NPCs don't chat in combat, when dead, or when a DM possesses them.
 
@@ -115,7 +116,7 @@ Role Weaver has a web page for reading conversations, editing personalities, add
 
 Changes you make to an NPC there win over `npcs.json`. A lot of the page is for features we left out, so those parts do nothing.
 
-The distances on the page's hearing tab are saved too, and saved ones win over the defaults. A service that was set up before the defaults went to 30 metres keeps the old 10 until you press "Fill defaults" and save there.
+The distances on the page's hearing tab are saved too, and saved ones win over the defaults. A service that was set up before the Talk defaults went to 20 metres keeps the old 10 until you press "Fill defaults" and save there.
 
 ## Saved data
 
