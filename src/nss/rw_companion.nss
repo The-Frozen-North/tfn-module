@@ -26,7 +26,7 @@ void RWCPEndTalk(object owner)
 int RWCPReady(object owner,object familiar)
 {
     return GetLocalInt(GetModule(),"rw_cp_enabled")
-        && GetIsPC(owner) && !GetIsDM(owner) && !GetIsDead(owner)
+        && GetIsPC(owner) && !GetIsDM(owner) && !GetIsDead(owner) && !RWPlayerAIOff(owner)
         && GetIsObjectValid(familiar) && RWCPFind(owner)==familiar && GetMaster(familiar)==owner
         && !GetIsDead(familiar) && !GetIsDMPossessed(familiar) && !GetIsPossessedFamiliar(familiar)
         && !GetIsInCombat(familiar) && !GetIsInCombat(owner) && GetCommandable(familiar)
@@ -132,7 +132,7 @@ void RWCPReply(json cmd)
     if(ok)
     {
         SetLocalString(owner,"rw_cp_ack",RWS(cmd,"request"));
-        ok=RWPublicSpeak(text,familiar);
+        ok=RWSpeakTo(text,familiar,owner);
     }
     json ack=JsonObjectSet(cmd,"kind",JsonString("companion_ack"));
     RWEmit(JsonObjectSet(ack,"ok",JsonInt(ok)));

@@ -39,6 +39,17 @@ int RWPublicSpeak(string text, object speaker)
     return NWNX_Chat_SendMessage(NWNX_CHAT_CHANNEL_PLAYER_TALK,RWSpokenPunctuation(text),speaker);
 }
 
+// Talk only carries 20 metres, and NPCs hear further than that. Whoever they answer
+// gets the line straight to them when they're out of earshot of the normal Talk.
+int RWSpeakTo(string text, object speaker, object listener)
+{
+    if(!RWPublicSpeak(text,speaker))return FALSE;
+    if(GetIsPC(listener) && GetDistanceBetween(speaker,listener)
+        > NWNX_Chat_GetChatHearingDistance(listener,NWNX_CHAT_CHANNEL_PLAYER_TALK))
+        NWNX_Chat_SendMessage(NWNX_CHAT_CHANNEL_PLAYER_TALK,RWSpokenPunctuation(text),speaker,listener);
+    return TRUE;
+}
+
 // Describe the displayed model, never underlying race/class or blueprint tags.
 // Reading the world's own table also supports custom appearance rows.
 string RWVisibleAppearance(object creature)
@@ -238,7 +249,7 @@ void RWState(object npc)
     object pc = GetFirstPC();
     while (GetIsObjectValid(pc))
     {
-        if (!GetIsDM(pc) && !GetIsDMPossessed(pc) && GetArea(pc) == GetArea(npc)
+        if (!GetIsDM(pc) && !GetIsDMPossessed(pc) && !RWPlayerAIOff(pc) && GetArea(pc) == GetArea(npc)
             && GetDistanceBetween(pc, npc) <= RWHearingRange() && (!RWRequireSight() || LineOfSightObject(pc, npc))) nearby++;
         pc = GetNextPC();
     }

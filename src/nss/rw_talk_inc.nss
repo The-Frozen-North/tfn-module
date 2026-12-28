@@ -6,8 +6,8 @@ int RWConversationValue(string key, int fallback)
     return GetLocalInt(GetModule(), "rw_talk_" + key);
 }
 float RWSelectionRange() { return IntToFloat(RWConversationValue("selection_range", 3)); }
-float RWCloseRange() { return IntToFloat(RWConversationValue("close_range", 6)); }
-float RWHearingRange() { return IntToFloat(RWConversationValue("hearing_range", 10)); }
+float RWCloseRange() { return IntToFloat(RWConversationValue("close_range", 30)); }
+float RWHearingRange() { return IntToFloat(RWConversationValue("hearing_range", 30)); }
 int RWTalkTimeout() { return RWConversationValue("timeout", 180); }
 int RWRequireSight() { return RWConversationValue("line_of_sight", TRUE); }
 int RWDirectAddress() { return RWConversationValue("direct_address", TRUE); }
@@ -40,7 +40,7 @@ int RWApplyConversationPolicy(json p, string revision)
     int timeout = JsonGetInt(JsonObjectGet(p,"timeout"));
     int sight = JsonGetInt(JsonObjectGet(p,"line_of_sight"));
     int address = JsonGetInt(JsonObjectGet(p,"direct_address"));
-    if (selection < 1 || selection > close || follow < 0 || follow > 1 || hearing > 20 || close > hearing || timeout < 15 || timeout > 300
+    if (selection < 1 || selection > close || follow < 0 || follow > 1 || hearing > 30 || close > hearing || timeout < 15 || timeout > 300
         || sight < 0 || sight > 1 || address < 0 || address > 1) return FALSE;
     object m = GetModule();
     if (GetLocalString(m,"rw_talk_revision") == revision) return TRUE;
@@ -56,6 +56,19 @@ int RWApplyConversationPolicy(json p, string revision)
     return TRUE;
 }
 
+// TRUE when this player turned AI talk off in Player Options. It's per account, like
+// the other options. Kept on the character too, since this is asked many times a second.
+int RWPlayerAIOff(object pc)
+{
+    if (!GetIsPC(pc)) return FALSE;
+    if (!GetLocalInt(pc, "rw_off_loaded"))
+    {
+        SetLocalInt(pc, "rw_off", GetCampaignInt(GetPCPublicCDKey(pc, TRUE), "option_rw_off"));
+        SetLocalInt(pc, "rw_off_loaded", TRUE);
+    }
+    return GetLocalInt(pc, "rw_off");
+}
+
 // A conversation belongs to one player, never to everyone near an NPC.
 void RWEndTalk(object pc)
 {
@@ -69,7 +82,7 @@ void RWEndTalk(object pc)
 
 int RWCanHear(object pc, object npc, float range)
 {
-    return GetIsObjectValid(npc) && !GetIsDead(npc)
+    return GetIsObjectValid(npc) && !GetIsDead(npc) && !RWPlayerAIOff(pc)
         && GetLocalString(npc, "rw_id") != ""
         && GetLocalObject(GetModule(), "rw_npc_" + GetLocalString(npc, "rw_id")) == npc
         && GetArea(pc) == GetArea(npc) && GetDistanceBetween(pc, npc) <= range

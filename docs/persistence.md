@@ -141,6 +141,7 @@ One file per public CD key. It holds BioWare campaign variables (`SetCampaignInt
 | `hide_discord` | int | Leave this player out of Discord messages | [0e_window](../src/nss/0e_window.nss) | [inc_webhook](../src/nss/inc_webhook.nss), [0i_win_layouts](../src/nss/0i_win_layouts.nss) |
 | `option_restxp_ui` | int | Rested XP window: 0 off, 1 always, 2 resting areas only | [0e_window](../src/nss/0e_window.nss) | [inc_restxp](../src/nss/inc_restxp.nss) |
 | `option_pc_xpbar` | int | XP bar on or off | [0e_window](../src/nss/0e_window.nss) | [inc_xp](../src/nss/inc_xp.nss) |
+| `option_rw_off` | int | Player turned AI talk with NPCs off. Deleted when they turn it back on | [0e_window](../src/nss/0e_window.nss) | `RWPlayerAIOff` in [rw_talk_inc](../src/nss/rw_talk_inc.nss), [0i_win_layouts](../src/nss/0i_win_layouts.nss) |
 
 BioWare variable names are cut at 32 characters. [tools/cdkeydbmigration.py](../tools/cdkeydbmigration.py) has a list of `stat_` names that got cut before stats moved to their own table. Keep new names short.
 

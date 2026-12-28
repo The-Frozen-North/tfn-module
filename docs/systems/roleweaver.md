@@ -31,8 +31,10 @@ If your AI is on your home network and the service can't reach it, run `docker n
 
 ## In game
 
-- Stand within 10 metres and say their name: "Tomi, who are you?" or "Hello Tomi".
-- For the next three minutes you can leave the name out, unless another player is standing close by.
+- Stand within 30 metres, where they can see you, and say their name: "Tomi, who are you?" or "Hello Tomi".
+- For the next three minutes you can leave the name out, still within 30 metres, unless another player is standing within 10 metres of you.
+- Normal Talk only carries 20 metres, so when you're further away than that the answer is sent straight to you.
+- Each player can turn it off for themselves with "NPCs Talk With AI" in Player Options. It's per account, like the other options. While it's off nothing they say goes to the AI, henchmen and their familiar don't answer them, and nobody can give their henchman spoken orders. The box only shows while the server has Role Weaver on.
 - "Goodbye" ends it.
 - If an answer takes a while they say "*They pause to think.*" first.
 - You get up to six answers a minute. Talking over an answer that's still coming does nothing.
@@ -112,6 +114,8 @@ The service runs outside the game because NWScript would freeze the server while
 Role Weaver has a web page for reading conversations, editing personalities, adding memories and pausing an NPC. On the dev server it's `http://localhost:8743`, once you've set `ROLEWEAVER_PASSWORD`. It only opens on the computer the service runs on, and it should stay that way.
 
 Changes you make to an NPC there win over `npcs.json`. A lot of the page is for features we left out, so those parts do nothing.
+
+The distances on the page's hearing tab are saved too, and saved ones win over the defaults. A service that was set up before the defaults went to 30 metres keeps the old 10 until you press "Fill defaults" and save there.
 
 ## Saved data
 

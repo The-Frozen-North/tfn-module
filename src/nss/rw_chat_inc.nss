@@ -70,6 +70,8 @@ void RWHandleChat(object speaker, string text)
     object m = GetModule();
     if (!RWOn() || !GetIsPC(speaker) || GetIsDM(speaker) || GetIsDMPossessed(speaker)
         || GetIsPossessedFamiliar(speaker) || GetIsDead(speaker)) return;
+    // They turned it off in Player Options, so nothing they say goes anywhere.
+    if (RWPlayerAIOff(speaker)) { RWEndTalk(speaker); RWCPEndTalk(speaker); return; }
     string end = RWTrimAddress(text);
     if (end == "goodbye" || end == "bye" || end == "farewell") { RWEndTalk(speaker);RWCPEndTalk(speaker);return; }
     // Commands and out of character talk stay out of it.

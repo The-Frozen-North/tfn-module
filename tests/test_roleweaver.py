@@ -9,7 +9,7 @@ import pytest
 import tfn
 
 sys.path.insert(0, str(tfn.ROOT))
-from roleweaver import actions, inventory, provider, run, story  # noqa: E402
+from roleweaver import actions, conversation, inventory, provider, run, story  # noqa: E402
 from roleweaver.service import Service  # noqa: E402
 
 QWEN = {"ROLEWEAVER_URL": "http://192.168.1.5:8080/v1", "ROLEWEAVER_MODEL": "m", "ROLEWEAVER_API_KEY": "k"}
@@ -298,3 +298,18 @@ def test_the_ai_gets_no_way_to_move_items_or_open_shops():
                  "CreateItemOnObject", "GiveGold", "TakeGold", "OpenStore", "CopyItem", "AddHenchman",
                  "SetEventScript", "CreateObject"):
         assert call not in code, call
+
+
+def rw_default(key):
+    text = (tfn.NSS / "rw_talk_inc.nss").read_text(encoding="utf-8")
+    return int(re.search(rf'RWConversationValue\("{key}", (\d+)\)', text)[1])
+
+
+def test_henchmen_hear_you_up_to_30_metres():
+    """The game and the service start from the same distances, and either can go up to 30."""
+    for key in ("close_range", "hearing_range"):
+        assert conversation.DEFAULTS[key] == rw_default(key) == 30
+    assert conversation.settings(dict(conversation.DEFAULTS))["hearing_range"] == 30
+    with pytest.raises(ValueError):
+        conversation.settings(dict(conversation.DEFAULTS, hearing_range=31))
+    assert "hearing > 30" in (tfn.NSS / "rw_talk_inc.nss").read_text(encoding="utf-8")

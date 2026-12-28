@@ -45,6 +45,9 @@ void Familiar(object oPC, object oOther)
 
     SetLocalInt(GetModule(), "rw_cp_enabled", TRUE);
     CheckInt(RWCPReady(oPC, oPet), TRUE, "the owner can talk to them");
+    SetLocalInt(oPC, "rw_off", TRUE);
+    CheckInt(RWCPReady(oPC, oPet), FALSE, "not once they turn AI off in Player Options");
+    DeleteLocalInt(oPC, "rw_off");
     CheckInt(RWCPReady(oOther, oPet), FALSE, "another player can't");
     CheckInt(RWCPOrder(oPC, oPet, "companion:stay"), TRUE, "told to stay");
     CheckInt(GetLocalInt(oPet, "NW_ASSOCIATE_MASTER") & 0x08000000 ? TRUE : FALSE, TRUE, "they stand their ground");
@@ -84,6 +87,15 @@ void main()
     Addressed("Tomison, wait", FALSE);
     Addressed("hello", FALSE);
     Addressed("", FALSE);
+
+    SetLocalObject(oModule, "rw_npc_hen_tomi", oTomi);
+    CheckInt(FloatToInt(RWHearingRange()), 30, "henchmen hear you up to 30 metres away");
+    CheckInt(RWCanHear(oPC, oTomi, RWHearingRange()), TRUE, "a player close by can talk to them");
+    SetLocalInt(oPC, "rw_off", TRUE);
+    CheckInt(RWPlayerAIOff(oPC), TRUE, "Player Options can turn it off for one player");
+    CheckInt(RWCanHear(oPC, oTomi, RWHearingRange()), FALSE, "then henchmen don't hear them");
+    DeleteLocalInt(oPC, "rw_off");
+    DeleteLocalObject(oModule, "rw_npc_hen_tomi");
 
     Check(!GetIsObjectValid(RWLeader(oTomi)), "nobody can give orders to a henchman who isn't hired");
     AddHenchman(oPC, oTomi);

@@ -2,8 +2,8 @@
 
 DEFAULTS = dict(
     selection_range=3,
-    close_range=6,
-    hearing_range=10,
+    close_range=30,
+    hearing_range=30,
     timeout=180,
     line_of_sight=True,
     direct_address=True,
@@ -24,9 +24,9 @@ def settings(value=None):
     if not isinstance(value, dict) or set(value) != set(DEFAULTS):
         raise ValueError("Supply all conversation settings")
     for key, low, high in (
-        ("selection_range", 1, 20),
-        ("close_range", 1, 20),
-        ("hearing_range", 1, 20),
+        ("selection_range", 1, 30),
+        ("close_range", 1, 30),
+        ("hearing_range", 1, 30),
         ("timeout", 15, 300),
     ):
         if type(value[key]) is not int or not low <= value[key] <= high:

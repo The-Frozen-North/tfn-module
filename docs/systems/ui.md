@@ -69,6 +69,7 @@ Options are campaign ints in a database named after the player's public CD key, 
 | Rested XP window (0 off, 1 always, 2 rest areas) | `option_restxp_ui` |
 | XP bar | `option_pc_xpbar` |
 | Hide Discord messages | `hide_discord` |
+| NPCs Talk With AI off, only shown while [Role Weaver](roleweaver.md) is on | `option_rw_off` |
 
 Window positions and window options are stored separately by `inc_nui_config`.
 
