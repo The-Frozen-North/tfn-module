@@ -1,0 +1,22 @@
+# Script errors a clean run already has, so they don't fail tests/engine/run.py.
+# One pattern per line, matched against the error as run.py prints it. * matches anything.
+# Add a line only when you know why the error happens, and say why above it: either why it's harmless,
+# or that it's a real bug, with its entry in docs/known-bugs.md.
+# Keep patterns narrow: a pattern that matches too much hides real errors.
+
+# Array_Clear in inc_array deletes from its table before anything has created it. SQLite reports
+# "no such table" once per temporary array, and the script carries on. Which rand_ creature hits
+# it first changes from run to run, hence the stars.
+* : sqlite error: no such table: array_0_rand_*_temp* (code=1, db=Module(), script=rand_*, query=delete from "array_0_rand_*_temp*")
+
+# UpdateAllCachedCdkeyDBs in inc_cdkeyvars runs at shutdown and reads cdkeycache__update, which is
+# only created once someone saves a CD key variable. On a run with no players nothing has, so the
+# table is missing and there's nothing to save. Harmless.
+on_mod_shutdown OID: *, Tag: , : sqlite error: no such table: cdkeycache__update (code=1, db=Module(), script=on_mod_shutdown, query=SELECT db from cdkeycache__update;)
+
+# NOT harmless, a real bug: SetCampaignDBTableInt in inc_cdkeyvars runs a leftover second INSERT
+# that writes the row ('a', 'b') and binds parameters it doesn't have. Only test_persist calls it
+# today (through SetCdkeyInt, which nothing in src/nss uses), so players aren't affected. Listed in
+# docs/known-bugs.md. Delete these two lines when the bug is fixed.
+test_persist OID: *, Tag: , : sqlite error: already executed (code=1, db=CampaignDB(testkey*), script=test_persist, query=INSERT INTO tests (var, value) VALUES ('a', 'b');)
+test_persist OID: *, Tag: , : sqlite error: no such named parameter: @var (code=1, db=CampaignDB(testkey*), script=test_persist, query=INSERT INTO tests (var, value) VALUES ('a', 'b');)

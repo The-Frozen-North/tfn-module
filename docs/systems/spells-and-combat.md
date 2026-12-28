@@ -2,7 +2,7 @@
 
 What this module changes about spells and combat, how to change more, and the PvP and faction rules.
 
-Combat behaviour is meant to stay as it is, and the tests deliberately don't cover it. A change here needs a try in game.
+Combat behaviour is meant to stay as it is, and the tests deliberately don't cover AI. What a spell puts on its target is data, though, and [test_spells](../../tests/engine/nss/test_spells.nss) checks it on a real server: cast the spell with `ActionCastSpellAtObject` and read the item properties or effects it left. Extend that suite when you change a spell. How the spell looks and plays still needs a try in game.
 
 ## How spell changes work
 

@@ -30,6 +30,7 @@ python -m pytest
 | `test_persistence.py` | Every name we save data under is unchanged and listed in [persistence.md](persistence.md) |
 | `test_golden.py` | Snapshots of quest steps, rewards, shop stock, area settings and balance numbers |
 | `test_compile.py` | Every script compiles |
+| `test_lookup.py` | [tools/lookup.py](../tools/lookup.py) still answers correctly, including reading game files from a small fake install |
 
 Two folders hold expected results:
 
@@ -46,6 +47,13 @@ python tests/engine/run.py
 
 The first run builds a Docker image and packs the module, which takes a few minutes. After that, `--no-pack` skips packing. Only use it when nothing in `src/` changed, or you'll be testing the old module.
 
+```powershell
+python tests/engine/run.py --boot          # no suites: load the module, check the log, stop
+python tests/engine/run.py --plain-image   # the stock server image, for when the test image can't be built
+```
+
+`--boot` is the quickest check that the module still starts. `--plain-image` uses `nwnxee/unified` without the fake-player plugin, so it skips the suites that call `MakePC` and lists them as not run. Use it where the test image's build can't reach the internet, and let CI run the rest.
+
 The runner packs a copy of the module into `.build/test`, loads the seeded databases, compiles the suites in `tests/engine/nss` and starts the server. The container has no network and no open ports, and it doesn't get `env.2da`, so it can't reach the live server or Discord. It's removed when the run ends. The server log stays in `.build/test/server.log`.
 
 | Suite | Checks |
@@ -59,7 +67,16 @@ The runner packs a copy of the module into `.build/test`, loads the seeded datab
 | `test_persist` | Saved values come back unchanged and aren't shared between players |
 | `test_player` | The fake player behaves like a real one |
 | `test_quest` | Stages, prerequisites, bluffing, rewards, bounty resets, area credit |
+| `test_spells` | What a spell puts on its target. Bless Weapon so far. Needs no fake player |
 | `test_xp` | Quest XP, kill XP, leftovers, Wisdom, rested XP |
+
+### Script errors in the log
+
+After every run, the runner reads the server log for lines like `Script error: <script> OID: ..., ERROR: TOO MANY INSTRUCTIONS` or `... sqlite error: ...`. Any that no pattern in [known_script_errors.txt](../tests/engine/known_script_errors.txt) matches fails the run, whichever suite caused it. The file lists the few errors a clean run already has, each with its reason: harmless ones, and one real bug that's also in [known-bugs.md](known-bugs.md). Add to it only with a reason, and keep each pattern narrow. When you fix a listed bug, delete its lines.
+
+A suite that hits a script error stops there and never calls `EndSuite()`. The runner names the error, but the suites after it don't run, so run a new suite on its own first.
+
+Missing scripts and bad resrefs don't produce an error: `ExecuteScript` and `CreateObject` just do nothing. Only a check on the result catches them.
 
 ### Fake players
 

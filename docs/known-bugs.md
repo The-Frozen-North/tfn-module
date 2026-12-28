@@ -15,6 +15,7 @@ Data problems such as missing scripts and mistyped variables are listed in full 
 | Boss XP cap is never used | [inc_xp](../src/nss/inc_xp.nss) | Bosses stop at `XP_MAX`, and `XP_MAX_BOSS` does nothing |
 | Area quest credit always uses slot 1 | `AdvanceQuestSphere` in [inc_quest](../src/nss/inc_quest.nss) | No effect today, since every caller passes 1 |
 | Counting, deleting and checking saved values by type builds broken SQL | `SQLocalsPlayer_Count`, `_Delete` and `_IsSet` in [inc_sql](../src/nss/inc_sql.nss) | They always return 0 or do nothing. Nothing calls them today, so don't start |
+| Saving a CD key int also writes a junk row | `SetCampaignDBTableInt` in [inc_cdkeyvars](../src/nss/inc_cdkeyvars.nss) | A leftover second `INSERT` writes `('a', 'b')` and logs two SQLite errors. Only `SetCdkeyInt` calls it, and nothing in `src/nss` calls that today. Found by the engine log check, listed in [known_script_errors.txt](../tests/engine/known_script_errors.txt) |
 
 ## Checked in the code
 
