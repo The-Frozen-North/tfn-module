@@ -72,7 +72,7 @@ The runner packs a copy of the module into `.build/test`, loads the seeded datab
 
 ### Script errors in the log
 
-After every run, the runner reads the server log for lines like `Script error: <script> OID: ..., ERROR: TOO MANY INSTRUCTIONS` or `... sqlite error: ...`. Any that no pattern in [known_script_errors.txt](../tests/engine/known_script_errors.txt) matches fails the run, whichever suite caused it. The file lists the few errors a clean start-up already has, each with the reason it's harmless. Add to it only with a reason, and keep each pattern narrow.
+After every run, the runner reads the server log for lines like `Script error: <script> OID: ..., ERROR: TOO MANY INSTRUCTIONS` or `... sqlite error: ...`. Any that no pattern in [known_script_errors.txt](../tests/engine/known_script_errors.txt) matches fails the run, whichever suite caused it. The file lists the few errors a clean run already has, each with its reason: harmless ones, and one real bug that's also in [known-bugs.md](known-bugs.md). Add to it only with a reason, and keep each pattern narrow. When you fix a listed bug, delete its lines.
 
 A suite that hits a script error stops there and never calls `EndSuite()`. The runner names the error, but the suites after it don't run, so run a new suite on its own first.
 
