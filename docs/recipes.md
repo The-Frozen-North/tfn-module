@@ -4,6 +4,8 @@ Step-by-step instructions for the changes people ask for most. Each one says whe
 
 The system docs have more recipes of their own, listed at [the end](#recipes-in-the-system-docs).
 
+Every recipe ends the same way, even where its last step only names pytest: verify at each level in [verification.md](verification.md). Read the diff, run pytest, boot the server with `python tests/engine/run.py --boot`, run or write a suite that shows the behaviour changed, and check in game what a script can't see. A recipe isn't finished until those pass.
+
 Contents:
 
 1. [Change a balance number in a script](#1-change-a-balance-number-in-a-script)
@@ -51,7 +53,9 @@ Read [spells-and-combat.md](systems/spells-and-combat.md) first. Combat changes 
    - Without the game installed you can't get either value. Say so in the pull request and ask the maintainer for the line number, rather than guessing.
 6. Add the spell to the table in [spells-and-combat.md](systems/spells-and-combat.md#spells-that-differ-from-the-usual-rules).
 7. Run `python -m pytest`. It compiles the script.
-8. In the pull request, give the in-game check: which class casts it, on what, and what the player should see.
+8. Check what the spell does on a real server. Add a check to [test_spells.nss](../tests/engine/nss/test_spells.nss) that casts it and reads what it put on the target, as the Bless Weapon check does. Run the suite before your change (it should fail once you set the new expected value), then after, packing fresh: `python tests/engine/run.py test_spells`.
+9. Boot check: `python tests/engine/run.py --boot`.
+10. In the pull request, give the in-game check for what the suite can't see: which class casts it, on what, and what the player should see.
 
 ## 3. Change an item's properties
 

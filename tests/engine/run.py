@@ -3,11 +3,18 @@
     python tests/engine/run.py                 every suite
     python tests/engine/run.py test_quest      just that one
     python tests/engine/run.py --no-pack       skip packing, when only tests changed
+    python tests/engine/run.py --boot          start the server, load the module, read the log, stop
+    python tests/engine/run.py --plain-image   use the stock server image: no fake players, so only
+                                               --boot and the suites that don't call MakePC can run
+
+Every run reads the server log for script errors ("Script error: ... ERROR: TOO MANY
+INSTRUCTIONS" and the like). One that no line of known_script_errors.txt matches fails the run.
 
 Everything it makes goes in .build/test. The container has no network, no
 published port and no secrets, so it can't reach the live server or Discord.
 """
 import argparse
+import fnmatch
 import os
 import re
 import shutil
@@ -33,6 +40,9 @@ EXE = ".exe" if WIN else ""
 
 
 STALLED = 60  # seconds without a result before a suite counts as stuck
+PLAIN_IMAGE = "nwnxee/unified:2f732e7"  # keep in step with NWNX_TAG in the Dockerfile
+KNOWN_ERRORS = HERE / "known_script_errors.txt"
+SCRIPT_ERROR = re.compile(r"Script error: (.*)$")
 
 
 def step(text):
@@ -42,6 +52,11 @@ def step(text):
 def build_image(image):
     if subprocess.run(["docker", "info"], capture_output=True).returncode:
         raise SystemExit("Docker isn't running. Start Docker Desktop and try again.")
+    if image == PLAIN_IMAGE:
+        if subprocess.run(["docker", "image", "inspect", image], capture_output=True).returncode:
+            step(f"pulling {image}")
+            subprocess.run(["docker", "pull", image], check=True)
+        return
     if subprocess.run(["docker", "image", "inspect", image], capture_output=True).returncode:
         step(f"building {image} (a few minutes, first time only)")
         subprocess.run(["docker", "build", "-t", image, str(HERE)], check=True)
@@ -159,22 +174,67 @@ def run_server(image, suites, timeout):
         (HOME / "server.log").write_text("\n".join(lines), encoding="utf-8")
 
 
-def report(lines, suites):
+def normalise_error(text):
+    """A script error without the object ID, which changes from run to run."""
+    return re.sub(r"OID: [0-9a-fA-F]+", "OID: *", text.strip())
+
+
+def known_errors():
+    if not KNOWN_ERRORS.exists():
+        return set()
+    return {l.strip() for l in KNOWN_ERRORS.read_text(encoding="utf-8").splitlines()
+            if l.strip() and not l.startswith("#")}
+
+
+def script_errors(lines):
+    """[(error text, is new)] for every distinct script error in the log, in order."""
+    known, seen, out = known_errors(), set(), []
+    for line in lines:
+        m = SCRIPT_ERROR.search(line)
+        if m:
+            text = normalise_error(m.group(1))
+            if text not in seen:
+                seen.add(text)
+                out.append((text, not any(fnmatch.fnmatchcase(text, k) for k in known)))
+    return out
+
+
+def report(lines, suites, boot=False):
     results = [m.groups() for m in (re.search(r"\[TEST\] (\w+) (\w+): (.*)", line) for line in lines) if m]
     bad = [r for r in results if r[0] == "FAIL"]
     ended = {suite for kind, suite, _ in results if kind == "END"}
+    errors = script_errors(lines)
     for kind, suite, text in results:
         if kind in ("FAIL", "KNOWN", "INFO"):
             print(f"{kind:5} {suite}: {text}")
-    for suite in suites:
-        if suite not in ended:
+    unfinished = [s for s in suites if s not in ended]
+    for suite in unfinished:
+        if suite:
             bad.append(suite)
-            print(f"FAIL  {suite}: never finished. It crashed, hit an error, or didn't call EndSuite().")
+            own = [t for t, _ in errors if t.startswith(suite + " ")]
+            why = f"script error: {own[0]}" if own else "it crashed, hit an error, or didn't call EndSuite()"
+            print(f"FAIL  {suite}: never finished, {why}. Suites after it didn't run.")
+    if not any("Server: Module loaded" in line for line in lines):
+        bad.append("the module never loaded")
+        print("FAIL  boot: the module never loaded")
+    elif not unfinished and not any("[TEST] DONE" in line for line in lines):
+        bad.append("start-up never finished")
+        print("FAIL  boot: on_mod_load never finished, so no suite ran")
+    new = [t for t, is_new in errors if is_new]
+    for text in new:
+        bad.append(f"script error: {text}")
+        print(f"FAIL  log: new script error: {text}")
+    if new:
+        print(f"      If one is expected and harmless, add it to {KNOWN_ERRORS.relative_to(tfn.ROOT)} and say why.")
     if bad and os.environ.get("GITHUB_ACTIONS"):  # shows up on the run's summary page
-        for r in bad[:10]:
-            print("::error::" + (f"{r}: never finished" if isinstance(r, str) else f"{r[1]}: {r[2]}"))
+        for r in bad[:20]:
+            text = f"{r[1]}: {r[2]}" if not isinstance(r, str) else f"{r}: never finished" if r in suites else r
+            print("::error::" + text)
     count = {k: sum(r[0] == k for r in results) for k in ("PASS", "KNOWN")}
-    print(f"\n{count['PASS']} passed, {len(bad)} failed, {count['KNOWN']} known bugs, {len(suites)} suites")
+    print(f"\n{count['PASS']} passed, {len(bad)} failed, {count['KNOWN']} known bugs, {len(suites)} suites, "
+          f"{len(errors) - len(new)} known script errors in the log")
+    if boot and not bad:
+        print("The module loaded, start-up finished, and the log has no new script errors.")
     if bad:
         print(f"Server log: {(HOME / 'server.log').relative_to(tfn.ROOT)}")
     return 1 if bad else 0
@@ -184,12 +244,21 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("suites", nargs="*")
     ap.add_argument("--no-pack", action="store_true")
+    ap.add_argument("--boot", action="store_true", help="run no suites: load the module and check the log")
+    ap.add_argument("--plain-image", action="store_true",
+                    help=f"use {PLAIN_IMAGE}, which has no fake players, and skip suites that need them")
     args = ap.parse_args()
     known = sorted(p.stem for p in NSS.glob("test_*.nss"))
-    suites = args.suites or known
+    suites = [] if args.boot else (args.suites or known)
     if set(suites) - set(known):
         ap.error(f"no such suite: {', '.join(sorted(set(suites) - set(known)))}. There is: {', '.join(known)}")
     image = env.get("TFN_TEST_IMAGE", "tfn-test-server:2f732e7")
+    if args.plain_image:
+        image = PLAIN_IMAGE
+        need = [s for s in suites if "MakePC" in (NSS / f"{s}.nss").read_text(encoding="latin-1")]
+        if need:
+            print(f"NOT RUN (need fake players, so the full test image or CI): {', '.join(need)}")
+            suites = [s for s in suites if s not in need]
     build_image(image)
     if not args.no_pack:
         pack()
@@ -200,7 +269,7 @@ def main():
     start = time.time()
     lines = run_server(image, suites, int(env.get("TFN_TEST_TIMEOUT", "600")))
     step(f"server ran for {time.time() - start:.0f} seconds\n")
-    return report(lines, suites)
+    return report(lines, suites, args.boot)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # Walkthrough: issue #846, Bless Weapon damage
 
-A balance change to a spell, done the way [workflow.md](../workflow.md) describes. Written in December 2026 against commit `5877e47`. The change itself isn't committed; this page shows how to make it.
+A balance change to a spell, done the way [workflow.md](../workflow.md) describes and verified as [verification.md](../verification.md) requires. Written in December 2026 against commit `5877e47`. The change itself isn't committed; this page shows how to make and verify it, with real output.
 
 ## The issue
 
@@ -104,30 +104,66 @@ Add a row to the table in [spells-and-combat.md](../systems/spells-and-combat.md
 | Bless Weapon | 1d6 divine damage against undead, down from 2d6 | [x2_s0_blssweap](../../src/nss/x2_s0_blssweap.nss) |
 ```
 
-## 9. Test
+## 9. Verify
+
+Every level from [verification.md](../verification.md), with the output each one gave. These are real runs from December 2026, with `--plain-image` because the session couldn't build the test image. With Docker Desktop, leave that flag off.
+
+**Level 1, the diff.** `git diff` shows the two lines above and nothing else.
+
+**Level 2, pytest.** `python -m pytest` ends with `passed`, no failures. The compile check built the changed script.
+
+**Level 4 first: see the check fail.** [test_spells.nss](../../tests/engine/nss/test_spells.nss) already casts Bless Weapon on a longsword and reads what it added. Before touching the spell, change its expected value to the one you want:
+
+```diff
+-             IP_CONST_DAMAGEBONUS_2d6, "Bless Weapon adds 2d6 damage against undead");
++             IP_CONST_DAMAGEBONUS_1d6, "Bless Weapon adds 1d6 damage against undead");
+```
+
+and run it against the unchanged spell:
 
 ```
-python -m pytest
+python tests/engine/run.py --plain-image test_spells
 ```
 
-Everything passes. The compile check builds the changed script. No golden file changes, since spells aren't in them.
+```
+FAIL  test_spells: Bless Weapon adds 1d6 damage against undead -- got 10, expected 7
 
-The in-game check for the pull request:
+2 passed, 1 failed, 0 known bugs, 1 suites, 5 known script errors in the log
+```
+
+10 is `IP_CONST_DAMAGEBONUS_2d6`, 7 is `IP_CONST_DAMAGEBONUS_1d6`. So the check reads the real property, and it fails for the right reason.
+
+**Level 4: see it pass.** Make the change from step 6 and run again. Don't pass `--no-pack`, since `src/` changed:
+
+```
+3 passed, 0 failed, 0 known bugs, 1 suites, 5 known script errors in the log
+```
+
+**Level 3, boot.** `python tests/engine/run.py --plain-image --boot`:
+
+```
+0 passed, 0 failed, 0 known bugs, 0 suites, 6 known script errors in the log
+The module loaded, start-up finished, and the log has no new script errors.
+```
+
+**Level 5, in game.** The suite proves the property. It can't see the weapon's glow or the combat log, so these go in the pull request for the maintainer:
 
 1. On the dev server, use a paladin who can cast Bless Weapon, or a scroll of it.
 2. Cast it on a melee weapon and examine the weapon. Its divine damage bonus against undead should read 1d6.
 3. Hit an undead creature and check that the divine damage in the combat log is 1 to 6.
 
+The pull request stays a draft until someone has done them, or the maintainer says the suite is enough.
+
 ## 10. Pitfalls
 
-From [pitfalls.md](../pitfalls.md): a vendored script edited on purpose, no saved names touched, nothing to reseed (the property is temporary), description handled or flagged.
+From [pitfalls.md](../pitfalls.md): every name looked up, a vendored script edited on purpose, no saved names touched, nothing to reseed (the property is temporary), description handled or flagged.
 
 ## 11. Pull request
 
 Branch `bless-weapon-1d6-846`, title "Bless Weapon: 1d6 divine damage to undead (#846)". The description says:
 
 - Players: Bless Weapon now adds 1d6 divine damage against undead, down from 2d6. Monsters that cast it are affected too.
-- Code: one constant in `x2_s0_blssweap`, plus the docs table.
-- Tested: pytest passes. Not tested in game.
+- Code: one constant in `x2_s0_blssweap`, the expected value in `test_spells`, and the docs table.
+- Verification: the five lines from step 9, each marked Verified or Not verified.
 - Needs: the in-game check above, and the description line if it wasn't done.
 - Read the issue as the spell, not items called "blessed".

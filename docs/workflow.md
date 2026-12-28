@@ -13,9 +13,9 @@ On Linux and macOS, type `python3` where these docs say `python`.
 5. Read the system doc for the part you're changing. [CLAUDE.md](../CLAUDE.md) has the list.
 6. Find the matching recipe in [recipes.md](recipes.md) and follow it.
 7. Make the smallest change that does the job.
-8. Run `python -m pytest`. Fix what it reports.
+8. Verify it at every level that applies: pytest, the real server, in game. See [verification.md](verification.md).
 9. Go through [pitfalls.md](pitfalls.md) once.
-10. Commit on a new branch and open a draft pull request. Say what you couldn't test.
+10. Commit on a new branch and open a draft pull request with a **Verification** section. Unverified means not done.
 
 The rest of this page explains each step. Three worked examples are in [walkthroughs/](walkthroughs/README.md).
 
@@ -86,7 +86,9 @@ If the doc and the code disagree, the code is right. Fix the doc in the same pul
 - A script in `src/nss` with a base game name replaces the game's script. Editing one changes the game for everyone. See [vendored-code.md](vendored-code.md).
 - If players will notice the change, say so in the pull request, in words a player would use. The maintainer may want to announce it or update the [website](https://the-frozen-north.github.io).
 
-## 8. Test
+## 8. Verify
+
+[verification.md](verification.md) is the full standard. In short: read your diff, run pytest, boot the server, check the behaviour with an engine suite, and check in game whatever a script can't see. Assume something is wrong until a check shows it isn't.
 
 ```
 python -m pytest
@@ -98,9 +100,16 @@ It takes about a minute and needs no game install. It checks every file in `src/
 - A baseline test fails when you fixed a known problem. Run `python -m pytest --update-baselines`. The diff should only remove lines.
 - Anything else that fails is a mistake. Fix it.
 
-The engine tests (`python tests/engine/run.py`) need Docker. If you can't run them, the pull request's CI runs them for you. Wait for both CI jobs to pass before calling the work done.
+Then the real server:
 
-Some things nothing can test outside the game: AI, combat, spell effects, how a window looks, conversation flow. Say in the pull request which in-game check the maintainer should do, step by step.
+```
+python tests/engine/run.py --boot              # the module loads and the log has no new script errors
+python tests/engine/run.py test_<suite>        # the behaviour you changed, checked by a script
+```
+
+Both need Docker. With Docker but no test image, add `--plain-image`. With no Docker at all, push and let CI run them, then read the result ([verification.md](verification.md#reading-ci)). Wait for both CI jobs to pass before calling the work done.
+
+What scripts can't see, such as how something looks, conversation flow, windows and AI, needs a check in the game client. If you can't do it, write the steps in the pull request and leave it as a draft.
 
 ## 9. Check the pitfalls
 
@@ -117,7 +126,7 @@ git push -u origin fix-846-bless-weapon
 
 - Don't push to `master` unless the maintainer asks. The live server is built from it.
 - Open the pull request as a draft unless you were told otherwise.
-- In the description: what players will notice, what changed in the code, how you tested it, what still needs a check in game, and any decision you made that the maintainer might not want.
+- In the description: what players will notice, what changed in the code, a **Verification** section as [verification.md](verification.md#what-to-write-in-the-pull-request) describes, what still needs a check in game, and any decision you made that the maintainer might not want.
 - Keep anything a player could abuse out of the branch name, commits and description.
 
 Update [PROGRESS.md](../PROGRESS.md) if your change finishes or starts something on its lists.

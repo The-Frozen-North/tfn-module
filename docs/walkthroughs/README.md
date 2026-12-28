@@ -4,7 +4,7 @@ Real issues from the tracker, worked through with only the docs and `tools/looku
 
 | Issue | Kind | Ends with |
 |---|---|---|
-| [#846 Bless Weapon damage](846-bless-weapon.md) | Balance change to a spell | A one-line script change, a description to update, and an in-game check |
+| [#846 Bless Weapon damage](846-bless-weapon.md) | Balance change to a spell | A one-line change, verified on a real server: the check failed first, then passed. Plus an in-game check |
 | [#658 Ferry price](658-ferry-price.md) | Bug report about dialogue and gold | Already fixed in 2023. Suggest closing |
 | [#596 Includes with capitals](596-include-case.md) | A new data check | A five-line test, proven to catch the problem |
 

@@ -90,11 +90,26 @@ git show 2fc7a9f2 -- src/nss/dlg_ferry_tele.nss
 
 That's the bug. Before August 2023 the ferry showed the price with Charisma counted as a discount and charged it with Charisma counted as a bonus ([xp-and-gold.md](../systems/xp-and-gold.md#gold-and-charisma) explains the two). A character with low Charisma was shown more than they paid, and one with high Charisma less, which fits both examples in the issue. The prices in the issue are also from before ferry costs were halved in July 2023.
 
-## 6. Conclusion
+## 6. How sure is that?
 
-Fixed by `2fc7a9f2` on 2023-08-10. The issue can be closed with a comment pointing at that commit. Closing is the maintainer's call, so suggest it rather than doing it.
+[verification.md](../verification.md) asks what was actually checked:
 
-## 7. Things found on the way
+- Verified by reading: each price is shown and taken with the same function, in the four scripts above, at commit `5877e47`.
+- Verified by history: `2fc7a9f2` changed the function that takes the full price, and the issue's numbers fit the old code.
+- Not verified on a server: the prices come from conversation scripts, and the engine tests' fake players can't hold a conversation.
+
+So the in-game check goes in the comment for the maintainer:
+
+1. On the dev server, make a character with Charisma 8 and another with Charisma 16, each with 100 gold.
+2. With each, ask a ferryman for a trip and note the price he quotes.
+3. Pay, and check the gold that was taken equals the quote.
+4. Try the persuade line once with each, and check the same.
+
+## 7. Conclusion
+
+Fixed by `2fc7a9f2` on 2023-08-10, as far as the code shows. Suggest closing the issue with a comment pointing at that commit and the in-game steps above. Closing is the maintainer's call, so suggest it rather than doing it.
+
+## 8. Things found on the way
 
 Looking at the ship captains, who work the same way, turned up two other things. Report them separately rather than fixing them inside this issue:
 

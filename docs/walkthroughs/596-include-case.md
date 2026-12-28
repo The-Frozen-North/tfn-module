@@ -76,9 +76,12 @@ python -m pytest tests/test_scripts.py -k lowercase
 2264 passed
 ```
 
-## 6. Finish
+## 6. Verify and finish
 
-- Run the whole suite: `python -m pytest`.
+This change touches tests only, no game files, so levels 1 and 2 of [verification.md](../verification.md) cover it. The server checks would run the same module as before.
+
+- Verified: the check failed on a deliberately broken script and passed on the real ones (step 5).
+- Run the whole suite: `python -m pytest`, and read the summary line.
 - Add the check to the `test_scripts.py` row in [testing.md](../testing.md#data-tests): "includes written in lower case".
 - Branch `include-case-test-596`, pull request "Check that includes are lower case (#596)". In the description: what it checks, that no script fails it today, and that commented-out includes are ignored on purpose.
 

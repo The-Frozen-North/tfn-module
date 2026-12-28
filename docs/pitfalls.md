@@ -2,6 +2,16 @@
 
 Go through this before you commit. Each line is a mistake that has happened here or that the code makes easy. The link has the details.
 
+## Verification
+
+- [ ] Every function, constant, script, resref and variable name in your change was looked up this session, and found.
+- [ ] You read your whole diff line by line.
+- [ ] `python -m pytest` ends with `passed` and no failures.
+- [ ] `python tests/engine/run.py --boot` passed on a fresh pack, or CI's engine job did.
+- [ ] A suite checks the behaviour you changed, and you saw it fail without the change.
+- [ ] Anything only the game client shows was checked in game, or the pull request says it wasn't and stays a draft.
+- [ ] The pull request has a **Verification** section listing only checks you ran. ([verification.md](verification.md))
+
 ## Every change
 
 - [ ] `python -m pytest` passes, and any golden or baseline diff contains only what you meant. ([testing.md](testing.md))
