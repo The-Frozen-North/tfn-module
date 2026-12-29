@@ -754,7 +754,16 @@ void main()
    CalculatePlaceableLootValues();
 
 
-   LoadAllPrettifyPlaceables();
+   // Decoration is cosmetic and expensive to create. The dev compose files set
+   // TFN_SKIP_PRETTIFY=1; servers without it create every placeable as before.
+   if (NWNX_Util_GetEnvironmentVariable("TFN_SKIP_PRETTIFY") == "1")
+   {
+       WriteTimestampedLogEntry("Skipping prettify placeables (TFN_SKIP_PRETTIFY=1).");
+   }
+   else
+   {
+       LoadAllPrettifyPlaceables();
+   }
 
 // Loop through all objects in the module.
    InitialiseAreas();
@@ -828,4 +837,12 @@ void main()
    
    // This sets up dynamic lighting - the script is part of the base game and can be found in installdir/ovr
    ExecuteScript("nw_dynlight");
+
+   // The dev compose files set TFN_FAST_READY=1, which opens the server as soon
+   // as loading finishes. Otherwise the first heartbeat restores the passwords,
+   // after the delayed InitializeAllHouses() work has finished.
+   if (NWNX_Util_GetEnvironmentVariable("TFN_FAST_READY") == "1")
+   {
+       ExecuteScript("mod_check_init", GetModule());
+   }
 }

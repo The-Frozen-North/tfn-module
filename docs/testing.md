@@ -46,7 +46,7 @@ python tests/engine/run.py
 
 The first run builds a Docker image and packs the module, which takes a few minutes. After that, `--no-pack` skips packing. Only use it when nothing in `src/` changed, or you'll be testing the old module.
 
-The runner packs a copy of the module into `.build/test`, loads the seeded databases, compiles the suites in `tests/engine/nss` and starts the server. The container has no network and no open ports, and it doesn't get `env.2da`, so it can't reach the live server or Discord. It's removed when the run ends. The server log stays in `.build/test/server.log`.
+The runner packs a copy of the module into `.build/test`, loads the seeded databases, compiles the suites in `tests/engine/nss` and starts the server. The container has no network and no open ports, and it doesn't get `env.2da`, so it can't reach the live server or Discord. It's removed when the run ends. The server log stays in `.build/test/server.log`. The test server sets `TFN_SKIP_PRETTIFY=1` and `TFN_FAST_READY=1`, so it skips the cosmetic prettify placeables and opens without waiting for the first heartbeat.
 
 | Suite | Checks |
 |---|---|

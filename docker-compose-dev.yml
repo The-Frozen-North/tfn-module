@@ -14,6 +14,9 @@ services:
     - NWNX_PROFILER_SKIP=y
     - NWNX_METRICS_INFLUXDB_SKIP=y
     - NWN_DMPASSWORD=tfndev
+    # Start-up shortcuts. Other servers leave these unset.
+    - TFN_SKIP_PRETTIFY=1
+    - TFN_FAST_READY=1
     ports:
     - '5134:5134/udp'
     volumes:

@@ -14,6 +14,21 @@ Run these from the repo root, since the scripts use `%CD%`.
 
 To edit in the toolset, run `win_toolset.bat`. It opens the Beamdog toolset with `.build` as the user folder. After saving, `win_nasher_unpack.bat` writes the module back to `src/`.
 
+## Faster dev starts
+
+The full module is 504 areas. Loading them is most of a dev start-up: about 10 to 13 seconds on this machine. `on_mod_load` adds about 6 to 8 seconds. Without the shortcuts below, the server then waits for its first heartbeat, which has to run after the 5-second-delayed `InitializeAllHouses()` finishes; that is about 40 seconds to ready in total on this machine. The dev compose files turn on both shortcuts, bringing the full module to about 20 seconds and a 13-area module to about 7.
+
+- The dev compose files set `TFN_SKIP_PRETTIFY=1` and `TFN_FAST_READY=1`. These are ordinary environment switches; servers that leave them unset keep the normal behaviour. `TFN_SKIP_PRETTIFY` skips the 23,000 cosmetic placeables, which saves a few seconds; set it to `0` when you need to see the decoration. `TFN_FAST_READY` makes `on_mod_load` call `mod_check_init` directly, so the server opens as soon as loading finishes instead of after the delayed house setup.
+- `win_build_dev_module.bat <areas...>` builds a module with every script and blueprint, the entry area, all system areas, and only the areas you name. `python tools/dev_module.py <areas...>` does the same on any platform. With no arguments it reuses the last selection. The example below builds with Core and Dock (the entry area is included automatically):
+
+  ```
+  win_build_dev_module.bat core dock
+  ```
+
+  The first build copies the compiled scripts from the last full build, so it takes under a minute; later builds only compile what changed. If there is no full build to copy from, the first build compiles every script and takes a few minutes. The selection is saved in `.build/dev-module/areas.txt`. Areas you leave out don't exist, so transitions to them fail and their quests and NPCs are missing. Run `win_nasher_install.bat` to build the full module again.
+
+For script-only changes while a dev server is already running, use `win_recompile_dev_folder_scripts.bat` instead of rebuilding and restarting.
+
 ## Tools and versions
 
 The tools are committed under [tools/](../tools), so there's nothing to install apart from Docker, and Python if you seed.

@@ -56,10 +56,11 @@ Created locally and ignored by git: `.build/` (built module and dev server), `.n
 
 ### Python tools
 
-Run these from inside `tools/`, since their paths are relative to it.
+Run these from inside `tools/`, since their paths are relative to it, except `dev_module.py`, which works from anywhere.
 
 | Script | What it does |
 |---|---|
+| [dev_module.py](../tools/dev_module.py) | Builds `.build/modules/TFN.mod` with only the selected areas. See [faster dev starts](building-and-deploying.md#faster-dev-starts) |
 | [replace_database_migration_numbers.py](../tools/replace_database_migration_numbers.py) | Resets timestamps in the seeded dumps. The seed scripts run it from `.build` |
 | [areavaluestocsv.py](../tools/areavaluestocsv.py) | Turns the log output of `dev_allarealoot` and `dev_arealootval` into `areavalues.csv` |
 | [areatreasuredensity.py](../tools/areatreasuredensity.py) | Pulls treasure values that `area_init` logs into `treasuredensity.csv` |
@@ -79,6 +80,7 @@ Run these from inside `tools/`, since their paths are relative to it.
 | `win_toolset.bat` | Opens the toolset on `.build` |
 | `win_compile_specific.bat` | Compiles one script |
 | `win_recompile_dev_folder_scripts.bat` | Recompiles scripts for a running dev server |
+| `win_build_dev_module.bat` | Builds a dev module with only the selected areas |
 | `*_run_server_dev.*`, `*_stop_server_dev.*` | Dev server |
 | `*_run_server_dev_seed.*`, `*_stop_server_dev_seed.*` | Seed server. There's no macOS stop script |
 | `*_run_server.*`, `*_stop_server.*`, `win_run_latest_server.bat` | Live server |

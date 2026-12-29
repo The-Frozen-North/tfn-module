@@ -48,8 +48,11 @@ flowchart TD
     H --> I[Quest list, weather, merchants, bloodstains]
     I --> J[Item events, house templates]
     J --> K[InitializeAllHouses after 5 s]
-    H -.-> L[mod_check_init heartbeat sees treasure_ready]
-    L --> M[Restore passwords, swap heartbeat, init_complete = 1]
+    H --> L{TFN_FAST_READY=1?}
+    L -- yes --> M[mod_check_init runs now]
+    L -- no --> N[first heartbeat runs mod_check_init]
+    M --> O[Restore passwords, swap heartbeat, set init_complete]
+    N --> O
 ```
 
 1. The instruction limit goes up to 52428888, since load does far more work than a script normally may.
@@ -58,13 +61,14 @@ flowchart TD
 4. `PlayerPassword` and `DMPassword` are saved as module strings. The player password becomes a random UUID so nobody can join early. The DM password is left alone, so DMs can.
 5. Creature weapon feats, NWNX subscriptions and module switches are set up.
 6. Treasure containers load from the `treasures` DB into the `_TREASURE` and `_TREASUREBASEITM` areas. Then `treasure_ready` is set, and `CalculatePlaceableLootValues()` works out the gold values that area refreshes use.
-7. `LoadAllPrettifyPlaceables()` creates the decorative placeables stored in the `prettify` DB.
+7. `LoadAllPrettifyPlaceables()` creates the decorative placeables stored in the `prettify` DB. Setting `TFN_SKIP_PRETTIFY=1` skips this; the dev compose files and the engine tests set it. That saves creating about 23,000 placeables and then walking them in `area_init`.
 8. `InitialiseAreas()` runs [area_init](../../src/nss/area_init.nss) on every area except `_*` resrefs and `_PREFAB_*` names. `EnsureAreaBilateralLinkages()` then adds any missing reverse `linkN`.
 9. Quests started only by scripts are added to the `quests` list. The rest are collected from `questN` variables on creatures during `area_init`. See [quests](quests.md).
 10. Stores `merchant1` to `merchant24` are created at `_BASE`, and the script named by each store's tag is run.
 11. House templates are built, and `InitializeAllHouses()` follows 5 seconds later.
+12. With `TFN_FAST_READY=1`, `on_mod_load` calls `mod_check_init` directly, so the server opens as soon as loading finishes; the dev compose files and the engine tests set it. Without it, the first heartbeat does this, and because the heartbeat cannot run while the 5-second-delayed `InitializeAllHouses()` is working, the server opens after that has finished. Either way it logs "Module startup complete." when it is ready.
 
-`treasure_ready` is a local int on the module. There is no script with that name. `mod_check_init` polls it every 6 seconds and shouts "Initializing..." until it's set.
+`treasure_ready` is a local int on the module. There is no script with that name. If start-up returns early or fails partway through, `mod_check_init` still runs on the heartbeat and shouts "Initializing..." until `treasure_ready` is set.
 
 ## Seeding
 

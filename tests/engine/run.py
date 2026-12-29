@@ -119,7 +119,8 @@ def server_env(suites):
     values = {k: v.strip().strip('"') for k, v in values.items()}
     values.update(NWN_SERVERNAME="The Frozen North DEV TEST", NWN_PUBLICSERVER="0", NWNX_TESTPLAYER_SKIP="n",
                   NWNX_TESTPLAYER_ENABLE="true", NWNX_PROFILER_SKIP="y", NWNX_METRICS_INFLUXDB_SKIP="y",
-                  NWNX_SERVERLOGREDIRECTOR_LOG_LEVEL="6", TFN_TESTS=",".join(suites))
+                  NWNX_SERVERLOGREDIRECTOR_LOG_LEVEL="6", TFN_TESTS=",".join(suites),
+                  TFN_SKIP_PRETTIFY="1", TFN_FAST_READY="1")
     return [a for k, v in values.items() for a in ("-e", f"{k}={v}")]
 
 
