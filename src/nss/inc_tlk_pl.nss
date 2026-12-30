@@ -171,6 +171,48 @@ string TlkPolish(int nStrRef)
                    "Odporno\x9c\xe6 na czary: Nie\n" +
                    "\n" +
                    "Rzucaj\xb9cy dowiaduje si\xea o wszystkich pu\xb3apkach w obszarze dzia\xb3ania, a czar pr\xf3buje je rozbroi\xe6.";
+        case 2812: // divine might
+            return "Rodzaj atutu: Og\xf3lny\n" +
+                   "Wymagania: Odp\xeadzanie nieumar\xb3ych, CHA 13+, S 13+, Pot\xea\xbfny atak.\n" +
+                   "Opis: Posta\xe6 mo\xbfe po\x9cwi\xeaci\xe6 jedn\xb9 ze swoich pr\xf3b odp\xeadzania nieumar\xb3ych, aby przez 1 minut\xea oraz dodatkowo przez liczb\xea rund r\xf3wn\xb9 premii z Charyzmy dodawa\xe6 t\xea premi\xea do wszystkich obra\xbfe\xf1 od broni.\n" +
+                   "U\xbfycie: Wybierany.";
+        case 2814: // divine shield
+            return "Rodzaj atutu: Og\xf3lny\n" +
+                   "Wymagania: Odp\xeadzanie nieumar\xb3ych, CHA 13+, S 13+, Pot\xea\xbfny atak.\n" +
+                   "Opis: Posta\xe6 mo\xbfe po\x9cwi\xeaci\xe6 jedn\xb9 ze swoich pr\xf3b odp\xeadzania nieumar\xb3ych, aby przez 1 minut\xea oraz dodatkowo przez liczb\xea rund r\xf3wn\xb9 premii z Charyzmy dodawa\xe6 t\xea premi\xea do swojej Klasy Pancerza.\n" +
+                   "U\xbfycie: Wybierany.";
+        case 8781: // divine wrath
+            return "Rodzaj atutu: Klasowy\n" +
+                   "Wymagania: Czempion Torma na 5 poziomie.\n" +
+                   "Opis: Raz dziennie czempion mo\xbfe skupi\xe6 cz\xea\x9c\xe6 mocy swojego b\xf3stwa, otrzymuj\xb9c premi\xea +3 do test\xf3w ataku, obra\xbfe\xf1 i rzut\xf3w obronnych na p\xf3\xb3 minuty za ka\xbfdy punkt premii z Charyzmy. Zyskuje te\xbf redukcj\xea obra\xbfe\xf1 5/+1. Premie do test\xf3w ataku i rzut\xf3w obronnych wzrastaj\xb9 o +2 na 10 poziomie.\n" +
+                   "U\xbfycie: Wybierany";
+        case 9018: // champion of torm
+            return "(KLASA PRESTI\xafOWA)\n" +
+                   "Czempioni Torma to pot\xea\xbfni wojownicy oddani sprawie Torma. Broni\xb9 \x9cwi\xeatej ziemi, niszcz\xb9 wrog\xf3w ko\x9ccio\xb3a i zabijaj\xb9 mityczne bestie. Torm jest patronem paladyn\xf3w i nieugi\xeatym wrogiem zepsucia oraz z\xb3a.\n" +
+                   "\n" +
+                   "- Kostka Wytrzyma\xb3o\x9cci: k10.\n" +
+                   "- Bieg\xb3o\x9cci: wszystkie bronie proste i \xbfo\xb3nierskie, lekkie i \x9crednie pancerze oraz tarcze.\n" +
+                   "- Punkty umiej\xeatno\x9cci: 2 + modyfikator z INT.\n" +
+                   "\n" +
+                   "WYMAGANIA:\n" +
+                   "\n" +
+                   "Bazowa premia do ataku: +7\n" +
+                   "Atuty: Skupienie na broni do walki wr\xeacz.\n" +
+                   "Charakter: dowolny poza z\xb3ym\n" +
+                   "\n" +
+                   "ZDOLNO\x8cCI:\n" +
+                   "\n" +
+                   "Poziom\n" +
+                   "1: Nak\xb3adanie r\xb9k - Mo\xbfe leczy\xe6 obra\xbfenia r\xf3wne poziomowi klasy pomno\xbfonemu przez modyfikator z Charyzmy, zadaje obra\xbfenia nieumar\xb3ym\n" +
+                   "2: \x8cwi\xeata obrona - +1 do wszystkich rzut\xf3w obronnych.\n" +
+                   "3: Ugodzenie z\xb3a - Raz dziennie mo\xbfe doda\xe6 premi\xea z Charyzmy do testu ataku i zada\xe6 +1 punkt obra\xbfe\xf1 za ka\xbfdy poziom Czempiona i Paladyna.\n" +
+                   "4: \x8cwi\xeata obrona - +2 do wszystkich rzut\xf3w obronnych.\n" +
+                   "5: Boski gniew - Raz dziennie +3 do ataku, obra\xbfe\xf1 i rzut\xf3w obronnych oraz redukcja obra\xbfe\xf1 +1/5, przez p\xf3\xb3 minuty za ka\xbfdy punkt premii z Charyzmy.\n" +
+                   "6: \x8cwi\xeata obrona - +3 do wszystkich rzut\xf3w obronnych.\n" +
+                   "8: \x8cwi\xeata obrona - +4 do wszystkich rzut\xf3w obronnych.\n" +
+                   "10: \x8cwi\xeata obrona - +5 do wszystkich rzut\xf3w obronnych.\n" +
+                   "\n" +
+                   "Czempioni Torma otrzymuj\xb9 dodatkowy atut co drugi poziom.";
         case 111773: // material item property
             return "Specjalne:";
     }

@@ -31,6 +31,10 @@ void main()
     CheckDescription(2371, "1 round / level", "greater sanctuary");
     CheckDescription(6518, "+20 bonus", "true seeing");
     CheckDescription(6544, "attempted to be disarmed", "find traps");
+    CheckDescription(2812, "for 1 turn, plus", "divine might");
+    CheckDescription(2814, "for 1 turn, plus", "divine shield");
+    CheckDescription(8781, "half a turn per point", "divine wrath");
+    CheckDescription(9018, "half a turn per point", "champion of torm");
     CheckDescription(111773, "Special:", "material item property");
 
     Check(FindSubString(GetStringByStrRef(6190), "This spell will unlock") >= 0, "knock keeps the game's text");

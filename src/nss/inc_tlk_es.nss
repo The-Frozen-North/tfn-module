@@ -171,6 +171,48 @@ string TlkSpanish(int nStrRef)
                    "Resistencia a conjuros: No\n" +
                    "\n" +
                    "El lanzador descubre todas las trampas que haya en el \xe1rea de efecto, y el conjuro intenta desactivarlas.";
+        case 2812: // divine might
+            return "Tipo de dote: General\n" +
+                   "Requisito: Expulsar muertos vivientes, CAR 13+, FUE 13+, Ataque poderoso.\n" +
+                   "Detalles: el personaje puede gastar uno de sus intentos de expulsar muertos vivientes para sumar su bonificaci\xf3n de Carisma a todo el da\xf1o con armas durante 1 minuto, m\xe1s un n\xfamero de asaltos igual a su bonificaci\xf3n de Carisma.\n" +
+                   "Uso: Seleccionado.";
+        case 2814: // divine shield
+            return "Tipo de dote: General\n" +
+                   "Requisito: Expulsar muertos vivientes, CAR 13+, FUE 13+, Ataque poderoso.\n" +
+                   "Detalles: el personaje puede gastar uno de sus intentos de expulsar muertos vivientes para sumar su bonificaci\xf3n de Carisma a su clase de armadura durante 1 minuto, m\xe1s un n\xfamero de asaltos igual a su bonificaci\xf3n de Carisma.\n" +
+                   "Uso: Seleccionado.";
+        case 8781: // divine wrath
+            return "Tipo de dote: Clase\n" +
+                   "Requisito: Campe\xf3n de Torm de nivel 5.\n" +
+                   "Detalles: una vez al d\xeda, el campe\xf3n puede canalizar una parte del poder de su deidad y obtener una bonificaci\xf3n de +3 a las tiradas de ataque, al da\xf1o y a las tiradas de salvaci\xf3n durante medio minuto por cada punto de su bonificaci\xf3n de Carisma. Tambi\xe9n obtiene una reducci\xf3n de da\xf1o de 5/+1. Las bonificaciones a las tiradas de ataque y de salvaci\xf3n aumentan en +2 en el nivel 10.\n" +
+                   "Uso: Seleccionado";
+        case 9018: // champion of torm
+            return "(CLASE DE PRESTIGIO)\n" +
+                   "Los Campeones de Torm son poderosos guerreros que se consagran a la causa de Torm: defienden el suelo sagrado, destruyen a los enemigos de la iglesia y dan muerte a bestias m\xedticas. Torm es el patr\xf3n de los paladines y un enemigo inflexible de la corrupci\xf3n y el mal.\n" +
+                   "\n" +
+                   "- Dado de Golpe: d10.\n" +
+                   "- Competencias: todas las armas simples y marciales, armaduras ligeras e intermedias, y escudos.\n" +
+                   "- Puntos de habilidad: 2 + modificador de INT.\n" +
+                   "\n" +
+                   "REQUISITOS:\n" +
+                   "\n" +
+                   "Bonificaci\xf3n de ataque base: +7\n" +
+                   "Dotes: Soltura con un arma cuerpo a cuerpo.\n" +
+                   "Alineamiento: cualquiera no maligno\n" +
+                   "\n" +
+                   "APTITUDES:\n" +
+                   "\n" +
+                   "Nivel\n" +
+                   "1: Imposici\xf3n de manos - Puede curar un da\xf1o igual al nivel de clase multiplicado por el modificador de Carisma, causa da\xf1o a las criaturas muertas vivientes\n" +
+                   "2: Defensa sagrada - +1 a todas las tiradas de salvaci\xf3n.\n" +
+                   "3: Castigar el mal - Una vez al d\xeda puede sumar su bonificaci\xf3n de Carisma a la tirada de ataque y causar +1 punto de da\xf1o por nivel de Campe\xf3n y Palad\xedn.\n" +
+                   "4: Defensa sagrada - +2 a todas las tiradas de salvaci\xf3n.\n" +
+                   "5: Ira divina - Una vez al d\xeda, +3 al ataque, al da\xf1o y a las tiradas de salvaci\xf3n y reducci\xf3n de da\xf1o +1/5, durante medio minuto por cada punto de bonificaci\xf3n de Carisma.\n" +
+                   "6: Defensa sagrada - +3 a todas las tiradas de salvaci\xf3n.\n" +
+                   "8: Defensa sagrada - +4 a todas las tiradas de salvaci\xf3n.\n" +
+                   "10: Defensa sagrada - +5 a todas las tiradas de salvaci\xf3n.\n" +
+                   "\n" +
+                   "Los Campeones de Torm reciben una dote adicional cada dos niveles.";
         case 111773: // material item property
             return "Especial:";
     }

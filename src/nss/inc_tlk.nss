@@ -46,5 +46,9 @@ void TranslateTlkOverrides(object oPC, int nLanguage)
     TranslateTlkOverride(oPC, 2371, nLanguage);   // greater sanctuary
     TranslateTlkOverride(oPC, 6518, nLanguage);   // true seeing
     TranslateTlkOverride(oPC, 6544, nLanguage);   // find traps
+    TranslateTlkOverride(oPC, 2812, nLanguage);   // divine might
+    TranslateTlkOverride(oPC, 2814, nLanguage);   // divine shield
+    TranslateTlkOverride(oPC, 8781, nLanguage);   // divine wrath
+    TranslateTlkOverride(oPC, 9018, nLanguage);   // champion of torm
     TranslateTlkOverride(oPC, 111773, nLanguage); // material item property
 }

@@ -171,6 +171,48 @@ string TlkGerman(int nStrRef)
                    "Zauberresistenz: Nein\n" +
                    "\n" +
                    "Der Zauberwirker erf\xe4hrt von allen Fallen im Wirkungsbereich, und der Zauber versucht, sie zu entsch\xe4rfen.";
+        case 2812: // divine might
+            return "Talentart: Allgemein\n" +
+                   "Voraussetzung: Untote vertreiben, CHA 13+, ST\xc4 13+, Heftiger Angriff.\n" +
+                   "Einzelheiten: Der Charakter kann einen seiner Versuche, Untote zu vertreiben, einsetzen, um 1 Minute plus eine Anzahl von Runden in H\xf6he seines Charismabonus lang seinen Charismabonus auf jeden Waffenschaden zu addieren.\n" +
+                   "Einsatz: Ausgew\xe4hlt.";
+        case 2814: // divine shield
+            return "Talentart: Allgemein\n" +
+                   "Voraussetzung: Untote vertreiben, CHA 13+, ST\xc4 13+, Heftiger Angriff.\n" +
+                   "Einzelheiten: Der Charakter kann einen seiner Versuche, Untote zu vertreiben, einsetzen, um 1 Minute plus eine Anzahl von Runden in H\xf6he seines Charismabonus lang seinen Charismabonus auf seine R\xfcstungsklasse zu addieren.\n" +
+                   "Einsatz: Ausgew\xe4hlt.";
+        case 8781: // divine wrath
+            return "Talentart: Klasse\n" +
+                   "Voraussetzung: Streiter von Torm der Stufe 5.\n" +
+                   "Einzelheiten: Der Streiter kann einmal pro Tag einen Teil der Macht seiner Gottheit lenken. Er erh\xe4lt einen Bonus von +3 auf Angriffsw\xfcrfe, Schaden und Rettungsw\xfcrfe, der pro Punkt seines Charismabonus eine halbe Minute anh\xe4lt. Au\xdferdem erh\xe4lt er Schadensreduzierung 5/+1. Die Boni auf Angriffs- und Rettungsw\xfcrfe steigen auf Stufe 10 um +2.\n" +
+                   "Einsatz: Ausgew\xe4hlt";
+        case 9018: // champion of torm
+            return "(PRESTIGEKLASSE)\n" +
+                   "Streiter von Torm sind m\xe4chtige Krieger, die sich ganz Torms Sache verschrieben haben. Sie verteidigen heiligen Boden, vernichten Feinde der Kirche und erschlagen sagenhafte Bestien. Torm ist der Schutzgott der Paladine und ein unerbittlicher Feind von Verderbtheit und B\xf6sem.\n" +
+                   "\n" +
+                   "- Trefferw\xfcrfel: W10.\n" +
+                   "- Umgang: Alle einfachen Waffen und Kriegswaffen, leichte und mittlere R\xfcstung sowie Schilde.\n" +
+                   "- Fertigkeitspunkte: 2 + INT-Modifikator.\n" +
+                   "\n" +
+                   "VORAUSSETZUNGEN:\n" +
+                   "\n" +
+                   "Grundangriffsbonus: +7\n" +
+                   "Talente: Waffenfokus mit einer Nahkampfwaffe.\n" +
+                   "Gesinnung: Jede nicht b\xf6se\n" +
+                   "\n" +
+                   "F\xc4HIGKEITEN:\n" +
+                   "\n" +
+                   "Stufe\n" +
+                   "1: Handauflegen - Kann Schaden in H\xf6he der Klassenstufe mal Charismamodifikator heilen, f\xfcgt Untoten Schaden zu\n" +
+                   "2: Heilige Verteidigung - +1 auf alle Rettungsw\xfcrfe.\n" +
+                   "3: B\xf6ses niederstrecken - Einmal pro Tag Charismabonus auf den Angriffswurf und +1 Schadenspunkt pro Stufe als Streiter und Paladin.\n" +
+                   "4: Heilige Verteidigung - +2 auf alle Rettungsw\xfcrfe.\n" +
+                   "5: G\xf6ttlicher Zorn - Einmal pro Tag +3 auf Angriff, Schaden und Rettungsw\xfcrfe sowie Schadensreduzierung +1/5, eine halbe Minute lang pro Punkt des Charismabonus.\n" +
+                   "6: Heilige Verteidigung - +3 auf alle Rettungsw\xfcrfe.\n" +
+                   "8: Heilige Verteidigung - +4 auf alle Rettungsw\xfcrfe.\n" +
+                   "10: Heilige Verteidigung - +5 auf alle Rettungsw\xfcrfe.\n" +
+                   "\n" +
+                   "Streiter von Torm erhalten jede zweite Stufe ein Bonustalent.";
         case 111773: // material item property
             return "Besonderes:";
     }

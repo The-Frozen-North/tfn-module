@@ -13,6 +13,56 @@ void main()
                   "Specifics: Monks receive an extra attack per round when fighting with unarmed attacks, kamas, quarterstaves, or shurikens. However, all attacks in that round suffer a -2 attack penalty.\n" +
                   "Use: Combat.");
 
+// divine might
+   SetTlkOverride(2812,
+                  "Type of Feat: General\n" +
+                  "Prerequisite: Turn Undead, Cha 13+, Str 13+, Power Attack.\n" +
+                  "Specifics: The character may spend one of his turn undead attempts to add his Charisma bonus to all weapon damage for 1 turn, plus a number of rounds equal to the Charisma bonus.\n" +
+                  "Use: Selected.");
+
+// divine shield
+   SetTlkOverride(2814,
+                  "Type of Feat: General\n" +
+                  "Prerequisite: Turn Undead, Cha 13+, Str 13+, Power Attack.\n" +
+                  "Specifics: The character may spend one of his turn undead attempts to add his Charisma bonus to his armor class for 1 turn, plus a number of rounds equal to the Charisma bonus.\n" +
+                  "Use: Selected.");
+
+// divine wrath
+   SetTlkOverride(8781,
+                  "Type of Feat: Class\n" +
+                  "Prerequisite: Champion of Torm level 5.\n" +
+                  "Specifics: The Champion is able to channel a portion of their deities's power once per day giving them a +3 bonus on attack rolls, damage, and saving throws for half a turn per point of their Charisma bonus. They also gain damage reduction of 5/+1. The attack and saving throw bonuses increase by +2 at level 10\n" +
+                  "Use: Selected");
+
+// champion of torm (class description, mentions divine wrath)
+   SetTlkOverride(9018,
+                  "(PRESTIGE CLASS)\n" +
+                  "Champions of Torm are mighty warriors who dedicate themselves to Torm's cause, defending holy ground, destroying enemies of the church, and slaying mythical beasts. Torm is the patron of paladins and an unswerving enemy of corruption and evil.\n" +
+                  "\n" +
+                  "- Hit Die: d10.\n" +
+                  "- Proficiencies: All simple and martial weapons, light and medium armor, and shields.\n" +
+                  "- Skill Points: 2 + Int Modifier.\n" +
+                  "\n" +
+                  "REQUIREMENTS:\n" +
+                  "\n" +
+                  "Base Attack Bonus: +7\n" +
+                  "Feats: Weapon Focus in a melee weapon.\n" +
+                  "Alignment: Any non evil\n" +
+                  "\n" +
+                  "ABILITIES:\n" +
+                  "\n" +
+                  "Level\n" +
+                  "1: Lay on Hands - Can heal damage equal to class level multiplied by their Charisma modifier,  deals damage to undead creatures\n" +
+                  "2: Sacred Defense  - +1 to all saving throws.\n" +
+                  "3: Smite Evil -  Once per day may add Charisma bonus to attack roll and do +1 point of damage per level of Champion and Paladin.\n" +
+                  "4: Sacred Defense  - +2 to all saving throws.\n" +
+                  "5: Divine Wrath - Once per day +3 to attack, damage and saving throws and Damage Reduction +1/5 for half a turn per point of Charisma bonus.\n" +
+                  "6: Sacred Defense  - +3 to all saving throws.\n" +
+                  "8: Sacred Defense  - +4 to all saving throws.\n" +
+                  "10: Sacred Defense  - +5 to all saving throws.\n" +
+                  "\n" +
+                  "Champions of Torm receive a bonus feat every second level.");
+
 // barkskin
    SetTlkOverride(6099,
                   "Caster Level(s): Druid 2\n" +

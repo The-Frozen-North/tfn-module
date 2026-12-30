@@ -171,6 +171,48 @@ string TlkFrench(int nStrRef)
                    "R\xe9sistance \xe0 la magie : non\n" +
                    "\n" +
                    "Le lanceur de sorts prend connaissance de tous les pi\xe8ges pr\xe9sents dans la zone d'effet, et le sort tente de les d\xe9samorcer.";
+        case 2812: // divine might
+            return "Type de don : g\xe9n\xe9ral\n" +
+                   "Condition requise : Renvoi des morts-vivants, CHA 13+, FOR 13+, Attaque en puissance.\n" +
+                   "D\xe9tails : le personnage peut d\xe9penser une de ses tentatives de renvoi des morts-vivants pour ajouter son bonus de Charisme \xe0 tous les d\xe9g\xe2ts de ses armes pendant 1 minute, plus un nombre de rounds \xe9gal \xe0 son bonus de Charisme.\n" +
+                   "Utilisation : s\xe9lectionn\xe9.";
+        case 2814: // divine shield
+            return "Type de don : g\xe9n\xe9ral\n" +
+                   "Condition requise : Renvoi des morts-vivants, CHA 13+, FOR 13+, Attaque en puissance.\n" +
+                   "D\xe9tails : le personnage peut d\xe9penser une de ses tentatives de renvoi des morts-vivants pour ajouter son bonus de Charisme \xe0 sa classe d'armure pendant 1 minute, plus un nombre de rounds \xe9gal \xe0 son bonus de Charisme.\n" +
+                   "Utilisation : s\xe9lectionn\xe9.";
+        case 8781: // divine wrath
+            return "Type de don : classe\n" +
+                   "Condition requise : Champion de Torm de niveau 5.\n" +
+                   "D\xe9tails : une fois par jour, le champion peut canaliser une partie du pouvoir de sa divinit\xe9. Il gagne un bonus de +3 aux jets d'attaque, aux d\xe9g\xe2ts et aux jets de sauvegarde, pendant une demi-minute par point de son bonus de Charisme. Il gagne \xe9galement une r\xe9duction des d\xe9g\xe2ts de 5/+1. Les bonus aux jets d'attaque et de sauvegarde augmentent de +2 au niveau 10.\n" +
+                   "Utilisation : s\xe9lectionn\xe9";
+        case 9018: // champion of torm
+            return "(CLASSE DE PRESTIGE)\n" +
+                   "Les Champions de Torm sont de puissants guerriers qui se consacrent \xe0 la cause de Torm : ils d\xe9fendent les lieux saints, d\xe9truisent les ennemis de l'\xc9glise et terrassent des b\xeates mythiques. Torm est le patron des paladins et l'ennemi inflexible de la corruption et du mal.\n" +
+                   "\n" +
+                   "- D\xe9 de vie : d10.\n" +
+                   "- Maniements : toutes les armes courantes et de guerre, armures l\xe9g\xe8res et interm\xe9diaires, et boucliers.\n" +
+                   "- Points de comp\xe9tence : 2 + modificateur d'INT.\n" +
+                   "\n" +
+                   "CONDITIONS REQUISES :\n" +
+                   "\n" +
+                   "Bonus de base \xe0 l'attaque : +7\n" +
+                   "Dons : Arme de pr\xe9dilection avec une arme de corps \xe0 corps.\n" +
+                   "Alignement : tout alignement non mauvais\n" +
+                   "\n" +
+                   "CAPACIT\xc9S :\n" +
+                   "\n" +
+                   "Niveau\n" +
+                   "1 : Imposition des mains - Peut soigner des d\xe9g\xe2ts \xe9gaux au niveau de classe multipli\xe9 par le modificateur de Charisme, inflige des d\xe9g\xe2ts aux morts-vivants\n" +
+                   "2 : D\xe9fense sacr\xe9e - +1 \xe0 tous les jets de sauvegarde.\n" +
+                   "3 : Ch\xe2timent du mal - Une fois par jour, peut ajouter son bonus de Charisme au jet d'attaque et infliger +1 point de d\xe9g\xe2ts par niveau de Champion et de Paladin.\n" +
+                   "4 : D\xe9fense sacr\xe9e - +2 \xe0 tous les jets de sauvegarde.\n" +
+                   "5 : Courroux divin - Une fois par jour, +3 \xe0 l'attaque, aux d\xe9g\xe2ts et aux jets de sauvegarde, et r\xe9duction des d\xe9g\xe2ts +1/5, pendant une demi-minute par point de bonus de Charisme.\n" +
+                   "6 : D\xe9fense sacr\xe9e - +3 \xe0 tous les jets de sauvegarde.\n" +
+                   "8 : D\xe9fense sacr\xe9e - +4 \xe0 tous les jets de sauvegarde.\n" +
+                   "10 : D\xe9fense sacr\xe9e - +5 \xe0 tous les jets de sauvegarde.\n" +
+                   "\n" +
+                   "Les Champions de Torm re\xe7oivent un don suppl\xe9mentaire tous les deux niveaux.";
         case 111773: // material item property
             return "Sp\xe9cial :";
     }

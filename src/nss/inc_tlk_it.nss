@@ -171,6 +171,48 @@ string TlkItalian(int nStrRef)
                    "Resistenza agli incantesimi: No\n" +
                    "\n" +
                    "L'incantatore viene a conoscenza di tutte le trappole nell'area di effetto e l'incantesimo tenta di disattivarle.";
+        case 2812: // divine might
+            return "Tipo di talento: Generale\n" +
+                   "Prerequisito: Scacciare non morti, CAR 13+, FOR 13+, Attacco Poderoso.\n" +
+                   "Specifiche: il personaggio pu\xf2 spendere uno dei suoi tentativi di scacciare non morti per aggiungere il suo bonus di Carisma a tutti i danni delle armi per 1 minuto, pi\xf9 un numero di round pari al suo bonus di Carisma.\n" +
+                   "Uso: Selezionato.";
+        case 2814: // divine shield
+            return "Tipo di talento: Generale\n" +
+                   "Prerequisito: Scacciare non morti, CAR 13+, FOR 13+, Attacco Poderoso.\n" +
+                   "Specifiche: il personaggio pu\xf2 spendere uno dei suoi tentativi di scacciare non morti per aggiungere il suo bonus di Carisma alla sua classe armatura per 1 minuto, pi\xf9 un numero di round pari al suo bonus di Carisma.\n" +
+                   "Uso: Selezionato.";
+        case 8781: // divine wrath
+            return "Tipo di talento: Classe\n" +
+                   "Prerequisito: Campione di Torm di livello 5.\n" +
+                   "Specifiche: una volta al giorno il Campione pu\xf2 incanalare una parte del potere della sua divinit\xe0, ottenendo un bonus di +3 ai tiri per colpire, ai danni e ai tiri salvezza per mezzo minuto per ogni punto del suo bonus di Carisma. Ottiene inoltre una riduzione del danno di 5/+1. I bonus ai tiri per colpire e ai tiri salvezza aumentano di +2 al livello 10.\n" +
+                   "Uso: Selezionato";
+        case 9018: // champion of torm
+            return "(CLASSE DI PRESTIGIO)\n" +
+                   "I Campioni di Torm sono possenti guerrieri che si dedicano alla causa di Torm, difendendo i luoghi sacri, distruggendo i nemici della chiesa e uccidendo bestie leggendarie. Torm \xe8 il patrono dei paladini e un implacabile nemico della corruzione e del male.\n" +
+                   "\n" +
+                   "- Dado Vita: d10.\n" +
+                   "- Competenze: tutte le armi semplici e da guerra, armature leggere e medie, e scudi.\n" +
+                   "- Punti abilit\xe0: 2 + modificatore di INT.\n" +
+                   "\n" +
+                   "REQUISITI:\n" +
+                   "\n" +
+                   "Bonus di attacco base: +7\n" +
+                   "Talenti: Arma Focalizzata in un'arma da mischia.\n" +
+                   "Allineamento: qualsiasi non malvagio\n" +
+                   "\n" +
+                   "CAPACIT\xc0:\n" +
+                   "\n" +
+                   "Livello\n" +
+                   "1: Imposizione delle mani - Pu\xf2 curare danni pari al livello di classe moltiplicato per il modificatore di Carisma, infligge danni alle creature non morte\n" +
+                   "2: Difesa sacra - +1 a tutti i tiri salvezza.\n" +
+                   "3: Punire il male - Una volta al giorno pu\xf2 aggiungere il bonus di Carisma al tiro per colpire e infliggere +1 danno per livello di Campione e Paladino.\n" +
+                   "4: Difesa sacra - +2 a tutti i tiri salvezza.\n" +
+                   "5: Ira divina - Una volta al giorno +3 ad attacco, danni e tiri salvezza e riduzione del danno +1/5, per mezzo minuto per ogni punto di bonus di Carisma.\n" +
+                   "6: Difesa sacra - +3 a tutti i tiri salvezza.\n" +
+                   "8: Difesa sacra - +4 a tutti i tiri salvezza.\n" +
+                   "10: Difesa sacra - +5 a tutti i tiri salvezza.\n" +
+                   "\n" +
+                   "I Campioni di Torm ricevono un talento bonus ogni due livelli.";
         case 111773: // material item property
             return "Speciale:";
     }
