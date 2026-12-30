@@ -105,9 +105,9 @@ def save_dev_settings(root, values):
 
 
 def theme(root):
-    """"light", "dark", or None to follow the system."""
+    """light, dark, or auto to follow the system."""
     value = get_env(read(root / ".env"), "TFN_PANEL_THEME") if (root / ".env").exists() else None
-    return value if value in ("light", "dark") else None
+    return value if value in ("light", "dark") else "auto"
 
 
 def save_theme(root, value):

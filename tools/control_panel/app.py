@@ -44,9 +44,8 @@ class Panel(tk.Tk):
         self.pages, self.nav = {}, {}
         self.build_side()
         self.open_page("Dev server")
-        # Follows the system until someone picks one with the button.
-        theme = config.theme(core.ROOT)
-        self.set_theme(theme == "dark" if theme else system_is_dark())
+        self.system_dark = system_is_dark()
+        self.set_theme(config.theme(core.ROOT))
 
         self.protocol("WM_DELETE_WINDOW", self.leave)
         threading.Thread(target=self.watch, daemon=True).start()
@@ -64,8 +63,12 @@ class Panel(tk.Tk):
             self.nav[page.name] = b
         self.docker_status = Status(self.side)
         self.docker_status.pack(side="bottom", anchor="w", padx=px(16), pady=(px(8), px(16)))
-        self.theme_button = button(self.side, "", self.switch_theme, "Nav.TButton")
-        self.theme_button.pack(side="bottom", fill="x", padx=px(8))
+        themes = frame(self.side)
+        themes.pack(side="bottom", anchor="w", padx=px(8))
+        self.theme_buttons = {}
+        for name in ("auto", "light", "dark"):
+            self.theme_buttons[name] = button(themes, name.capitalize(), lambda n=name: self.pick_theme(n), "Mini.TButton")
+            self.theme_buttons[name].pack(side="left")
         tk.Frame(self.side, bg=colors["side"], width=px(196), height=1).pack(side="bottom")
 
     def build_docker_bar(self):
@@ -107,14 +110,16 @@ class Panel(tk.Tk):
             self.logs[name] = (box, text)
         self.show_log("Activity")
 
-    def set_theme(self, dark):
-        self.dark = dark
-        use_theme(self, dark)
-        self.theme_button.configure(text="Light mode" if dark else "Dark mode")
+    def set_theme(self, name):
+        """auto, light or dark. Auto keeps following the system while the window is open."""
+        self.theme = name
+        use_theme(self, self.system_dark if name == "auto" else name == "dark")
+        for key, b in self.theme_buttons.items():
+            b.state(["selected" if key == name else "!selected"])
 
-    def switch_theme(self):
-        self.set_theme(not self.dark)
-        config.save_theme(core.ROOT, "dark" if self.dark else "light")
+    def pick_theme(self, name):
+        self.set_theme(name)
+        config.save_theme(core.ROOT, name)
 
     def open_page(self, name):
         for key, page in self.pages.items():
@@ -227,6 +232,7 @@ class Panel(tk.Tk):
             try:
                 self.events.put(("status", core.status()))
                 self.events.put(("module", core.module_state(), core.sent_scripts()))
+                self.events.put(("system", system_is_dark()))
                 if turn % 5 == 0 or self.look_again.is_set():
                     self.events.put(("version", core.source_version()))
             except Exception:
@@ -248,6 +254,10 @@ class Panel(tk.Tk):
                     server.append(data[0])
                 elif event == "note":
                     self.job_note = data[0]
+                elif event == "system":
+                    if data[0] != self.system_dark:
+                        self.system_dark = data[0]
+                        self.set_theme(self.theme)
                 else:
                     changed = True
                     if event == "done":

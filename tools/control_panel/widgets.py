@@ -91,6 +91,8 @@ def style(root):
     s.configure("Nav.TButton", background=side, foreground=text, anchor="w", padding=(px(14), px(8)), borderwidth=0,
                 focuscolor=c["link"])
     s.map("Nav.TButton", background=[("selected", c["pale"]), ("active", line)], foreground=[("selected", c["pale_text"])])
+    s.configure("Mini.TButton", background=side, foreground=soft, padding=(px(8), px(4)), borderwidth=0, width=-4)
+    s.map("Mini.TButton", background=[("selected", c["pale"]), ("active", line)], foreground=[("selected", c["pale_text"])])
     s.configure("Tab.TButton", background=paper, foreground=soft, padding=(px(10), px(5)), borderwidth=0)
     s.map("Tab.TButton", background=[("selected", c["pale"]), ("active", side)], foreground=[("selected", c["pale_text"])])
     s.configure("TEntry", fieldbackground=paper, foreground=text, bordercolor=c["edge"], padding=px(5))

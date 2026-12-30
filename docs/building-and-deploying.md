@@ -27,7 +27,7 @@ Things it takes care of:
 - The live server keeps running until the new build has worked. Player databases and the vault are never touched.
 - The dev, seed and live servers share port 5134. It won't start one while another is running.
 
-It follows the system's light or dark mode until you pick one with the button at the bottom left, which is kept in `.env`.
+It follows the system's light or dark mode. Auto, Light and Dark at the bottom left change that, and the choice is kept in `.env`.
 
 The code is in [tools/control_panel/](../tools/control_panel): `core.py` does the work, `config.py` edits the settings files, `app.py` and `widgets.py` draw the window. It works in the same folders as the Linux scripts, which don't use it.
 

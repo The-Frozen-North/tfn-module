@@ -7,6 +7,7 @@ import re
 import shutil
 import struct
 import sys
+import time
 
 import pytest
 
@@ -70,7 +71,7 @@ def test_dev_settings_keep_the_rest_of_env(root):
 
 
 def test_theme_is_kept_in_env(root):
-    assert config.theme(root) is None
+    assert config.theme(root) == "auto"
     config.save_theme(root, "dark")
     assert config.theme(root) == "dark" and (root / ".env").read_text() == "TFN_PANEL_THEME=dark\n"
 
@@ -313,8 +314,18 @@ def test_every_page_opens_and_fits(monkeypatch):
         panel.now = core.Status("missing")
         panel.render()
         fits("Docker message")
-        for dark in (True, False, True):
-            panel.set_theme(dark)
+        # The last two: auto, while the system goes from light to dark.
+        for choice, system, dark in (("dark", False, True), ("light", True, False), ("auto", False, False), ("auto", True, True)):
+            monkeypatch.setattr(app, "system_is_dark", lambda: system)
+            if panel.theme != choice:
+                panel.system_dark = system
+                panel.set_theme(choice)
+            limit = time.time() + 10
+            while panel.system_dark != system and time.time() < limit:
+                panel.look_again.set()
+                panel.update()
+                time.sleep(0.02)
+            assert panel.theme == choice and panel.system_dark == system
             theme = set((widgets.DARK if dark else widgets.LIGHT).values())
             for w in every_widget(panel):
                 if not isinstance(w, tk.ttk.Widget):
