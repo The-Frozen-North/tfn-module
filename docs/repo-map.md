@@ -35,9 +35,9 @@ What's in each folder, and what each include does. For the file formats see [dat
 | [src/](../src) | The module |
 | [templates/](../templates) | Blank `env.2da` and `env_dm.2da` for a live server |
 | [tests/](../tests) | See [testing.md](testing.md) |
-| [tools/](../tools) | nasher, nwnsc, neverwinter tools and sqlite3 for `win`, `linux` and `macos_arm64`, plus Python scripts |
+| [tools/](../tools) | nasher, nwnsc, neverwinter tools and sqlite3 for `win`, `linux` and `macos_arm64`, plus helper scripts |
 
-Created locally and ignored by git: `.build/` (built module and dev server), `.nasher/` (build cache). `win_compile_specific.bat` also makes `_tmp/`.
+Created locally and ignored by git: `.build/` (built module and dev server), `.nasher/` (build cache), `.tools/` (Moonglow Toolset, downloaded by the `*_moonglow` scripts). `win_compile_specific.bat` also makes `_tmp/`.
 
 ### Inside src
 
@@ -54,13 +54,14 @@ Created locally and ignored by git: `.build/` (built module and dev server), `.n
 | `utc`, `uti`, `utp` | 505, 1358, 122 | Creatures, items, placeables |
 | `utd`, `ute`, `utm`, `utt`, `utw` | 10, 128, 27, 21, 12 | Doors, encounters, stores, triggers, waypoints |
 
-### Python tools
+### Helper scripts
 
 Run these from inside `tools/`, since their paths are relative to it, except `dev_module.py`, which works from anywhere.
 
 | Script | What it does |
 |---|---|
 | [dev_module.py](../tools/dev_module.py) | Builds `.build/modules/TFN.mod` with only the selected areas. See [faster dev starts](building-and-deploying.md#faster-dev-starts) |
+| [install_moonglow.ps1](../tools/install_moonglow.ps1) | Downloads the latest Windows release of Moonglow Toolset for `win_moonglow.bat` |
 | [replace_database_migration_numbers.py](../tools/replace_database_migration_numbers.py) | Resets timestamps in the seeded dumps. The seed scripts run it from `.build` |
 | [areavaluestocsv.py](../tools/areavaluestocsv.py) | Turns the log output of `dev_allarealoot` and `dev_arealootval` into `areavalues.csv` |
 | [areatreasuredensity.py](../tools/areatreasuredensity.py) | Pulls treasure values that `area_init` logs into `treasuredensity.csv` |
@@ -76,8 +77,7 @@ Run these from inside `tools/`, since their paths are relative to it, except `de
 | `docker-compose-dev.yml`, `docker-compose-dev-seed.yml` | Dev and seed servers. The install script copies them to `.build` |
 | `docker-compose-macos-dev.yml`, `docker-compose-macos-dev-seed.yml` | Same for macOS |
 | `win_nasher_install.bat`, `linux_nasher_install.sh`, `macos_nasher_install.sh` | Build the module |
-| `win_nasher_unpack.bat`, `linux_nasher_unpack.sh`, `macos_nasher_unpack_folder.sh` | Write toolset changes back to `src`, then stage everything |
-| `win_toolset.bat` | Opens the toolset on `.build` |
+| `win_moonglow.bat`, `linux_moonglow.sh`, `macos_moonglow.sh` | Download (first run) and open the [Moonglow Toolset](https://github.com/jadzziaa/moonglow-toolset) on the nasher project |
 | `win_compile_specific.bat` | Compiles one script |
 | `win_recompile_dev_folder_scripts.bat` | Recompiles scripts for a running dev server |
 | `win_build_dev_module.bat` | Builds a dev module with only the selected areas |

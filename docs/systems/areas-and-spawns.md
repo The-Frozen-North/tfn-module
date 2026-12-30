@@ -173,7 +173,7 @@ On refresh, an area with events and at least one `_wp_event` waypoint rolls `eve
 3. Link transitions both ways. Set `linkN` for areas that should refresh together, such as floors of one dungeon.
 4. Place `treas_*` placeables, spawn markers and `_wp_event` waypoints.
 5. In a dungeon where logging out could leave someone stranded, set `bootonrefresh` and place `bootonrefresh_wp`.
-6. Unpack with nasher and check that `.are`, `.git` and `.gic` are all in the diff.
+6. Save it and check that `.are`, `.git` and `.gic` are all in the diff.
 7. Run a seed. Without it the area has no ground traps, no treasure map locations and no known distance to other areas.
 
 ## How to add a spawn

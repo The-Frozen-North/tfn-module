@@ -7,12 +7,12 @@ The module is stored as text in `src/`. [nasher](https://github.com/squattingmon
 Run these from the repo root, since the scripts use `%CD%`.
 
 1. Start Docker Desktop.
-2. `win_nasher_install.bat` builds `.build\modules\TFN.mod`. It deletes `.build\modules` first, so unpack any toolset work before you run it.
+2. `win_nasher_install.bat` builds `.build\modules\TFN.mod`. It deletes `.build\modules` first, so save any open toolset work first.
 3. `win_run_server_dev.bat` starts the dev server on UDP port 5134.
 4. Connect in the game with Direct Connect to `127.0.0.1:5134`.
 5. `win_stop_server_dev.bat` stops it.
 
-To edit in the toolset, run `win_toolset.bat`. It opens the Beamdog toolset with `.build` as the user folder. After saving, `win_nasher_unpack.bat` writes the module back to `src/`.
+To edit the module, run `win_moonglow.bat` on Windows, `linux_moonglow.sh` on Linux, or `macos_moonglow.sh` on macOS. On its first run the script downloads the latest [Moonglow Toolset](https://github.com/jadzziaa/moonglow-toolset) release into `.tools/moonglow` and opens the nasher project from the repo root. The repo root is also the NWN user folder, so Moonglow reads the checked-in `override/` directly instead of a copy. Moonglow reads and writes `src/` directly, so there is no unpack step. Pass `update` to download a newer release. Moonglow needs your NWN:EE install; if it doesn't find it, set the folder under Tools › Options › Folders. On macOS, allow Moonglow under System Settings › Privacy & Security the first time, since the release is not notarized.
 
 ## Faster dev starts
 
@@ -31,11 +31,12 @@ For script-only changes while a dev server is already running, use `win_recompil
 
 ## Tools and versions
 
-The tools are committed under [tools/](../tools), so there's nothing to install apart from Docker, and Python if you seed.
+The build tools are committed under [tools/](../tools), so there's nothing to install apart from Docker, and Python if you seed. The Moonglow Toolset is downloaded on first use by the `*_moonglow` scripts.
 
 | Tool | Windows | Linux | macOS (arm64) | Used for |
 |---|---|---|---|---|
-| nasher | 0.20.0 | 0.19.0 | 0.19.0 per its changelog | Convert, compile, pack, unpack |
+| Moonglow Toolset | latest release, downloaded | latest release, downloaded | latest release, downloaded | Edit the module from `src` |
+| nasher | 0.20.0 | 0.19.0 | 0.19.0 per its changelog | Convert, compile, pack |
 | nwnsc | 1.1.5 | not checked | not checked | Compiles `.nss` to `.ncs` |
 | nwn_gff, nwn_erf, nwn_tlk | in `neverwinter64/` | in `neverwinter/` | in `neverwinter/` | GFF, ERF and TLK conversion |
 | sqlite3 | 3.47.0 | not checked | not checked | Loads and dumps the seeded databases |
@@ -48,7 +49,7 @@ The scripts call `docker-compose` with a hyphen. If you only have the `docker co
 
 ## nasher.cfg
 
-[nasher.cfg](../nasher.cfg) includes `src/**/*.{nss,json}`. That skips `src/bak/`, which holds old binary dialogues. The `"*" = "src/$ext"` rule means an unpacked file goes to the folder named after its type.
+[nasher.cfg](../nasher.cfg) includes `src/**/*.{nss,json}`. That skips `src/bak/`, which holds old binary dialogues. The `"*" = "src/$ext"` rule means a new file goes to the folder named after its type.
 
 | Target | Output | Used by |
 |---|---|---|
@@ -66,14 +67,13 @@ The install scripts pass these flags:
 
 nasher keeps its cache in `.nasher/` and only rebuilds what changed. If a build looks stale, delete `.nasher/`.
 
-`truncateFloats` defaults to 4, so nasher rounds floats to 4 decimals when it unpacks.
+`truncateFloats` defaults to 4. Moonglow reads that setting from `.nasher/user.cfg` and writes floats the same way.
 
-### Unpacking
+### Editing with Moonglow
 
-`win_nasher_unpack.bat` and the Linux and macOS versions do two things you might not expect:
+The Moonglow launcher opens the project directly from the repo root and uses it as the NWN user folder, so `override/` changes apply on the next launch. Moonglow reads `nasher.cfg`, saves only the resources you change, and writes new files where the `"*" = "src/$ext"` rule puts them. It does not stage changes in git, so look at `git status` before you commit.
 
-- They pass `--removeDeleted`, so a source file that isn't in the module gets deleted. Unpacking an old build removes everything added since.
-- They finish with `git rm --cached src -r` and `git add .`, which stages every change in the repo, including unrelated ones. Look at `git status` before you commit.
+Moonglow writes JSON numbers in nasher's format. The first edit to an older file can shorten some floats or change `-0.0` to `0.0`, so that diff can be larger than the change you made.
 
 ## Compiling one script
 
@@ -206,5 +206,4 @@ The Linux nwnsc won't create folders, and it adds the source path to the output 
 - With `core.autocrlf=true`, files are CRLF on disk and LF in git. See [data-format.md](data-format.md#line-endings-and-encoding).
 - Run the `.bat` files from `cmd` or by double-clicking. The compose files use `${PWD-.}`, and Git Bash sets `PWD` to a path like `/e/tfn-module`, which Docker may not understand. This one is untested.
 - nwnsc can't take all 2264 scripts on one command line, because Windows limits the length. Let nasher do it, or pass a few hundred at a time.
-- `win_toolset.bat` looks for Steam, GOG and Beamdog installs. If yours is somewhere else, start `nwtoolset.exe -userdirectory <repo>\.build` yourself.
-- Close the module in the toolset before you build, or the `.mod` may be locked.
+- `win_moonglow.bat` uses PowerShell to download the release the first time. It only downloads again when you run it with `update`.

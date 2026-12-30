@@ -162,7 +162,7 @@ Around 550 placed creatures use a resref that isn't in `src/utc` or the base gam
 
 ## Editing JSON safely
 
-The files come from nasher, and the next unpack writes them again. Match its format and your diff shows only what you changed.
+The files come from nasher and Moonglow, which write them in the same format. Match that format and your diff shows only what you changed.
 
 - Two-space indent, one field per line, a newline at the end of the file, sorted fields.
 - Text is stored as real characters, without `\u` escapes.
