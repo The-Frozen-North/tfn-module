@@ -453,6 +453,7 @@ class BuildOutput:
 
     def __init__(self, job):
         self.job, self.errors, self.counts, self.line = job, [], {"scripts": 0, "files": 0}, ""
+        self.failed = []    # scripts nasher says it has no compiled file for
 
     def __call__(self, line):
         # nasher wraps long lines and starts the rest with dots.
@@ -476,6 +477,8 @@ class BuildOutput:
             if error:
                 line = ": ".join(error.groups())
                 self.errors.append(line)
+            if line.startswith("Warning: Compiled only"):
+                self.failed = re.findall(r"(\w+)\.nss\b", line)
             self.job.log(line)
 
 
@@ -487,8 +490,21 @@ def run_build(job, cmd):
     with keep_old_module():
         code = job.run(cmd, each=output, quiet=True, stuck_after=300)
         output.finish()
+        if output.failed and not output.errors:
+            find_lost_errors(job, output)
         if code or output.errors or not MODULE.exists():
             raise build_problem(output.errors)
+
+
+def find_lost_errors(job, output):
+    """nasher stops reading when the compiler exits, so it can miss the last errors. Ask the compiler again."""
+    for name in output.failed[:6]:
+        try:
+            compile_script(job, name, out=BUILD / "script-check")
+        except Problem as problem:
+            for line in str(problem).splitlines():
+                output(line)
+    output.finish()
 
 
 def build_problem(errors):

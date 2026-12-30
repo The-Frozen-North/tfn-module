@@ -195,6 +195,26 @@ def test_build_output_finds_script_errors():
     assert output.counts["scripts"] == 2 and log == ["zz_bad.nss(12): Type mismatch", "Success: done"]
 
 
+def test_an_error_nasher_missed_is_still_shown(monkeypatch, tmp_path):
+    """nasher can quit reading before the compiler's last lines, and then only says which scripts failed."""
+    monkeypatch.setattr(core, "MODULE", tmp_path / "TFN.mod")
+    monkeypatch.setattr(core, "BUILD", tmp_path)
+
+    class FakeJob(core.Job):
+        def run(self, cmd, each=None, **more):
+            if cmd == ["nasher"]:
+                lines = ["Warning: Compiled only 0 of 1 scripts. The following executable scripts do not have",
+                         "... matching .ncs:", "... zz_bad.nss"]
+            else:
+                lines = ["zz_bad.nss(1): Error: NSC1002: Type mismatch"]
+            for line in lines:
+                each(line)
+            return 1
+
+    with pytest.raises(core.Problem, match=r"1 script doesn't compile[^$]*zz_bad\.nss\(1\): Type mismatch"):
+        core.run_build(FakeJob(lambda line: None), ["nasher"])
+
+
 def test_server_log_lines_are_readable():
     line = "\x1b[37mI [2026-12-30 04:57:43] [NWNX_ServerLogRedirector] [ServerLogRedirector.cpp:36] (Server) Loading\x1b[0m\x1b[39m"
     assert core.plain(line) == "04:57:43  Loading"
@@ -285,6 +305,8 @@ def test_every_page_opens_and_fits(monkeypatch):
     import widgets
     monkeypatch.setattr(core, "docker", lambda: None)
     monkeypatch.setattr(core, "sent_scripts", lambda: ["on_mod_load"])
+    # The real one runs git status, which can take longer than the theme check below waits.
+    monkeypatch.setattr(core, "source_version", lambda: ("master", "abc123", 0))
     try:
         panel = app.Panel()
     except tk.TclError as error:
