@@ -50,5 +50,7 @@ void TranslateTlkOverrides(object oPC, int nLanguage)
     TranslateTlkOverride(oPC, 2814, nLanguage);   // divine shield
     TranslateTlkOverride(oPC, 8781, nLanguage);   // divine wrath
     TranslateTlkOverride(oPC, 9018, nLanguage);   // champion of torm
+    TranslateTlkOverride(oPC, 111717, nLanguage); // heroic shield
+    TranslateTlkOverride(oPC, 111713, nLanguage); // purple dragon knight
     TranslateTlkOverride(oPC, 111773, nLanguage); // material item property
 }

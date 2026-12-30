@@ -31,7 +31,7 @@ void main()
    SetTlkOverride(8781,
                   "Type of Feat: Class\n" +
                   "Prerequisite: Champion of Torm level 5.\n" +
-                  "Specifics: The Champion is able to channel a portion of their deities's power once per day giving them a +3 bonus on attack rolls, damage, and saving throws for half a turn per point of their Charisma bonus. They also gain damage reduction of 5/+1. The attack and saving throw bonuses increase by +2 at level 10\n" +
+                  "Specifics: The Champion is able to channel a portion of their deities's power once per day giving them a +3 bonus on attack rolls, damage, and saving throws for 5 rounds per 2 points of their Charisma bonus. They also gain damage reduction of 5/+1. The attack and saving throw bonuses increase by +2 at level 10\n" +
                   "Use: Selected");
 
 // champion of torm (class description, mentions divine wrath)
@@ -56,12 +56,46 @@ void main()
                   "2: Sacred Defense  - +1 to all saving throws.\n" +
                   "3: Smite Evil -  Once per day may add Charisma bonus to attack roll and do +1 point of damage per level of Champion and Paladin.\n" +
                   "4: Sacred Defense  - +2 to all saving throws.\n" +
-                  "5: Divine Wrath - Once per day +3 to attack, damage and saving throws and Damage Reduction +1/5 for half a turn per point of Charisma bonus.\n" +
+                  "5: Divine Wrath - Once per day +3 to attack, damage and saving throws and Damage Reduction +1/5 for 5 rounds per 2 points of Charisma bonus.\n" +
                   "6: Sacred Defense  - +3 to all saving throws.\n" +
                   "8: Sacred Defense  - +4 to all saving throws.\n" +
                   "10: Sacred Defense  - +5 to all saving throws.\n" +
                   "\n" +
                   "Champions of Torm receive a bonus feat every second level.");
+
+// heroic shield
+   SetTlkOverride(111717,
+                  "Type of Feat: Class\n" +
+                  "Prerequisite: Purple Dragon Knight level 1.\n" +
+                  "Specifics: You may aid an ally, giving them a +4 bonus to their armour class until you shield someone else.\n" +
+                  "Use: Selected.");
+
+// purple dragon knight (class description, mentions heroic shield)
+   SetTlkOverride(111713,
+                  "(PRESTIGE CLASS)\n" +
+                  "The famous Purple Dragons of Cormyr are regarded across Faerun as exemplars of disciplined, skilled, loyal soldiers. Their reputation is deserved partly because of the heroic actions of their leaders, the Purple Dragon Knights. Purple Dragon Knights develop uncanny skills relating to coordinating and leading soldiers. Most are fighters, rangers or paladins, but a few bards, clerics, and rogues have been known to become Purple Dragon Knights. Sorcerers and Wizards tend to join the War Wizards, Cormyr's elite brigade of fighting spellcasters, while barbarians are too undisciplined, and druids and monks too \"uncivilized\" in Cormyr to enter this career.\n" +
+                  "\n" +
+                  "- Hit Die: d10.\n" +
+                  "- Proficiencies: A purple dragon knight gains no additional proficiences.\n" +
+                  "- Skill Points: 2 + Int Modifier.\n" +
+                  "\n" +
+                  "REQUIREMENTS:\n" +
+                  "\n" +
+                  "Alignment: Non-Evil and Non-Chaotic.\n" +
+                  "Base Attack Bonus: +4.\n" +
+                  "Feats: Mounted Combat (requires Ride 1).\n" +
+                  "Skills: Spot 2 ranks, Intimidate 1 rank, Listen 2 ranks, Persuade 1 rank, Ride 2 ranks.\n" +
+                  "\n" +
+                  "ABILITIES:\n" +
+                  "\n" +
+                  "Level\n" +
+                  "1: Rallying Cry - +1 Attack Bonus to all allies within 60 feet, can be used three times a day.\n" +
+                  "    Heroic Shield - Able to defend a nearby ally, granting them a +4 armor class bonus until another is shielded.\n" +
+                  "2: Inspire Courage - +2 saves vs. mind affecting, and +1 attack and damage, useable once a day.\n" +
+                  "3: Fear - As fear spell, useable once per day.\n" +
+                  "4: Inspire Courage - Can now be used twice a day.\n" +
+                  "   Oath of Wrath - +2 bonus to attack, damage, saves and skill vs. single enemy.\n" +
+                  "5: Final Stand - +2d10 HP to a number of allies equal to Purple Dragon Knight level + Charisma Bonus, once per day.");
 
 // barkskin
    SetTlkOverride(6099,
@@ -91,7 +125,7 @@ void main()
                   "Component(s): Verbal, Somatic\n" +
                   "Range: Touch\n" +
                   "Area of Effect / Target: Creature, Melee Weapon\n" +
-                  "Duration: 1 Hour / Level\n" +
+                  "Duration: 2 Turns / Level\n" +
                   "Additional Counter Spells:\n" +
                   "Save: None\n" +
                   "Spell Resistance: No\n" +
@@ -107,7 +141,7 @@ void main()
                    "Component(s): Verbal, Somatic\n" +
                    "Range: Touch\n" +
                    "Area of Effect / Target: Creature or Melee Weapon\n" +
-                   "Duration: 1 Minute / Level\n" +
+                   "Duration: 2 Turns / Level\n" +
                    "Additional Counter Spells:\n" +
                    "Save: None\n" +
                    "Spell Resistance: No\n" +
@@ -207,9 +241,7 @@ void main()
                   "Save: None\n" +
                   "Spell Resistance: No\n" +
                   "\n" +
-                  "The caster becomes ethereal. No other creature can detect the caster. Attacking or performing a hostile action will make the etherealness vanish.\n" +
-                  "\n" +
-                  "This spell is subject to a diminishing return, capped at 25% duration. This is reset when the affected creature rests.");
+                  "The caster becomes ethereal. No other creature can detect the caster. Attacking or performing a hostile action will make the etherealness vanish.");
 
 // true seeing
    SetTlkOverride(6518,

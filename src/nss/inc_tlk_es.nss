@@ -37,7 +37,7 @@ string TlkSpanish(int nStrRef)
                    "Componente(s): Verbal, Som\xe1tico\n" +
                    "Alcance: Toque\n" +
                    "\xc1rea de efecto / Objetivo: Criatura, arma cuerpo a cuerpo\n" +
-                   "Duraci\xf3n: 1 hora / nivel\n" +
+                   "Duraci\xf3n: 2 minutos / nivel\n" +
                    "Contraconjuros adicionales:\n" +
                    "Tiro de salvaci\xf3n: Ninguno\n" +
                    "Resistencia a conjuros: No\n" +
@@ -51,7 +51,7 @@ string TlkSpanish(int nStrRef)
                    "Componente(s): Verbal, Som\xe1tico\n" +
                    "Alcance: Toque\n" +
                    "\xc1rea de efecto / Objetivo: Criatura o arma cuerpo a cuerpo\n" +
-                   "Duraci\xf3n: 1 minuto / nivel\n" +
+                   "Duraci\xf3n: 2 minutos / nivel\n" +
                    "Contraconjuros adicionales:\n" +
                    "Tiro de salvaci\xf3n: Ninguno\n" +
                    "Resistencia a conjuros: No\n" +
@@ -140,9 +140,7 @@ string TlkSpanish(int nStrRef)
                    "Tiro de salvaci\xf3n: Ninguno\n" +
                    "Resistencia a conjuros: No\n" +
                    "\n" +
-                   "El lanzador se vuelve et\xe9reo. Ninguna otra criatura puede detectarlo. Atacar o realizar una acci\xf3n hostil pone fin al estado et\xe9reo.\n" +
-                   "\n" +
-                   "La eficacia de este conjuro disminuye con cada uso, hasta el 25% de su duraci\xf3n. Se restablece cuando la criatura afectada descansa.";
+                   "El lanzador se vuelve et\xe9reo. Ninguna otra criatura puede detectarlo. Atacar o realizar una acci\xf3n hostil pone fin al estado et\xe9reo.";
         case 6518: // true seeing
             return "Nivel(es) de lanzador: Cl\xe9rigo 5, Druida 7, Mago / Hechicero 6\n" +
                    "Nivel innato: 5\n" +
@@ -184,7 +182,7 @@ string TlkSpanish(int nStrRef)
         case 8781: // divine wrath
             return "Tipo de dote: Clase\n" +
                    "Requisito: Campe\xf3n de Torm de nivel 5.\n" +
-                   "Detalles: una vez al d\xeda, el campe\xf3n puede canalizar una parte del poder de su deidad y obtener una bonificaci\xf3n de +3 a las tiradas de ataque, al da\xf1o y a las tiradas de salvaci\xf3n durante medio minuto por cada punto de su bonificaci\xf3n de Carisma. Tambi\xe9n obtiene una reducci\xf3n de da\xf1o de 5/+1. Las bonificaciones a las tiradas de ataque y de salvaci\xf3n aumentan en +2 en el nivel 10.\n" +
+                   "Detalles: una vez al d\xeda, el campe\xf3n puede canalizar una parte del poder de su deidad y obtener una bonificaci\xf3n de +3 a las tiradas de ataque, al da\xf1o y a las tiradas de salvaci\xf3n durante 5 asaltos por cada 2 puntos de su bonificaci\xf3n de Carisma. Tambi\xe9n obtiene una reducci\xf3n de da\xf1o de 5/+1. Las bonificaciones a las tiradas de ataque y de salvaci\xf3n aumentan en +2 en el nivel 10.\n" +
                    "Uso: Seleccionado";
         case 9018: // champion of torm
             return "(CLASE DE PRESTIGIO)\n" +
@@ -207,12 +205,42 @@ string TlkSpanish(int nStrRef)
                    "2: Defensa sagrada - +1 a todas las tiradas de salvaci\xf3n.\n" +
                    "3: Castigar el mal - Una vez al d\xeda puede sumar su bonificaci\xf3n de Carisma a la tirada de ataque y causar +1 punto de da\xf1o por nivel de Campe\xf3n y Palad\xedn.\n" +
                    "4: Defensa sagrada - +2 a todas las tiradas de salvaci\xf3n.\n" +
-                   "5: Ira divina - Una vez al d\xeda, +3 al ataque, al da\xf1o y a las tiradas de salvaci\xf3n y reducci\xf3n de da\xf1o +1/5, durante medio minuto por cada punto de bonificaci\xf3n de Carisma.\n" +
+                   "5: Ira divina - Una vez al d\xeda, +3 al ataque, al da\xf1o y a las tiradas de salvaci\xf3n y reducci\xf3n de da\xf1o +1/5, durante 5 asaltos por cada 2 puntos de bonificaci\xf3n de Carisma.\n" +
                    "6: Defensa sagrada - +3 a todas las tiradas de salvaci\xf3n.\n" +
                    "8: Defensa sagrada - +4 a todas las tiradas de salvaci\xf3n.\n" +
                    "10: Defensa sagrada - +5 a todas las tiradas de salvaci\xf3n.\n" +
                    "\n" +
                    "Los Campeones de Torm reciben una dote adicional cada dos niveles.";
+        case 111717: // heroic shield
+            return "Tipo de dote: Clase\n" +
+                   "Requisito: Caballero del Drag\xf3n P\xfarpura de nivel 1.\n" +
+                   "Detalles: puedes ayudar a un aliado otorg\xe1ndole una bonificaci\xf3n de +4 a su clase de armadura hasta que protejas a otra persona.\n" +
+                   "Uso: Seleccionado.";
+        case 111713: // purple dragon knight
+            return "(CLASE DE PRESTIGIO)\n" +
+                   "Los famosos Dragones P\xfarpura de Cormyr son considerados en todo Faer\xfbn un ejemplo de soldados disciplinados, h\xe1biles y leales. Merecen su reputaci\xf3n en parte por las haza\xf1as heroicas de sus l\xedderes, los Caballeros del Drag\xf3n P\xfarpura. Estos desarrollan una habilidad extraordinaria para coordinar y dirigir soldados. La mayor\xeda son guerreros, exploradores o paladines, pero tambi\xe9n algunos bardos, cl\xe9rigos y p\xedcaros han llegado a ser Caballeros del Drag\xf3n P\xfarpura. Los hechiceros y magos suelen unirse a los Magos de Guerra, la brigada de \xe9lite de lanzadores de conjuros combatientes de Cormyr, mientras que los b\xe1rbaros son demasiado indisciplinados, y los druidas y monjes demasiado \"incivilizados\" en Cormyr, para seguir esta carrera.\n" +
+                   "\n" +
+                   "- Dado de Golpe: d10.\n" +
+                   "- Competencias: el Caballero del Drag\xf3n P\xfarpura no obtiene competencias adicionales.\n" +
+                   "- Puntos de habilidad: 2 + modificador de INT.\n" +
+                   "\n" +
+                   "REQUISITOS:\n" +
+                   "\n" +
+                   "Alineamiento: no maligno y no ca\xf3tico.\n" +
+                   "Bonificaci\xf3n de ataque base: +4.\n" +
+                   "Dotes: Combate montado (requiere Montar 1).\n" +
+                   "Habilidades: Avistar 2 rangos, Intimidar 1 rango, Escuchar 2 rangos, Persuadir 1 rango, Montar 2 rangos.\n" +
+                   "\n" +
+                   "APTITUDES:\n" +
+                   "\n" +
+                   "Nivel\n" +
+                   "1: Grito de reuni\xf3n - Bonificaci\xf3n de +1 al ataque para todos los aliados en un radio de 60 pies, puede usarse tres veces al d\xeda.\n" +
+                   "    Escudo heroico - Puede defender a un aliado cercano y otorgarle una bonificaci\xf3n de +4 a la clase de armadura hasta que se proteja a otro.\n" +
+                   "2: Inspirar valor - +2 a las salvaciones contra efectos mentales y +1 al ataque y al da\xf1o, puede usarse una vez al d\xeda.\n" +
+                   "3: Miedo - Como el conjuro Miedo, puede usarse una vez al d\xeda.\n" +
+                   "4: Inspirar valor - Ahora puede usarse dos veces al d\xeda.\n" +
+                   "   Juramento de ira - Bonificaci\xf3n de +2 al ataque, da\xf1o, salvaciones y habilidades contra un solo enemigo.\n" +
+                   "5: \xdaltima resistencia - +2d10 PG a un n\xfamero de aliados igual al nivel de Caballero del Drag\xf3n P\xfarpura + bonificaci\xf3n de Carisma, una vez al d\xeda.";
         case 111773: // material item property
             return "Especial:";
     }

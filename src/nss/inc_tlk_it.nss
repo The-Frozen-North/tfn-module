@@ -37,7 +37,7 @@ string TlkItalian(int nStrRef)
                    "Componente/i: Verbale, Somatica\n" +
                    "Raggio: Contatto\n" +
                    "Area di effetto / Bersaglio: Creatura, arma da mischia\n" +
-                   "Durata: 1 ora / livello\n" +
+                   "Durata: 2 minuti / livello\n" +
                    "Controincantesimi aggiuntivi:\n" +
                    "Tiro salvezza: Nessuno\n" +
                    "Resistenza agli incantesimi: No\n" +
@@ -51,7 +51,7 @@ string TlkItalian(int nStrRef)
                    "Componente/i: Verbale, Somatica\n" +
                    "Raggio: Contatto\n" +
                    "Area di effetto / Bersaglio: Creatura o arma da mischia\n" +
-                   "Durata: 1 minuto / livello\n" +
+                   "Durata: 2 minuti / livello\n" +
                    "Controincantesimi aggiuntivi:\n" +
                    "Tiro salvezza: Nessuno\n" +
                    "Resistenza agli incantesimi: No\n" +
@@ -140,9 +140,7 @@ string TlkItalian(int nStrRef)
                    "Tiro salvezza: Nessuno\n" +
                    "Resistenza agli incantesimi: No\n" +
                    "\n" +
-                   "L'incantatore diventa etereo. Nessun'altra creatura pu\xf2 individuarlo. Attaccare o compiere un'azione ostile fa svanire lo stato etereo.\n" +
-                   "\n" +
-                   "L'efficacia di questo incantesimo diminuisce a ogni uso, fino al 25% della durata. Si ripristina quando la creatura influenzata riposa.";
+                   "L'incantatore diventa etereo. Nessun'altra creatura pu\xf2 individuarlo. Attaccare o compiere un'azione ostile fa svanire lo stato etereo.";
         case 6518: // true seeing
             return "Livello/i incantatore: Chierico 5, Druido 7, Mago / Stregone 6\n" +
                    "Livello innato: 5\n" +
@@ -184,7 +182,7 @@ string TlkItalian(int nStrRef)
         case 8781: // divine wrath
             return "Tipo di talento: Classe\n" +
                    "Prerequisito: Campione di Torm di livello 5.\n" +
-                   "Specifiche: una volta al giorno il Campione pu\xf2 incanalare una parte del potere della sua divinit\xe0, ottenendo un bonus di +3 ai tiri per colpire, ai danni e ai tiri salvezza per mezzo minuto per ogni punto del suo bonus di Carisma. Ottiene inoltre una riduzione del danno di 5/+1. I bonus ai tiri per colpire e ai tiri salvezza aumentano di +2 al livello 10.\n" +
+                   "Specifiche: una volta al giorno il Campione pu\xf2 incanalare una parte del potere della sua divinit\xe0, ottenendo un bonus di +3 ai tiri per colpire, ai danni e ai tiri salvezza per 5 round ogni 2 punti del suo bonus di Carisma. Ottiene inoltre una riduzione del danno di 5/+1. I bonus ai tiri per colpire e ai tiri salvezza aumentano di +2 al livello 10.\n" +
                    "Uso: Selezionato";
         case 9018: // champion of torm
             return "(CLASSE DI PRESTIGIO)\n" +
@@ -207,12 +205,42 @@ string TlkItalian(int nStrRef)
                    "2: Difesa sacra - +1 a tutti i tiri salvezza.\n" +
                    "3: Punire il male - Una volta al giorno pu\xf2 aggiungere il bonus di Carisma al tiro per colpire e infliggere +1 danno per livello di Campione e Paladino.\n" +
                    "4: Difesa sacra - +2 a tutti i tiri salvezza.\n" +
-                   "5: Ira divina - Una volta al giorno +3 ad attacco, danni e tiri salvezza e riduzione del danno +1/5, per mezzo minuto per ogni punto di bonus di Carisma.\n" +
+                   "5: Ira divina - Una volta al giorno +3 ad attacco, danni e tiri salvezza e riduzione del danno +1/5, per 5 round ogni 2 punti di bonus di Carisma.\n" +
                    "6: Difesa sacra - +3 a tutti i tiri salvezza.\n" +
                    "8: Difesa sacra - +4 a tutti i tiri salvezza.\n" +
                    "10: Difesa sacra - +5 a tutti i tiri salvezza.\n" +
                    "\n" +
                    "I Campioni di Torm ricevono un talento bonus ogni due livelli.";
+        case 111717: // heroic shield
+            return "Tipo di talento: Classe\n" +
+                   "Prerequisito: Cavaliere del Drago Purpureo di livello 1.\n" +
+                   "Specifiche: puoi aiutare un alleato conferendogli un bonus di +4 alla classe armatura finch\xe9 non proteggi qualcun altro.\n" +
+                   "Uso: Selezionato.";
+        case 111713: // purple dragon knight
+            return "(CLASSE DI PRESTIGIO)\n" +
+                   "I celebri Draghi Purpurei del Cormyr sono considerati in tutto il Faer\xfbn un esempio di soldati disciplinati, abili e leali. La loro reputazione \xe8 meritata in parte grazie alle gesta eroiche dei loro capi, i Cavalieri del Drago Purpureo. Questi sviluppano doti straordinarie nel coordinare e guidare i soldati. La maggior parte \xe8 composta da guerrieri, ranger o paladini, ma anche alcuni bardi, chierici e ladri sono diventati Cavalieri del Drago Purpureo. Stregoni e maghi tendono a unirsi ai Maghi della Guerra, la brigata d'\xe9lite di incantatori combattenti del Cormyr, mentre i barbari sono troppo indisciplinati, e druidi e monaci troppo \"incivili\" nel Cormyr, per intraprendere questa carriera.\n" +
+                   "\n" +
+                   "- Dado Vita: d10.\n" +
+                   "- Competenze: il Cavaliere del Drago Purpureo non ottiene competenze aggiuntive.\n" +
+                   "- Punti abilit\xe0: 2 + modificatore di INT.\n" +
+                   "\n" +
+                   "REQUISITI:\n" +
+                   "\n" +
+                   "Allineamento: non malvagio e non caotico.\n" +
+                   "Bonus di attacco base: +4.\n" +
+                   "Talenti: Combattere in Sella (richiede Cavalcare 1).\n" +
+                   "Abilit\xe0: Osservare 2 gradi, Intimidire 1 grado, Ascoltare 2 gradi, Persuadere 1 grado, Cavalcare 2 gradi.\n" +
+                   "\n" +
+                   "CAPACIT\xc0:\n" +
+                   "\n" +
+                   "Livello\n" +
+                   "1: Grido di raccolta - Bonus di +1 all'attacco a tutti gli alleati entro 60 piedi, utilizzabile tre volte al giorno.\n" +
+                   "    Scudo eroico - Pu\xf2 difendere un alleato vicino, conferendogli un bonus di +4 alla classe armatura finch\xe9 non viene protetto un altro.\n" +
+                   "2: Ispirare coraggio - +2 ai tiri salvezza contro effetti mentali e +1 all'attacco e ai danni, utilizzabile una volta al giorno.\n" +
+                   "3: Paura - Come l'incantesimo Paura, utilizzabile una volta al giorno.\n" +
+                   "4: Ispirare coraggio - Ora pu\xf2 essere usato due volte al giorno.\n" +
+                   "   Giuramento d'ira - Bonus di +2 ad attacco, danni, tiri salvezza e abilit\xe0 contro un singolo nemico.\n" +
+                   "5: Ultima resistenza - +2d10 PF a un numero di alleati pari al livello di Cavaliere del Drago Purpureo + bonus di Carisma, una volta al giorno.";
         case 111773: // material item property
             return "Speciale:";
     }

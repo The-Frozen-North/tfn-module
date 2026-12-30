@@ -21,8 +21,8 @@ void main()
     CheckDescription(40067, "Move Silently and Hide", "stealth");
     CheckDescription(6026, "shurikens", "flurry of blows");
     CheckDescription(6099, "Level 1-6: +2", "barkskin");
-    CheckDescription(3782, "1d6 points of fire damage.", "darkfire");
-    CheckDescription(3764, "1d4 points of fire damage.", "flame weapon");
+    CheckDescription(3782, "2 Turns / Level", "darkfire");
+    CheckDescription(3764, "2 Turns / Level", "flame weapon");
     CheckDescription(54, "every four caster levels", "divine favor");
     CheckDescription(3770, "+2 enhancement bonus.", "greater magic weapon");
     CheckDescription(3772, "per 4 caster levels", "magic vestment");
@@ -33,11 +33,14 @@ void main()
     CheckDescription(6544, "attempted to be disarmed", "find traps");
     CheckDescription(2812, "for 1 turn, plus", "divine might");
     CheckDescription(2814, "for 1 turn, plus", "divine shield");
-    CheckDescription(8781, "half a turn per point", "divine wrath");
-    CheckDescription(9018, "half a turn per point", "champion of torm");
+    CheckDescription(8781, "5 rounds per 2 points", "divine wrath");
+    CheckDescription(9018, "5 rounds per 2 points", "champion of torm");
+    CheckDescription(111717, "until you shield someone else", "heroic shield");
+    CheckDescription(111713, "until another is shielded", "purple dragon knight");
     CheckDescription(111773, "Special:", "material item property");
 
     Check(FindSubString(GetStringByStrRef(6190), "This spell will unlock") >= 0, "knock keeps the game's text");
+    Check(FindSubString(GetStringByStrRef(2371), "diminishing") < 0, "greater sanctuary promises no shorter repeat casts");
     Check(FindSubString(GetStringByStrRef(6187), "diminishing") < 0, "invisibility keeps the game's text");
 
     object oPC = MakePC();

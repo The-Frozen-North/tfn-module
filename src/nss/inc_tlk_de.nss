@@ -37,7 +37,7 @@ string TlkGerman(int nStrRef)
                    "Komponente(n): Verbal, Gestik\n" +
                    "Reichweite: Ber\xfchrung\n" +
                    "Wirkungsbereich / Ziel: Kreatur, Nahkampfwaffe\n" +
-                   "Dauer: 1 Stunde / Stufe\n" +
+                   "Dauer: 2 Minuten / Stufe\n" +
                    "Zus\xe4tzliche Gegenzauber:\n" +
                    "Rettungswurf: Keiner\n" +
                    "Zauberresistenz: Nein\n" +
@@ -51,7 +51,7 @@ string TlkGerman(int nStrRef)
                    "Komponente(n): Verbal, Gestik\n" +
                    "Reichweite: Ber\xfchrung\n" +
                    "Wirkungsbereich / Ziel: Kreatur oder Nahkampfwaffe\n" +
-                   "Dauer: 1 Minute / Stufe\n" +
+                   "Dauer: 2 Minuten / Stufe\n" +
                    "Zus\xe4tzliche Gegenzauber:\n" +
                    "Rettungswurf: Keiner\n" +
                    "Zauberresistenz: Nein\n" +
@@ -140,9 +140,7 @@ string TlkGerman(int nStrRef)
                    "Rettungswurf: Keiner\n" +
                    "Zauberresistenz: Nein\n" +
                    "\n" +
-                   "Der Zauberwirker wird \xe4therisch. Keine andere Kreatur kann ihn entdecken. Ein Angriff oder eine feindselige Handlung beendet den \xe4therischen Zustand.\n" +
-                   "\n" +
-                   "Die Wirkung dieses Zaubers nimmt bei wiederholter Anwendung ab, bis auf 25% der Dauer. Dies wird zur\xfcckgesetzt, wenn die betroffene Kreatur rastet.";
+                   "Der Zauberwirker wird \xe4therisch. Keine andere Kreatur kann ihn entdecken. Ein Angriff oder eine feindselige Handlung beendet den \xe4therischen Zustand.";
         case 6518: // true seeing
             return "Zauberstufe(n): Kleriker 5, Druide 7, Magier / Hexenmeister 6\n" +
                    "Angeborene Stufe: 5\n" +
@@ -184,7 +182,7 @@ string TlkGerman(int nStrRef)
         case 8781: // divine wrath
             return "Talentart: Klasse\n" +
                    "Voraussetzung: Streiter von Torm der Stufe 5.\n" +
-                   "Einzelheiten: Der Streiter kann einmal pro Tag einen Teil der Macht seiner Gottheit lenken. Er erh\xe4lt einen Bonus von +3 auf Angriffsw\xfcrfe, Schaden und Rettungsw\xfcrfe, der pro Punkt seines Charismabonus eine halbe Minute anh\xe4lt. Au\xdferdem erh\xe4lt er Schadensreduzierung 5/+1. Die Boni auf Angriffs- und Rettungsw\xfcrfe steigen auf Stufe 10 um +2.\n" +
+                   "Einzelheiten: Der Streiter kann einmal pro Tag einen Teil der Macht seiner Gottheit lenken. Er erh\xe4lt einen Bonus von +3 auf Angriffsw\xfcrfe, Schaden und Rettungsw\xfcrfe, der f\xfcr je 2 Punkte seines Charismabonus 5 Runden anh\xe4lt. Au\xdferdem erh\xe4lt er Schadensreduzierung 5/+1. Die Boni auf Angriffs- und Rettungsw\xfcrfe steigen auf Stufe 10 um +2.\n" +
                    "Einsatz: Ausgew\xe4hlt";
         case 9018: // champion of torm
             return "(PRESTIGEKLASSE)\n" +
@@ -207,12 +205,42 @@ string TlkGerman(int nStrRef)
                    "2: Heilige Verteidigung - +1 auf alle Rettungsw\xfcrfe.\n" +
                    "3: B\xf6ses niederstrecken - Einmal pro Tag Charismabonus auf den Angriffswurf und +1 Schadenspunkt pro Stufe als Streiter und Paladin.\n" +
                    "4: Heilige Verteidigung - +2 auf alle Rettungsw\xfcrfe.\n" +
-                   "5: G\xf6ttlicher Zorn - Einmal pro Tag +3 auf Angriff, Schaden und Rettungsw\xfcrfe sowie Schadensreduzierung +1/5, eine halbe Minute lang pro Punkt des Charismabonus.\n" +
+                   "5: G\xf6ttlicher Zorn - Einmal pro Tag +3 auf Angriff, Schaden und Rettungsw\xfcrfe sowie Schadensreduzierung +1/5, 5 Runden lang f\xfcr je 2 Punkte des Charismabonus.\n" +
                    "6: Heilige Verteidigung - +3 auf alle Rettungsw\xfcrfe.\n" +
                    "8: Heilige Verteidigung - +4 auf alle Rettungsw\xfcrfe.\n" +
                    "10: Heilige Verteidigung - +5 auf alle Rettungsw\xfcrfe.\n" +
                    "\n" +
                    "Streiter von Torm erhalten jede zweite Stufe ein Bonustalent.";
+        case 111717: // heroic shield
+            return "Talentart: Klasse\n" +
+                   "Voraussetzung: Purpurdrachenritter der Stufe 1.\n" +
+                   "Einzelheiten: Ihr k\xf6nnt einem Verb\xfcndeten beistehen und ihm einen Bonus von +4 auf seine R\xfcstungsklasse verleihen, bis Ihr jemand anderen sch\xfctzt.\n" +
+                   "Einsatz: Ausgew\xe4hlt.";
+        case 111713: // purple dragon knight
+            return "(PRESTIGEKLASSE)\n" +
+                   "Die ber\xfchmten Purpurdrachen von Cormyr gelten in ganz Faer\xfbn als Vorbild disziplinierter, f\xe4higer und treuer Soldaten. Ihren Ruf verdanken sie zum Teil den Heldentaten ihrer Anf\xfchrer, der Purpurdrachenritter. Purpurdrachenritter entwickeln ein au\xdfergew\xf6hnliches Geschick darin, Soldaten zu f\xfchren und ihr Vorgehen abzustimmen. Die meisten sind K\xe4mpfer, Waldl\xe4ufer oder Paladine, doch auch einige Barden, Kleriker und Schurken sind Purpurdrachenritter geworden. Hexenmeister und Magier schlie\xdfen sich eher den Kriegsmagiern an, Cormyrs Elitebrigade k\xe4mpfender Zauberwirker, w\xe4hrend Barbaren zu undiszipliniert und Druiden und M\xf6nche in Cormyr zu \"unzivilisiert\" f\xfcr diese Laufbahn sind.\n" +
+                   "\n" +
+                   "- Trefferw\xfcrfel: W10.\n" +
+                   "- Umgang: Ein Purpurdrachenritter erh\xe4lt keinen zus\xe4tzlichen Umgang.\n" +
+                   "- Fertigkeitspunkte: 2 + INT-Modifikator.\n" +
+                   "\n" +
+                   "VORAUSSETZUNGEN:\n" +
+                   "\n" +
+                   "Gesinnung: Nicht b\xf6se und nicht chaotisch.\n" +
+                   "Grundangriffsbonus: +4.\n" +
+                   "Talente: Berittener Kampf (erfordert Reiten 1).\n" +
+                   "Fertigkeiten: Entdecken 2 R\xe4nge, Einsch\xfcchtern 1 Rang, Lauschen 2 R\xe4nge, \xdcberreden 1 Rang, Reiten 2 R\xe4nge.\n" +
+                   "\n" +
+                   "F\xc4HIGKEITEN:\n" +
+                   "\n" +
+                   "Stufe\n" +
+                   "1: Sammelruf - +1 Angriffsbonus f\xfcr alle Verb\xfcndeten im Umkreis von 60 Fu\xdf, dreimal am Tag einsetzbar.\n" +
+                   "    Heldenhafter Schild - Kann einen Verb\xfcndeten in der N\xe4he verteidigen und ihm einen Bonus von +4 auf die R\xfcstungsklasse verleihen, bis ein anderer gesch\xfctzt wird.\n" +
+                   "2: Mut einfl\xf6\xdfen - +2 auf Rettungsw\xfcrfe gegen Geistesbeeinflussung und +1 auf Angriff und Schaden, einmal am Tag einsetzbar.\n" +
+                   "3: Furcht - Wie der Zauber Furcht, einmal am Tag einsetzbar.\n" +
+                   "4: Mut einfl\xf6\xdfen - Kann nun zweimal am Tag eingesetzt werden.\n" +
+                   "   Eid des Zorns - +2 Bonus auf Angriff, Schaden, Rettungsw\xfcrfe und Fertigkeiten gegen einen einzelnen Feind.\n" +
+                   "5: Letztes Gefecht - +2W10 TP f\xfcr eine Anzahl Verb\xfcndeter in H\xf6he der Stufe als Purpurdrachenritter + Charismabonus, einmal am Tag.";
         case 111773: // material item property
             return "Besonderes:";
     }

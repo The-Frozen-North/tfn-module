@@ -35,7 +35,7 @@ There's no custom TLK, so players download nothing. The server replaces the text
 - [tlk_overrides](../../src/nss/tlk_overrides.nss) runs at module load and sets the English text for everyone.
 - [tlk_translate](../../src/nss/tlk_translate.nss) runs at login. It asks which language the player's game uses and sends that player a translation from `inc_tlk_de`, `_es`, `_fr`, `_it` or `_pl`, through [inc_tlk](../../src/nss/inc_tlk.nss).
 
-Only change a description that our scripts make wrong:
+Describe what the script does today. If a wiki page, a comment or a commit message says something else, go by the script. Only change a description that our scripts make wrong:
 
 | The game's text | What our script does | Change it? |
 |---|---|---|
@@ -180,7 +180,6 @@ Found by reading. Ask before fixing, since players are used to the current behav
 
 | Where | What happens |
 |---|---|
-| `tlk_overrides` | Gives Darkfire as 1 hour per level and Flame Weapon as 1 minute per level. Both scripts do 2 turns per level |
 | `nw_s0_prayer` | Each enemy that fails to resist removes Prayer from the caster. If the caster was processed first, they lose their own bonus |
 | `x2_s0_magcvest` | The minimum of +1 checks for less than 0, so below level 4 it gives +0 |
 | `on_mod_load` | Subscribes `on_request_buya` and `on_request_sella` to an effect event. Neither script exists |

@@ -37,7 +37,7 @@ string TlkFrench(int nStrRef)
                    "Composante(s) : verbale, gestuelle\n" +
                    "Port\xe9e : contact\n" +
                    "Zone d'effet / cible : cr\xe9ature, arme de corps \xe0 corps\n" +
-                   "Dur\xe9e : 1 heure / niveau\n" +
+                   "Dur\xe9e : 2 minutes / niveau\n" +
                    "Contresorts suppl\xe9mentaires :\n" +
                    "Jet de sauvegarde : aucun\n" +
                    "R\xe9sistance \xe0 la magie : non\n" +
@@ -51,7 +51,7 @@ string TlkFrench(int nStrRef)
                    "Composante(s) : verbale, gestuelle\n" +
                    "Port\xe9e : contact\n" +
                    "Zone d'effet / cible : cr\xe9ature ou arme de corps \xe0 corps\n" +
-                   "Dur\xe9e : 1 minute / niveau\n" +
+                   "Dur\xe9e : 2 minutes / niveau\n" +
                    "Contresorts suppl\xe9mentaires :\n" +
                    "Jet de sauvegarde : aucun\n" +
                    "R\xe9sistance \xe0 la magie : non\n" +
@@ -140,9 +140,7 @@ string TlkFrench(int nStrRef)
                    "Jet de sauvegarde : aucun\n" +
                    "R\xe9sistance \xe0 la magie : non\n" +
                    "\n" +
-                   "Le lanceur de sorts devient \xe9th\xe9r\xe9. Aucune autre cr\xe9ature ne peut le d\xe9tecter. Attaquer ou accomplir une action hostile met fin \xe0 l'\xe9tat \xe9th\xe9r\xe9.\n" +
-                   "\n" +
-                   "L'efficacit\xe9 de ce sort diminue \xe0 chaque utilisation, jusqu'\xe0 25% de sa dur\xe9e. Elle est r\xe9tablie lorsque la cr\xe9ature affect\xe9e se repose.";
+                   "Le lanceur de sorts devient \xe9th\xe9r\xe9. Aucune autre cr\xe9ature ne peut le d\xe9tecter. Attaquer ou accomplir une action hostile met fin \xe0 l'\xe9tat \xe9th\xe9r\xe9.";
         case 6518: // true seeing
             return "Niveau(x) de lanceur de sorts : Pr\xeatre 5, Druide 7, Magicien / Ensorceleur 6\n" +
                    "Niveau inn\xe9 : 5\n" +
@@ -184,7 +182,7 @@ string TlkFrench(int nStrRef)
         case 8781: // divine wrath
             return "Type de don : classe\n" +
                    "Condition requise : Champion de Torm de niveau 5.\n" +
-                   "D\xe9tails : une fois par jour, le champion peut canaliser une partie du pouvoir de sa divinit\xe9. Il gagne un bonus de +3 aux jets d'attaque, aux d\xe9g\xe2ts et aux jets de sauvegarde, pendant une demi-minute par point de son bonus de Charisme. Il gagne \xe9galement une r\xe9duction des d\xe9g\xe2ts de 5/+1. Les bonus aux jets d'attaque et de sauvegarde augmentent de +2 au niveau 10.\n" +
+                   "D\xe9tails : une fois par jour, le champion peut canaliser une partie du pouvoir de sa divinit\xe9. Il gagne un bonus de +3 aux jets d'attaque, aux d\xe9g\xe2ts et aux jets de sauvegarde, pendant 5 rounds par tranche de 2 points de son bonus de Charisme. Il gagne \xe9galement une r\xe9duction des d\xe9g\xe2ts de 5/+1. Les bonus aux jets d'attaque et de sauvegarde augmentent de +2 au niveau 10.\n" +
                    "Utilisation : s\xe9lectionn\xe9";
         case 9018: // champion of torm
             return "(CLASSE DE PRESTIGE)\n" +
@@ -207,12 +205,42 @@ string TlkFrench(int nStrRef)
                    "2 : D\xe9fense sacr\xe9e - +1 \xe0 tous les jets de sauvegarde.\n" +
                    "3 : Ch\xe2timent du mal - Une fois par jour, peut ajouter son bonus de Charisme au jet d'attaque et infliger +1 point de d\xe9g\xe2ts par niveau de Champion et de Paladin.\n" +
                    "4 : D\xe9fense sacr\xe9e - +2 \xe0 tous les jets de sauvegarde.\n" +
-                   "5 : Courroux divin - Une fois par jour, +3 \xe0 l'attaque, aux d\xe9g\xe2ts et aux jets de sauvegarde, et r\xe9duction des d\xe9g\xe2ts +1/5, pendant une demi-minute par point de bonus de Charisme.\n" +
+                   "5 : Courroux divin - Une fois par jour, +3 \xe0 l'attaque, aux d\xe9g\xe2ts et aux jets de sauvegarde, et r\xe9duction des d\xe9g\xe2ts +1/5, pendant 5 rounds par tranche de 2 points de bonus de Charisme.\n" +
                    "6 : D\xe9fense sacr\xe9e - +3 \xe0 tous les jets de sauvegarde.\n" +
                    "8 : D\xe9fense sacr\xe9e - +4 \xe0 tous les jets de sauvegarde.\n" +
                    "10 : D\xe9fense sacr\xe9e - +5 \xe0 tous les jets de sauvegarde.\n" +
                    "\n" +
                    "Les Champions de Torm re\xe7oivent un don suppl\xe9mentaire tous les deux niveaux.";
+        case 111717: // heroic shield
+            return "Type de don : classe\n" +
+                   "Condition requise : Chevalier dragon pourpre de niveau 1.\n" +
+                   "D\xe9tails : vous pouvez aider un alli\xe9 en lui conf\xe9rant un bonus de +4 \xe0 sa classe d'armure, jusqu'\xe0 ce que vous prot\xe9giez quelqu'un d'autre.\n" +
+                   "Utilisation : s\xe9lectionn\xe9.";
+        case 111713: // purple dragon knight
+            return "(CLASSE DE PRESTIGE)\n" +
+                   "Les c\xe9l\xe8bres Dragons pourpres du Cormyr sont consid\xe9r\xe9s dans tout Faer\xfbn comme des mod\xe8les de soldats disciplin\xe9s, comp\xe9tents et loyaux. Ils doivent en partie leur r\xe9putation aux actes h\xe9ro\xefques de leurs chefs, les Chevaliers dragons pourpres. Ceux-ci d\xe9veloppent un talent hors du commun pour coordonner et mener des soldats. La plupart sont des guerriers, des r\xf4deurs ou des paladins, mais quelques bardes, pr\xeatres et roublards sont aussi devenus Chevaliers dragons pourpres. Les ensorceleurs et les magiciens rejoignent plut\xf4t les Magiciens de guerre, la brigade d'\xe9lite de lanceurs de sorts combattants du Cormyr, tandis que les barbares sont trop indisciplin\xe9s, et les druides et les moines trop \"sauvages\" au Cormyr, pour embrasser cette carri\xe8re.\n" +
+                   "\n" +
+                   "- D\xe9 de vie : d10.\n" +
+                   "- Maniements : le Chevalier dragon pourpre ne gagne aucun maniement suppl\xe9mentaire.\n" +
+                   "- Points de comp\xe9tence : 2 + modificateur d'INT.\n" +
+                   "\n" +
+                   "CONDITIONS REQUISES :\n" +
+                   "\n" +
+                   "Alignement : non mauvais et non chaotique.\n" +
+                   "Bonus de base \xe0 l'attaque : +4.\n" +
+                   "Dons : Combat mont\xe9 (n\xe9cessite \xc9quitation 1).\n" +
+                   "Comp\xe9tences : D\xe9tection 2 rangs, Intimidation 1 rang, Perception auditive 2 rangs, Persuasion 1 rang, \xc9quitation 2 rangs.\n" +
+                   "\n" +
+                   "CAPACIT\xc9S :\n" +
+                   "\n" +
+                   "Niveau\n" +
+                   "1 : Cri de ralliement - Bonus de +1 \xe0 l'attaque pour tous les alli\xe9s dans un rayon de 60 pieds, utilisable trois fois par jour.\n" +
+                   "    Bouclier h\xe9ro\xefque - Peut d\xe9fendre un alli\xe9 proche en lui conf\xe9rant un bonus de +4 \xe0 la classe d'armure, jusqu'\xe0 ce qu'un autre soit prot\xe9g\xe9.\n" +
+                   "2 : Inspiration vaillante - +2 aux jets de sauvegarde contre les effets mentaux, et +1 \xe0 l'attaque et aux d\xe9g\xe2ts, utilisable une fois par jour.\n" +
+                   "3 : Terreur - Comme le sort Terreur, utilisable une fois par jour.\n" +
+                   "4 : Inspiration vaillante - Peut d\xe9sormais \xeatre utilis\xe9e deux fois par jour.\n" +
+                   "   Serment de courroux - Bonus de +2 \xe0 l'attaque, aux d\xe9g\xe2ts, aux jets de sauvegarde et aux comp\xe9tences contre un seul ennemi.\n" +
+                   "5 : Dernier carr\xe9 - +2d10 PV pour un nombre d'alli\xe9s \xe9gal au niveau de Chevalier dragon pourpre + bonus de Charisme, une fois par jour.";
         case 111773: // material item property
             return "Sp\xe9cial :";
     }

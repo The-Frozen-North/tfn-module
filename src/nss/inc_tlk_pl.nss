@@ -37,7 +37,7 @@ string TlkPolish(int nStrRef)
                    "Komponent(y): Werbalny, Somatyczny\n" +
                    "Zasi\xeag: Dotyk\n" +
                    "Obszar dzia\xb3ania / Cel: Istota, bro\xf1 do walki wr\xeacz\n" +
-                   "Czas trwania: 1 godzina / poziom\n" +
+                   "Czas trwania: 2 minuty / poziom\n" +
                    "Dodatkowe przeciwczary:\n" +
                    "Rzut obronny: Brak\n" +
                    "Odporno\x9c\xe6 na czary: Nie\n" +
@@ -51,7 +51,7 @@ string TlkPolish(int nStrRef)
                    "Komponent(y): Werbalny, Somatyczny\n" +
                    "Zasi\xeag: Dotyk\n" +
                    "Obszar dzia\xb3ania / Cel: Istota lub bro\xf1 do walki wr\xeacz\n" +
-                   "Czas trwania: 1 minuta / poziom\n" +
+                   "Czas trwania: 2 minuty / poziom\n" +
                    "Dodatkowe przeciwczary:\n" +
                    "Rzut obronny: Brak\n" +
                    "Odporno\x9c\xe6 na czary: Nie\n" +
@@ -140,9 +140,7 @@ string TlkPolish(int nStrRef)
                    "Rzut obronny: Brak\n" +
                    "Odporno\x9c\xe6 na czary: Nie\n" +
                    "\n" +
-                   "Rzucaj\xb9cy staje si\xea eteryczny. \xafadna inna istota nie mo\xbfe go wykry\xe6. Atak lub wrogie dzia\xb3anie ko\xf1czy stan eteryczno\x9cci.\n" +
-                   "\n" +
-                   "Skuteczno\x9c\xe6 tego czaru maleje z ka\xbfdym u\xbfyciem, a\xbf do 25% czasu trwania. Powraca do pe\xb3nej, gdy istota obj\xeata czarem odpocznie.";
+                   "Rzucaj\xb9cy staje si\xea eteryczny. \xafadna inna istota nie mo\xbfe go wykry\xe6. Atak lub wrogie dzia\xb3anie ko\xf1czy stan eteryczno\x9cci.";
         case 6518: // true seeing
             return "Poziom(y) rzucaj\xb9cego: Kap\xb3an 5, Druid 7, Czarodziej / Czarownik 6\n" +
                    "Poziom wrodzony: 5\n" +
@@ -184,7 +182,7 @@ string TlkPolish(int nStrRef)
         case 8781: // divine wrath
             return "Rodzaj atutu: Klasowy\n" +
                    "Wymagania: Czempion Torma na 5 poziomie.\n" +
-                   "Opis: Raz dziennie czempion mo\xbfe skupi\xe6 cz\xea\x9c\xe6 mocy swojego b\xf3stwa, otrzymuj\xb9c premi\xea +3 do test\xf3w ataku, obra\xbfe\xf1 i rzut\xf3w obronnych na p\xf3\xb3 minuty za ka\xbfdy punkt premii z Charyzmy. Zyskuje te\xbf redukcj\xea obra\xbfe\xf1 5/+1. Premie do test\xf3w ataku i rzut\xf3w obronnych wzrastaj\xb9 o +2 na 10 poziomie.\n" +
+                   "Opis: Raz dziennie czempion mo\xbfe skupi\xe6 cz\xea\x9c\xe6 mocy swojego b\xf3stwa, otrzymuj\xb9c premi\xea +3 do test\xf3w ataku, obra\xbfe\xf1 i rzut\xf3w obronnych na 5 rund za ka\xbfde 2 punkty premii z Charyzmy. Zyskuje te\xbf redukcj\xea obra\xbfe\xf1 5/+1. Premie do test\xf3w ataku i rzut\xf3w obronnych wzrastaj\xb9 o +2 na 10 poziomie.\n" +
                    "U\xbfycie: Wybierany";
         case 9018: // champion of torm
             return "(KLASA PRESTI\xafOWA)\n" +
@@ -207,12 +205,42 @@ string TlkPolish(int nStrRef)
                    "2: \x8cwi\xeata obrona - +1 do wszystkich rzut\xf3w obronnych.\n" +
                    "3: Ugodzenie z\xb3a - Raz dziennie mo\xbfe doda\xe6 premi\xea z Charyzmy do testu ataku i zada\xe6 +1 punkt obra\xbfe\xf1 za ka\xbfdy poziom Czempiona i Paladyna.\n" +
                    "4: \x8cwi\xeata obrona - +2 do wszystkich rzut\xf3w obronnych.\n" +
-                   "5: Boski gniew - Raz dziennie +3 do ataku, obra\xbfe\xf1 i rzut\xf3w obronnych oraz redukcja obra\xbfe\xf1 +1/5, przez p\xf3\xb3 minuty za ka\xbfdy punkt premii z Charyzmy.\n" +
+                   "5: Boski gniew - Raz dziennie +3 do ataku, obra\xbfe\xf1 i rzut\xf3w obronnych oraz redukcja obra\xbfe\xf1 +1/5, przez 5 rund za ka\xbfde 2 punkty premii z Charyzmy.\n" +
                    "6: \x8cwi\xeata obrona - +3 do wszystkich rzut\xf3w obronnych.\n" +
                    "8: \x8cwi\xeata obrona - +4 do wszystkich rzut\xf3w obronnych.\n" +
                    "10: \x8cwi\xeata obrona - +5 do wszystkich rzut\xf3w obronnych.\n" +
                    "\n" +
                    "Czempioni Torma otrzymuj\xb9 dodatkowy atut co drugi poziom.";
+        case 111717: // heroic shield
+            return "Rodzaj atutu: Klasowy\n" +
+                   "Wymagania: Rycerz Purpurowego Smoka na 1 poziomie.\n" +
+                   "Opis: Mo\xbfesz wspom\xf3c sojusznika, daj\xb9c mu premi\xea +4 do Klasy Pancerza, dop\xf3ki nie os\xb3onisz kogo\x9c innego.\n" +
+                   "U\xbfycie: Wybierany.";
+        case 111713: // purple dragon knight
+            return "(KLASA PRESTI\xafOWA)\n" +
+                   "S\xb3ynne Purpurowe Smoki z Cormyru uchodz\xb9 w ca\xb3ym Faerunie za wz\xf3r zdyscyplinowanych, wyszkolonych i lojalnych \xbfo\xb3nierzy. Swoj\xb9 reputacj\xea zawdzi\xeaczaj\xb9 po cz\xea\x9cci bohaterskim czynom swych przyw\xf3dc\xf3w, Rycerzy Purpurowego Smoka. Rycerze ci rozwijaj\xb9 niezwyk\xb3e umiej\xeatno\x9cci koordynowania i prowadzenia \xbfo\xb3nierzy. Wi\xeakszo\x9c\xe6 z nich to wojownicy, \xb3owcy lub paladyni, ale Rycerzami Purpurowego Smoka zosta\xb3o te\xbf kilku bard\xf3w, kap\xb3an\xf3w i \xb3otrzyk\xf3w. Czarownicy i czarodzieje wst\xeapuj\xb9 raczej w szeregi Wojennych Czarodziej\xf3w, elitarnej brygady walcz\xb9cych czaruj\xb9cych Cormyru, natomiast barbarzy\xf1cy s\xb9 zbyt niezdyscyplinowani, a druidzi i mnisi w Cormyrze zbyt \"niecywilizowani\", by obra\xe6 t\xea drog\xea.\n" +
+                   "\n" +
+                   "- Kostka Wytrzyma\xb3o\x9cci: k10.\n" +
+                   "- Bieg\xb3o\x9cci: Rycerz Purpurowego Smoka nie zyskuje dodatkowych bieg\xb3o\x9cci.\n" +
+                   "- Punkty umiej\xeatno\x9cci: 2 + modyfikator z INT.\n" +
+                   "\n" +
+                   "WYMAGANIA:\n" +
+                   "\n" +
+                   "Charakter: nie z\xb3y i nie chaotyczny.\n" +
+                   "Bazowa premia do ataku: +4.\n" +
+                   "Atuty: Walka konna (wymaga Je\x9fdziectwa 1).\n" +
+                   "Umiej\xeatno\x9cci: Spostrzegawczo\x9c\xe6 2 rangi, Zastraszanie 1 ranga, Nas\xb3uchiwanie 2 rangi, Perswazja 1 ranga, Je\x9fdziectwo 2 rangi.\n" +
+                   "\n" +
+                   "ZDOLNO\x8cCI:\n" +
+                   "\n" +
+                   "Poziom\n" +
+                   "1: Okrzyk bojowy - Premia +1 do ataku dla wszystkich sojusznik\xf3w w promieniu 60 st\xf3p, do u\xbfycia trzy razy dziennie.\n" +
+                   "    Bohaterska tarcza - Mo\xbfe broni\xe6 pobliskiego sojusznika, daj\xb9c mu premi\xea +4 do Klasy Pancerza, dop\xf3ki nie zostanie os\xb3oni\xeaty kto\x9c inny.\n" +
+                   "2: Inspirowanie odwagi - +2 do rzut\xf3w obronnych przeciwko wp\xb3ywowi na umys\xb3 oraz +1 do ataku i obra\xbfe\xf1, do u\xbfycia raz dziennie.\n" +
+                   "3: Strach - Jak czar Strach, do u\xbfycia raz dziennie.\n" +
+                   "4: Inspirowanie odwagi - Mo\xbfna teraz u\xbfy\xe6 dwa razy dziennie.\n" +
+                   "   Przysi\xeaga gniewu - Premia +2 do ataku, obra\xbfe\xf1, rzut\xf3w obronnych i umiej\xeatno\x9cci przeciwko jednemu wrogowi.\n" +
+                   "5: Ostatni bastion - +2k10 PW dla liczby sojusznik\xf3w r\xf3wnej poziomowi Rycerza Purpurowego Smoka + premia z Charyzmy, raz dziennie.";
         case 111773: // material item property
             return "Specjalne:";
     }
