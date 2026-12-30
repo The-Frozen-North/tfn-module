@@ -87,11 +87,11 @@ The `spawns` database holds ground trap positions and the `finished` flag. Creat
 
 Costs quoted in the code comments, which I haven't timed: about 40 minutes for a full prettify, about 4 hours for a full treasure map run, and about 7 minutes for changed area connections (1 minute if nothing changed).
 
-To reseed, run [win_run_server_dev_seed.bat](../../win_run_server_dev_seed.bat) or [linux_run_server_dev_seed.sh](../../linux_run_server_dev_seed.sh). The script:
+To reseed, use Seeding in the [control panel](../building-and-deploying.md#control-panel-windows-and-macos) or run [linux_run_server_dev_seed.sh](../../linux_run_server_dev_seed.sh). Either one:
 
-1. Loads the dumps in [seeded_database](../../seeded_database) into SQLite. `spawns` is skipped and rebuilt from nothing.
+1. Loads the dumps in [seeded_database](../../seeded_database) into SQLite. `spawns` is rebuilt from nothing.
 2. Runs the seed server until it shuts down.
-3. Dumps all six databases back to `seeded_database/*.txt`.
+3. Dumps the databases back to `seeded_database/*.txt`. The control panel only writes the ones you ticked.
 4. Runs [replace_database_migration_numbers.py](../../tools/replace_database_migration_numbers.py) to normalise the timestamps so diffs stay small.
 
 Commit the changed dumps with the area change that needed them.

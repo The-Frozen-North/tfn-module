@@ -264,7 +264,7 @@ Nothing in the game breaks today because nobody calls these. The key bag window 
 7. If gold or items move between the `.bic` and a campaign database, call `ExportSingleCharacter` right after.
 8. Add it to this page.
 
-A new database file has to stay out of the delete list in [linux_run_server.sh](../linux_run_server.sh) and [win_run_server.bat](../win_run_server.bat).
+A new database file has to stay out of the delete list in [linux_run_server.sh](../linux_run_server.sh) and out of `STAGES` in the control panel's [core.py](../tools/control_panel/core.py).
 
 ## Migrating a key
 

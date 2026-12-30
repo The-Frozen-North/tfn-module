@@ -52,13 +52,6 @@ Read twice, by two sessions. Not reproduced in game.
 | Shadowdancer and Pale Master shadows skip their own AI | `sum_sd_shadow`, `sum_pm_shadow` | The variable name has a space at the end |
 | Bug reports go to the log channel | `SendDiscordMessage` in [inc_webhook](../src/nss/inc_webhook.nss) | It replaces the key it was given |
 
-### Build scripts
-
-| Bug | Where | Effect |
-|---|---|---|
-| The spellbook database gets the treasure data | [macos_run_server.sh](../macos_run_server.sh) | It copies `treasures.sqlite3` over `randspellbooks.sqlite3` |
-| The module description comes out as `!content!` | `win_run_server.bat`, `win_run_latest_server.bat` | `endlocal` runs before the text is used |
-
 ## Reported once, still to check
 
 From a single read of the code. Treat these as leads.

@@ -37,7 +37,7 @@ What's in each folder, and what each include does. For the file formats see [dat
 | [tests/](../tests) | See [testing.md](testing.md) |
 | [tools/](../tools) | nasher, nwnsc, neverwinter tools and sqlite3 for `win`, `linux` and `macos_arm64`, plus helper scripts |
 
-Created locally and ignored by git: `.build/` (built module and dev server), `.nasher/` (build cache), `.tools/` (Moonglow Toolset, downloaded by the `*_moonglow` scripts). `win_compile_specific.bat` also makes `_tmp/`.
+Created locally and ignored by git: `.build/` (built module and dev server), `.nasher/` (build cache), `.tools/` (Moonglow Toolset, downloaded the first time you open it).
 
 ### Inside src
 
@@ -61,8 +61,9 @@ Run these from inside `tools/`, since their paths are relative to it, except `de
 | Script | What it does |
 |---|---|
 | [dev_module.py](../tools/dev_module.py) | Builds `.build/modules/TFN.mod` with only the selected areas. See [faster dev starts](building-and-deploying.md#faster-dev-starts) |
-| [install_moonglow.ps1](../tools/install_moonglow.ps1) | Downloads the latest Windows release of Moonglow Toolset for `win_moonglow.bat` |
-| [replace_database_migration_numbers.py](../tools/replace_database_migration_numbers.py) | Resets timestamps in the seeded dumps. The seed scripts run it from `.build` |
+| [control_panel/](../tools/control_panel) | The window for building, running and setting up servers on Windows and macOS. See [Control panel](building-and-deploying.md#control-panel-windows-and-macos) |
+| [install_moonglow.ps1](../tools/install_moonglow.ps1), [install_moonglow.sh](../tools/install_moonglow.sh) | Download the latest Windows or macOS release of Moonglow Toolset for the control panel |
+| [replace_database_migration_numbers.py](../tools/replace_database_migration_numbers.py) | Resets timestamps in the seeded dumps. The Linux seed script runs it from `.build`, the control panel on a copy |
 | [areavaluestocsv.py](../tools/areavaluestocsv.py) | Turns the log output of `dev_allarealoot` and `dev_arealootval` into `areavalues.csv` |
 | [areatreasuredensity.py](../tools/areatreasuredensity.py) | Pulls treasure values that `area_init` logs into `treasuredensity.csv` |
 | [treasuremaploot.py](../tools/treasuremaploot.py) | Simulates treasure map rewards. The odds are typed in |
@@ -74,16 +75,13 @@ Run these from inside `tools/`, since their paths are relative to it, except `de
 | File | What it does |
 |---|---|
 | [nasher.cfg](../nasher.cfg) | Build config |
-| `docker-compose-dev.yml`, `docker-compose-dev-seed.yml` | Dev and seed servers. The install script copies them to `.build` |
-| `docker-compose-macos-dev.yml`, `docker-compose-macos-dev-seed.yml` | Same for macOS |
-| `win_nasher_install.bat`, `linux_nasher_install.sh`, `macos_nasher_install.sh` | Build the module |
-| `win_moonglow.bat`, `linux_moonglow.sh`, `macos_moonglow.sh` | Download (first run) and open the [Moonglow Toolset](https://github.com/jadzziaa/moonglow-toolset) on the nasher project |
-| `win_compile_specific.bat` | Compiles one script |
-| `win_recompile_dev_folder_scripts.bat` | Recompiles scripts for a running dev server |
-| `win_build_dev_module.bat` | Builds a dev module with only the selected areas |
-| `*_run_server_dev.*`, `*_stop_server_dev.*` | Dev server |
-| `*_run_server_dev_seed.*`, `*_stop_server_dev_seed.*` | Seed server. There's no macOS stop script |
-| `*_run_server.*`, `*_stop_server.*`, `win_run_latest_server.bat` | Live server |
+| `docker-compose-dev.yml`, `docker-compose-dev-seed.yml` | Dev and seed servers. The Linux install script and the control panel copy them to `.build` |
+| `win_control_panel.bat`, `macos_control_panel.command` | Open the [control panel](building-and-deploying.md#control-panel-windows-and-macos) |
+| `linux_nasher_install.sh` | Builds the module |
+| `linux_moonglow.sh` | Downloads (first run) and opens the [Moonglow Toolset](https://github.com/jadzziaa/moonglow-toolset) on the nasher project |
+| `linux_run_server_dev.sh`, `linux_stop_server_dev.sh` | Dev server |
+| `linux_run_server_dev_seed.sh`, `linux_stop_server_dev_seed.sh` | Seed server |
+| `linux_run_server.sh`, `linux_stop_server.sh` | Live server |
 | `mod_desc.txt` | Description shown in the server browser |
 | `pytest.ini`, `.env.sample` | Test settings |
 | `.gitignore`, `.gitattributes` | Git settings |

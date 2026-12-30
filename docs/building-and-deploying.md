@@ -2,36 +2,51 @@
 
 The module is stored as text in `src/`. [nasher](https://github.com/squattingmonk/nasher) turns the JSON into GFF files, compiles the scripts, packs everything into `TFN.mod`, and a Docker container running NWNX:EE loads it. Tests are covered in [testing.md](testing.md).
 
-## Quick start on Windows
+## Control panel (Windows and macOS)
 
-Run these from the repo root, since the scripts use `%CD%`.
+Double-click `win_control_panel.bat` on Windows or `macos_control_panel.command` on a Mac. You need:
 
-1. Start Docker Desktop.
-2. `win_nasher_install.bat` builds `.build\modules\TFN.mod`. It deletes `.build\modules` first, so save any open toolset work first.
-3. `win_run_server_dev.bat` starts the dev server on UDP port 5134.
-4. Connect in the game with Direct Connect to `127.0.0.1:5134`.
-5. `win_stop_server_dev.bat` stops it.
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/), to run a server. The window says so if it's missing or switched off. Building works without it.
+- [Python](https://www.python.org/downloads/) 3.9 or newer with Tk, which the python.org installers include.
+- On a Mac, Apple silicon, since the build tools in the repo don't run on Intel Macs, and a folder without a space anywhere in its path, since nasher can't build in one that has.
 
-To edit the module, run `win_moonglow.bat` on Windows, `linux_moonglow.sh` on Linux, or `macos_moonglow.sh` on macOS. On its first run the script downloads the latest [Moonglow Toolset](https://github.com/jadzziaa/moonglow-toolset) release into `.tools/moonglow` and opens the nasher project from the repo root. The repo root is also the NWN user folder, so Moonglow reads the checked-in `override/` directly instead of a copy. Moonglow reads and writes `src/` directly, so there is no unpack step. Pass `update` to download a newer release. Moonglow needs your NWN:EE install; if it doesn't find it, set the folder under Tools › Options › Folders. On macOS, allow Moonglow under System Settings › Privacy & Security the first time, since the release is not notarized.
+To test the module, press **Start** on the Dev server page. The first time it builds the module too, which takes a few minutes. When it says it's running, use Direct Connect in the game to `127.0.0.1:5134`.
+
+| Page | What it does |
+|---|---|
+| Dev server | Starts and stops your own test server, and builds the full module or a [quick one](#faster-dev-starts) |
+| Seeding | Runs the seed server and saves the results to [seeded_database/](#seeded-databases) |
+| Live server | Builds the current code and puts it on the server players join |
+| Settings | The dev server, the game rules in `common.env`, and the live server's name, passwords, developers and webhooks |
+| Tools | Opens Moonglow, compiles one script, and puts it on a running dev server |
+
+Things it takes care of:
+
+- A build that fails or is stopped leaves the last good module where it was.
+- Seeding needs a full, current module, and `seeded_database/` only changes once the seed server has finished by itself.
+- The live server keeps running until the new build has worked. Player databases and the vault are never touched.
+- The dev, seed and live servers share port 5134. It won't start one while another is running.
+
+The code is in [tools/control_panel/](../tools/control_panel): `core.py` does the work, `config.py` edits the settings files, `app.py` and `widgets.py` draw the window. It works in the same folders as the Linux scripts, which don't use it.
+
+## Moonglow
+
+Edit the module with the [Moonglow Toolset](https://github.com/jadzziaa/moonglow-toolset): **Open Moonglow** on the Tools page, or `linux_moonglow.sh` on Linux. The first time, that downloads the latest release into `.tools/moonglow`. It opens the nasher project from the repo root, which is also the NWN user folder, so Moonglow reads the checked-in `override/` directly. It reads and writes `src/` directly too, so there is no unpack step. Moonglow needs your NWN:EE install; if it doesn't find it, set the folder under Tools › Options › Folders. On macOS, allow Moonglow under System Settings › Privacy & Security the first time, since the release is not notarized.
 
 ## Faster dev starts
 
 The full module is 504 areas. Loading them is most of a dev start-up: about 10 to 13 seconds on this machine. `on_mod_load` adds about 6 to 8 seconds. Without the shortcuts below, the server then waits for its first heartbeat, which has to run after the 5-second-delayed `InitializeAllHouses()` finishes; that is about 40 seconds to ready in total on this machine. The dev compose files turn on both shortcuts, bringing the full module to about 20 seconds and a 13-area module to about 7.
 
-- The dev compose files set `TFN_SKIP_PRETTIFY=1` and `TFN_FAST_READY=1`. These are ordinary environment switches; servers that leave them unset keep the normal behaviour. `TFN_SKIP_PRETTIFY` skips the 23,000 cosmetic placeables, which saves a few seconds; set it to `0` when you need to see the decoration. `TFN_FAST_READY` makes `on_mod_load` call `mod_check_init` directly, so the server opens as soon as loading finishes instead of after the delayed house setup.
-- `win_build_dev_module.bat <areas...>` builds a module with every script and blueprint, the entry area, all system areas, and only the areas you name. `python tools/dev_module.py <areas...>` does the same on any platform. With no arguments it reuses the last selection. The example below builds with Core and Dock (the entry area is included automatically):
+- The dev compose files set `TFN_SKIP_PRETTIFY=1` and `TFN_FAST_READY=1`. These are ordinary environment switches; servers that leave them unset keep the normal behaviour. `TFN_SKIP_PRETTIFY` skips the 23,000 cosmetic placeables, which saves a few seconds; tick **Show decoration** in the control panel's settings when you need to see it. `TFN_FAST_READY` makes `on_mod_load` call `mod_check_init` directly, so the server opens as soon as loading finishes instead of after the delayed house setup.
+- **Build quick module** in the control panel builds a module with every script and blueprint, the entry area, all system areas, and only the areas you pick. On the command line it's `python tools/dev_module.py core dock`. With no areas it reuses the last selection.
 
-  ```
-  win_build_dev_module.bat core dock
-  ```
+  The first build copies the compiled scripts from the last full build, so it takes under a minute; later builds only compile what changed. If there is no full build to copy from, the first build compiles every script and takes a few minutes. The selection is saved in `.build/dev-module/areas.txt`. Areas you leave out don't exist, so transitions to them fail and their quests and NPCs are missing. Build the full module again before you seed.
 
-  The first build copies the compiled scripts from the last full build, so it takes under a minute; later builds only compile what changed. If there is no full build to copy from, the first build compiles every script and takes a few minutes. The selection is saved in `.build/dev-module/areas.txt`. Areas you leave out don't exist, so transitions to them fail and their quests and NPCs are missing. Run `win_nasher_install.bat` to build the full module again.
-
-For script-only changes while a dev server is already running, use `win_recompile_dev_folder_scripts.bat` instead of rebuilding and restarting.
+For script-only changes while a dev server is already running, use **Send to the dev server** on the Tools page instead of rebuilding and restarting.
 
 ## Tools and versions
 
-The build tools are committed under [tools/](../tools), so there's nothing to install apart from Docker, and Python if you seed. The Moonglow Toolset is downloaded on first use by the `*_moonglow` scripts.
+The build tools are committed under [tools/](../tools), so there's nothing to install apart from Docker, and Python for the control panel or if you seed. The Moonglow Toolset is downloaded on first use.
 
 | Tool | Windows | Linux | macOS (arm64) | Used for |
 |---|---|---|---|---|
@@ -43,9 +58,9 @@ The build tools are committed under [tools/](../tools), so there's nothing to in
 
 `nwn-base-scripts/` holds the base game scripts, including `nwscript.nss`, which the compiler needs. You don't need a game install to build.
 
-The server image is `nwnxee/unified:2f732e7` everywhere except [docker-compose-macos-dev-seed.yml](../docker-compose-macos-dev-seed.yml), which is still on `ba4646c`.
+The server image is `nwnxee/unified:2f732e7` everywhere. It's made for Intel and AMD, so on a Mac the control panel sets `DOCKER_DEFAULT_PLATFORM=linux/amd64` and Docker Desktop emulates it.
 
-The scripts call `docker-compose` with a hyphen. If you only have the `docker compose` plugin, they fail.
+The Linux scripts call `docker-compose` with a hyphen. If you only have the `docker compose` plugin, they fail. The control panel works with either.
 
 ## nasher.cfg
 
@@ -56,7 +71,7 @@ The scripts call `docker-compose` with a hyphen. If you only have the `docker co
 | `mod` | `.build/modules/TFN.mod` | Everything. It's first, so it's the default |
 | `test` | `.build/test/modules/TFN.mod` | The engine tests only |
 
-The install scripts pass these flags:
+The Linux install script passes these flags. The control panel runs `nasher pack` instead, which needs no `--installDir`:
 
 | Flag | Effect |
 |---|---|
@@ -77,14 +92,11 @@ Moonglow writes JSON numbers in nasher's format. The first edit to an older file
 
 ## Compiling one script
 
-| Script | What it does |
-|---|---|
-| `win_compile_specific.bat` | Asks for a script name and compiles it into `_tmp/`. Handy when nasher's output doesn't say what's wrong |
-| `win_recompile_dev_folder_scripts.bat` | Recompiles scripts into `.build\development` |
+The Tools page in the control panel can check that one script compiles, or compile it into `.build/development` for the running dev server.
 
-The game prefers files in `development` over the module and picks them up while the server runs. Create the folder first, because the install script doesn't. Delete the `.ncs` files when you're done, or they'll keep hiding the module's version.
+The game prefers files in `development` over the module and picks them up while the server runs. The control panel clears them when you build. If you put any there by hand, delete the `.ncs` files when you're done, or they'll keep hiding the module's version.
 
-If you change an include, every script that includes it needs a recompile. nasher follows chained includes for you. The dev folder script doesn't.
+If you change an include, every script that includes it needs a recompile. nasher follows chained includes for you. The Tools page doesn't.
 
 By hand, from the repo root:
 
@@ -92,13 +104,13 @@ By hand, from the repo root:
 tools/win/nwnsc/nwnsc.exe -oe -i "src/nss;nwn-base-scripts" -b <existing folder> src/nss/<script>.nss
 ```
 
-nwnsc doesn't create the output folder. It stops at the first error unless you pass `-y`, and returns a non-zero exit code if anything failed.
+nwnsc doesn't create the output folder. It stops at the first error unless you pass `-y`, and returns a non-zero exit code if anything failed. A missing `;` or bracket can make it run forever, at least on Linux. The control panel gives up after a while and says so.
 
 ## Servers
 
 | | Dev | Seed | Live |
 |---|---|---|---|
-| Start (Windows) | `win_run_server_dev.bat` | `win_run_server_dev_seed.bat` | `win_run_server.bat`, or `win_run_latest_server.bat` to `git pull` first |
+| Start (Windows, macOS) | Control panel, Dev server | Control panel, Seeding | Control panel, Live server. Ticking the box runs `git pull` first |
 | Start (Linux) | `linux_run_server_dev.sh` | `linux_run_server_dev_seed.sh` | `linux_run_server.sh`, always pulls |
 | Compose file | [docker-compose-dev.yml](../docker-compose-dev.yml) | [docker-compose-dev-seed.yml](../docker-compose-dev-seed.yml) | `server/docker-compose.yml`, which you make from a template |
 | Runs in | `.build/` | `.build/` | `server/` |
@@ -118,9 +130,11 @@ On a normal start, `on_mod_load` checks that the `spawns` and `treasures` databa
 
 ### Setting up a live server
 
+On Windows or macOS, fill in Settings, Live server in the control panel, then press **Build and start** on the Live server page. By hand, or on Linux:
+
 1. Copy [server/docker-compose-template.yml](../server/docker-compose-template.yml) to `server/docker-compose.yml`, or use [docker-compose-with-analytics-template.yml](../server/docker-compose-with-analytics-template.yml) for InfluxDB and Grafana.
 2. Create `server/env/` and copy [templates/env.2da](../templates/env.2da) and [templates/env_dm.2da](../templates/env_dm.2da) into it. Fill them in there.
-3. Run the live server script.
+3. Run `linux_run_server.sh`.
 
 Each run rebuilds the module, replaces `server/override`, and reloads the six seeded databases. Player databases and the server vault are left alone. See [persistence.md](persistence.md) for what lives where.
 
@@ -134,11 +148,11 @@ The analytics template has `influxdb:` and `grafana:` at the top level instead o
 | `config/influxdb.env`, `config/grafana.env` | No | Analytics passwords. Copy the `-template.env` files |
 | `server/env/env.2da` | No | Developer CD keys and names, Discord webhooks |
 | `server/env/env_dm.2da` | No | DM CD key whitelist |
-| `.env` | No | Local test settings, see [testing.md](testing.md) |
+| `.env` | No | Local test settings, see [testing.md](testing.md), and the control panel's dev server settings |
 
 In `common.env`, `NWNX_CORE_SKIP_ALL=y` turns every plugin off, and each one is turned on with `NWNX_<PLUGIN>_SKIP=n`. If a new `nwnx_*` call does nothing, check there first. `NWN_MAXLEVEL` is 12 and enforce legal characters is on.
 
-The dev and seed servers don't get an `env.2da`, so `GetIsDeveloper` returns false there. The dev DM password is in the compose file.
+The dev and seed servers don't get an `env.2da`, so `GetIsDeveloper` returns false there. The dev DM password is in the compose file, unless you set your own in the control panel.
 
 ## Seeded databases
 
@@ -155,6 +169,8 @@ Some data takes too long to work out at start-up, so it's calculated once and co
 
 To seed:
 
+On Windows or macOS, open Seeding in the control panel, tick what you need and press **Start seeding**. The ticks replace the `SEED_*` constants for that run, without changing the file. Then check the diff and commit it. On Linux:
+
 1. Build the module with the install script.
 2. Set the `SEED_*` constants at the top of `on_mod_load.nss` if you want to skip stages, and build again.
 3. Run the seed script. It stays in the foreground, the server shuts itself down when finished, and the script dumps the databases back to `seeded_database/`.
@@ -165,7 +181,7 @@ The comments in `on_mod_load.nss` give rough times from scratch: about 7 minutes
 Things to watch:
 
 - Don't delete `tmapsolutions`. Players' maps store a puzzle ID that points into it, so a fresh one changes every map they own.
-- If you stop the seed server early, the script still deletes the old dumps and writes out whatever was there. Use `git checkout -- seeded_database` to get them back.
+- If you stop the seed server early, the Linux script still deletes the old dumps and writes out whatever was there. Use `git checkout -- seeded_database` to get them back.
 - [replace_database_migration_numbers.py](../tools/replace_database_migration_numbers.py) runs at the end to reset timestamps, which keeps them out of the diff.
 
 ## Override, 2DA, TLK and haks
@@ -198,12 +214,9 @@ The Linux nwnsc won't create folders, and it adds the source path to the output 
 | Script | Problem |
 |---|---|
 | `linux_stop_server_dev.sh`, `linux_stop_server_dev_seed.sh` | They run Compose from the repo root, but the start scripts run it from `.build`. Compose names projects after the folder, so the stop scripts look for a different project and leave the server running. Run them from `.build` instead |
-| `win_run_server.bat`, `win_run_latest_server.bat` | `endlocal` comes before `!content!` is used, so nasher gets the literal text `!content!` and not the module description |
-| `macos_*.sh` | Written for an older layout with `modules/`, `database/` and `settings.tml` in the repo root. They don't load the seeded databases. `macos_run_server.sh` copies `treasures.sqlite3` over `randspellbooks.sqlite3` and needs a `docker-compose-macos.yml` that isn't in the repo |
 
 ## Windows notes
 
 - With `core.autocrlf=true`, files are CRLF on disk and LF in git. See [data-format.md](data-format.md#line-endings-and-encoding).
-- Run the `.bat` files from `cmd` or by double-clicking. The compose files use `${PWD-.}`, and Git Bash sets `PWD` to a path like `/e/tfn-module`, which Docker may not understand. This one is untested.
 - nwnsc can't take all 2264 scripts on one command line, because Windows limits the length. Let nasher do it, or pass a few hundred at a time.
-- `win_moonglow.bat` uses PowerShell to download the release the first time. It only downloads again when you run it with `update`.
+- Moonglow is downloaded with PowerShell the first time. **Get the newest version** on the Tools page downloads it again.

@@ -1,0 +1,54 @@
+# Tries the control panel on the two systems it's for. Docker isn't available on
+# these runners, so starting a server is only covered by hand.
+name: Control panel
+
+on:
+  push:
+    paths: [ 'tools/**', 'win_control_panel.bat', 'macos_control_panel.command', 'tests/test_control_panel.py', '.github/workflows/control-panel.yml' ]
+  pull_request:
+    paths: [ 'tools/**', 'win_control_panel.bat', 'macos_control_panel.command', 'tests/test_control_panel.py', '.github/workflows/control-panel.yml' ]
+
+jobs:
+  panel:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ windows-latest, macos-latest ]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tests/requirements.txt pyyaml
+      # Settings, the window itself, and a full build with this system's tools.
+      - run: python -m pytest -v -s tests/test_control_panel.py
+        env:
+          TFN_TEST_BUILD: 1
+      - name: Open it like a person would
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          cmd /c win_control_panel.bat
+          Start-Sleep 20
+          $open = Get-Process | Where-Object MainWindowTitle -like '*Frozen North*'
+          $open | Format-List ProcessName, MainWindowTitle
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $picture = New-Object System.Drawing.Bitmap $screen.Width, $screen.Height
+          [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen(0, 0, 0, 0, $picture.Size)
+          $picture.Save("$pwd\window.png")
+          if (-not $open) { throw 'The window did not open.' }
+      - name: Open it like a person would
+        if: runner.os == 'macOS'
+        run: |
+          ./macos_control_panel.command
+          sleep 20
+          screencapture -x window.png || true
+          pgrep -fl tools/control_panel
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: window-${{ matrix.os }}
+          path: window.png
+          if-no-files-found: ignore

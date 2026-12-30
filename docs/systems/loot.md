@@ -302,7 +302,7 @@ A creature carrying a key (base item key, or local int `is_key`) always leaves a
 
 ## Seeding
 
-A server with `SEED` in its name rebuilds the database through `SeedMonitor` in [on_mod_load](../../src/nss/on_mod_load.nss), then shuts down. [win_run_server_dev_seed.bat](../../win_run_server_dev_seed.bat) wraps it and dumps the results into `seeded_database/*.txt`, which get committed. Linux and macOS scripts sit next to it. The later stages take hours, going by the comments in the code.
+A server with `SEED` in its name rebuilds the database through `SeedMonitor` in [on_mod_load](../../src/nss/on_mod_load.nss), then shuts down. Seeding in the [control panel](../building-and-deploying.md#control-panel-windows-and-macos) wraps it and dumps the results into `seeded_database/*.txt`, which get committed. On Linux it's [linux_run_server_dev_seed.sh](../../linux_run_server_dev_seed.sh). The later stages take hours, going by the comments in the code.
 
 A normal server won't start without finished `spawns` and `treasures` databases. It sets a random password and shuts down after 60 seconds.
 
