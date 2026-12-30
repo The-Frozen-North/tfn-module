@@ -16,8 +16,9 @@ Phase 1, safety net. See the [refactor plan](docs/plans/refactor-plan.md) and th
 - 2026-12-28: Start-up benchmarks and dev speed-ups. A full dev server is now ready in about 20 s (about 40 s without the shortcuts: `on_mod_load` finished around 22 s, then the 5-second-delayed `InitializeAllHouses()` blocked the first heartbeat); a 13-area dev module is ready in about 7 s. Two normal environment switches control the start-up shortcuts: `TFN_SKIP_PRETTIFY=1` skips the cosmetic prettify placeables and `TFN_FAST_READY=1` calls `mod_check_init` directly instead of waiting for a heartbeat. The dev compose files and the engine tests set both; servers that leave them unset keep the old behaviour. `win_build_dev_module.bat` / `tools/dev_module.py` build a dev module with only selected areas. Data and engine tests pass.
 - 2026-12-29: A control panel for Windows and macOS in `tools/control_panel`, opened with `win_control_panel.bat` or `macos_control_panel.command`. It replaces the `win_*.bat` and `macos_*.sh` scripts, apart from the Moonglow ones, and the two macOS compose files; the Linux scripts are unchanged. `control-panel.yml` tests it on GitHub's Windows and macOS runners, with a real build but no server, since they have no Docker.
 - 2026-12-29: Fixed the control panel test that failed on macOS now and then. nasher stops reading as soon as the compiler exits, so a build could fail without saying why. The panel now asks the compiler again and shows the real error.
+- 2026-12-30: Spell and feat descriptions we change are now shown in the player's own language (German, Spanish, French, Italian, Polish). They were English for everyone. Knock and the three invisibility spells went back to the game's own text. No spell changed.
 
-The only game files changed so far are start-up timing in `on_mod_load.nss` and `mod_check_init.nss`. No gameplay has changed.
+The only other game files changed so far are start-up timing in `on_mod_load.nss` and `mod_check_init.nss`. No gameplay has changed.
 
 ## Next
 

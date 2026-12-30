@@ -70,3 +70,7 @@ Run pytest after any change. Run the engine tests too if you touched quests, loo
 - Per-player state goes through `SQLocalsPlayer_*`. A local variable on a PC is gone after they log out.
 - Stay close to vanilla NWN: level cap 12, no haks, tough fights, rarity in place of nerfs.
 - Text players read is casual and plain.
+
+## When you change what a spell, feat or item does
+
+Read its in-game description in the same change. If your change makes the description say something wrong, such as a number, a duration or "+1 per 3 levels" when it's now a flat +2, fix it in the same pull request, in English and in all five other languages. If the description is vague, or just doesn't mention what you changed, leave it alone. How to do it: [descriptions](docs/systems/spells-and-combat.md#descriptions).

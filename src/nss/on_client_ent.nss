@@ -43,6 +43,9 @@ void main()
 
     AddRestedXPOnLogin(oPC);
 
+// spell descriptions in the language their game uses
+    ExecuteScript("tlk_translate", oPC);
+
     string sType = "player";
     string sMessage = PlayerDetailedName(oPC)+" has entered the game as a "+sType;
 

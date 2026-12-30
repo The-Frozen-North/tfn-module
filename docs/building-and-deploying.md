@@ -192,7 +192,7 @@ There are no haks and no custom TLK. `Mod_HakList` and `Mod_CustomTlk` in [modul
 
 - 2DA changes go in [override/](../override), which is copied to the server's override folder. It also holds `.utp`, `.uti`, `.itp` and `.dlg` files in binary form.
 - Players don't have these files. A 2DA the client reads for itself, such as feat names or icons, will still show the base game's version.
-- Text changes are made at runtime with `SetTlkOverride` in [tlk_overrides.nss](../src/nss/tlk_overrides.nss).
+- Text changes are made while the server runs, in six languages. See [descriptions](systems/spells-and-combat.md#descriptions).
 
 `.gitignore` has `override/*`, so git ignores new files there. Add one with `git add -f`. The same goes for new `.ini` files in `presets/` and anything new in `server/`.
 

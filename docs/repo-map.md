@@ -103,6 +103,7 @@ Run these from inside `tools/`, since their paths are relative to it, except `de
 | [inc_webhook](../src/nss/inc_webhook.nss) | Discord messages for logins, deaths, level ups, bosses, quests and bug reports |
 | [inc_ctoken](../src/nss/inc_ctoken.nss) | List of custom dialogue token numbers |
 | [inc_nui_config](../src/nss/inc_nui_config.nss) | Movable windows: saved position, options and edit mode |
+| [inc_tlk](../src/nss/inc_tlk.nss) | Translated spell and feat descriptions, sent to each player at login. The text is in `inc_tlk_de`, `_es`, `_fr`, `_it` and `_pl` |
 
 ### Areas and spawns
 

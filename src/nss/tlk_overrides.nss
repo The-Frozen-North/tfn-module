@@ -1,3 +1,6 @@
+// The English text of every description we change, set for everyone at module load.
+// Only change one that says something our scripts make wrong, and change
+// inc_tlk_*.nss with it: docs/systems/spells-and-combat.md#descriptions
 void main()
 {
 // stealth
@@ -189,34 +192,6 @@ void main()
                   "\n" +
                   "All traps within the area of effect become known to the caster of this spell and are attempted to be disarmed.");
 
-// knock
-   SetTlkOverride(6190,
-                  "Caster Level(s): Wizard / Sorcerer 2\n" +
-                  "Innate Level: 2\n" +
-                  "School: Transmutation\n" +
-                  "Descriptor(s):\n" +
-                  "Component(s): Verbal\n" +
-                  "Range: Personal\n" +
-                  "Area of Effect / Target: Colossal\n" +
-                  "Duration: Instant\n" +
-                  "Additional Counter Spells:\n" +
-                  "Save: None\n" +
-                  "Spell Resistance: No\n" +
-                  "\n" +
-                  "This spell will attempt to unlock doors and containers sealed by conventional locks in a 150ft radius around the caster. Exceptionally complex locking mechanisms or magically sealed doors and containers are beyond the abilities of this spell.");
-
-
-   string sDiminishingReturn = "The invisibility effect is subject to a diminishing return, capped at 25% duration. This is reset when the affected creature rests.";
-
-// improved invis
-    SetTlkOverride(6185, GetStringByStrRef(6185) + "\n" + sDiminishingReturn);
-
-// invis
-    SetTlkOverride(6187, GetStringByStrRef(6187) + "\n" + sDiminishingReturn);
-
-// invis sphere
-    SetTlkOverride(6189, GetStringByStrRef(6189) + "\n" + sDiminishingReturn);
-    
     // Material itemproperty introduction
     SetTlkOverride(111773, "Special:");
 }

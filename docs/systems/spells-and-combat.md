@@ -25,8 +25,35 @@ One in-game hour is 6 real minutes (`Mod_MinPerHour` in the module info), so "1 
 
 - Find the script name in the base game's `spells.2da`, `ImpactScript` column.
 - If `src/nss` has that script, edit it. Otherwise copy it from `nwn-base-scripts/`.
-- Update the in-game description in [tlk_overrides](../../src/nss/tlk_overrides.nss), which runs at module load. There's no custom TLK.
+- If the spell now does something its in-game description gets wrong, fix the [description](#descriptions).
 - Use the `Displace` helpers in [inc_spells](../../src/nss/inc_spells.nss) if the spell shouldn't stack with similar ones.
+
+### Descriptions
+
+There's no custom TLK, so players download nothing. The server replaces the text while they play:
+
+- [tlk_overrides](../../src/nss/tlk_overrides.nss) runs at module load and sets the English text for everyone.
+- [tlk_translate](../../src/nss/tlk_translate.nss) runs at login. It asks which language the player's game uses and sends that player a translation from `inc_tlk_de`, `_es`, `_fr`, `_it` or `_pl`, through [inc_tlk](../../src/nss/inc_tlk.nss).
+
+Only change a description that our scripts make wrong:
+
+| The game's text | What our script does | Change it? |
+|---|---|---|
+| Greater Magic Weapon: "+1 enhancement bonus per 3 caster levels" | Always +2 | Yes, it states a wrong number |
+| Knock: "will unlock doors", no formula | Rolls against the lock DC | No, it never says how it works |
+| Aid: +1 attack, 1d8 hit points | The same, but it replaces Bless | No, it doesn't mention stacking |
+
+To change one:
+
+1. Find the line number: the spell's `SpellDesc` in the base game's `spells.2da`, or the feat's `DESCRIPTION` in `feat.2da`.
+2. Copy the game's whole text into `tlk_overrides`, and change only the part that's wrong.
+3. Add the same text to all five `inc_tlk_*` files. Without that, those players see English.
+4. If it's a new line number, add it to `TranslateTlkOverrides` in `inc_tlk`, and to `tests/engine/nss/test_tlk.nss`.
+5. Run `python -m pytest tests/test_descriptions.py`. It fails if a language is missing, or if its numbers don't match the English.
+
+Write accented letters as `\x` escapes, because the game reads one byte per letter. `python -c "print('é'.encode('cp1252'))"` prints the escape. Use `cp1250` for Polish.
+
+The translations are ours. The server only has the game's English text, so their wording can differ from the game's own translations.
 
 ## Spells that differ from the usual rules
 

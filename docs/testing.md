@@ -30,6 +30,7 @@ python -m pytest
 | `test_persistence.py` | Every name we save data under is unchanged and listed in [persistence.md](persistence.md) |
 | `test_golden.py` | Snapshots of quest steps, rewards, shop stock, area settings and balance numbers |
 | `test_compile.py` | Every script compiles |
+| `test_descriptions.py` | Every description we change is translated, with the same numbers as the English |
 
 Two folders hold expected results:
 
@@ -59,6 +60,7 @@ The runner packs a copy of the module into `.build/test`, loads the seeded datab
 | `test_persist` | Saved values come back unchanged and aren't shared between players |
 | `test_player` | The fake player behaves like a real one |
 | `test_quest` | Stages, prerequisites, bluffing, rewards, bounty resets, area credit |
+| `test_tlk` | Changed descriptions exist in every language, and unchanged ones keep the game's text |
 | `test_xp` | Quest XP, kill XP, leftovers, Wisdom, rested XP |
 
 ### Fake players
