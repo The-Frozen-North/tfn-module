@@ -1,5 +1,5 @@
 # Downloads the latest Windows release of the Moonglow Toolset into Destination.
-# The control panel runs this the first time you open Moonglow, and to update it.
+# win_moonglow.bat runs this on first start and with the update argument.
 param(
     [Parameter(Mandatory = $true)]
     [string]$Destination

@@ -14,7 +14,7 @@ To test the module, press **Start** on the Dev server page. The first time it bu
 
 | Page | What it does |
 |---|---|
-| Dev server | Starts and stops your own test server, and builds the full module or a [quick one](#faster-dev-starts) |
+| Dev server | Starts and stops your own test server, and builds the module |
 | Seeding | Runs the seed server and saves the results to [seeded_database/](#seeded-databases) |
 | Live server | Builds the current code and puts it on the server players join |
 | Settings | The dev server, the game rules in `common.env`, and the live server's name, passwords, developers and webhooks |
@@ -27,18 +27,20 @@ Things it takes care of:
 - The live server keeps running until the new build has worked. Player databases and the vault are never touched.
 - The dev, seed and live servers share port 5134. It won't start one while another is running.
 
+It follows the system's light or dark mode until you pick one with the button at the bottom left, which is kept in `.env`.
+
 The code is in [tools/control_panel/](../tools/control_panel): `core.py` does the work, `config.py` edits the settings files, `app.py` and `widgets.py` draw the window. It works in the same folders as the Linux scripts, which don't use it.
 
 ## Moonglow
 
-Edit the module with the [Moonglow Toolset](https://github.com/jadzziaa/moonglow-toolset): **Open Moonglow** on the Tools page, or `linux_moonglow.sh` on Linux. The first time, that downloads the latest release into `.tools/moonglow`. It opens the nasher project from the repo root, which is also the NWN user folder, so Moonglow reads the checked-in `override/` directly. It reads and writes `src/` directly too, so there is no unpack step. Moonglow needs your NWN:EE install; if it doesn't find it, set the folder under Tools › Options › Folders. On macOS, allow Moonglow under System Settings › Privacy & Security the first time, since the release is not notarized.
+Edit the module with the [Moonglow Toolset](https://github.com/jadzziaa/moonglow-toolset): **Open Moonglow** on the control panel's Tools page, or run `win_moonglow.bat` on Windows, `linux_moonglow.sh` on Linux or `macos_moonglow.sh` on macOS. The first time, that downloads the latest release into `.tools/moonglow`. It opens the nasher project from the repo root, which is also the NWN user folder, so Moonglow reads the checked-in `override/` directly. It reads and writes `src/` directly too, so there is no unpack step. Pass `update` to a script, or use **Get the newest version** on the Tools page, to download a newer release. Moonglow needs your NWN:EE install; if it doesn't find it, set the folder under Tools › Options › Folders. On macOS, allow Moonglow under System Settings › Privacy & Security the first time, since the release is not notarized.
 
 ## Faster dev starts
 
 The full module is 504 areas. Loading them is most of a dev start-up: about 10 to 13 seconds on this machine. `on_mod_load` adds about 6 to 8 seconds. Without the shortcuts below, the server then waits for its first heartbeat, which has to run after the 5-second-delayed `InitializeAllHouses()` finishes; that is about 40 seconds to ready in total on this machine. The dev compose files turn on both shortcuts, bringing the full module to about 20 seconds and a 13-area module to about 7.
 
 - The dev compose files set `TFN_SKIP_PRETTIFY=1` and `TFN_FAST_READY=1`. These are ordinary environment switches; servers that leave them unset keep the normal behaviour. `TFN_SKIP_PRETTIFY` skips the 23,000 cosmetic placeables, which saves a few seconds; tick **Show decoration** in the control panel's settings when you need to see it. `TFN_FAST_READY` makes `on_mod_load` call `mod_check_init` directly, so the server opens as soon as loading finishes instead of after the delayed house setup.
-- **Build quick module** in the control panel builds a module with every script and blueprint, the entry area, all system areas, and only the areas you pick. On the command line it's `python tools/dev_module.py core dock`. With no areas it reuses the last selection.
+- `python tools/dev_module.py <areas...>` builds a module with every script and blueprint, the entry area, all system areas, and only the areas you name, for example `python tools/dev_module.py core dock`. With no areas it reuses the last selection. The control panel shows it as a partial module and can start it.
 
   The first build copies the compiled scripts from the last full build, so it takes under a minute; later builds only compile what changed. If there is no full build to copy from, the first build compiles every script and takes a few minutes. The selection is saved in `.build/dev-module/areas.txt`. Areas you leave out don't exist, so transitions to them fail and their quests and NPCs are missing. Build the full module again before you seed.
 
@@ -219,4 +221,4 @@ The Linux nwnsc won't create folders, and it adds the source path to the output 
 
 - With `core.autocrlf=true`, files are CRLF on disk and LF in git. See [data-format.md](data-format.md#line-endings-and-encoding).
 - nwnsc can't take all 2264 scripts on one command line, because Windows limits the length. Let nasher do it, or pass a few hundred at a time.
-- Moonglow is downloaded with PowerShell the first time. **Get the newest version** on the Tools page downloads it again.
+- `win_moonglow.bat` uses PowerShell to download the release the first time. It only downloads again when you run it with `update`.

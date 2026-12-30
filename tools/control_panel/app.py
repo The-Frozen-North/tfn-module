@@ -2,7 +2,6 @@
 import os
 import queue
 import subprocess
-import sys
 import threading
 import time
 import tkinter as tk
@@ -12,8 +11,8 @@ from tkinter import ttk
 
 import config
 import core
-from widgets import (AMBER, AMBER_PALE, BLUE, GREEN, GREEN_PALE, LINE, OFF, PAPER, RED, RED_PALE, SIDE, SOFT, TEXT,
-                     Dialog, Status, button, confirm, enable, frame, label, px, row, set_up, sharp_on_windows)
+from widgets import (Status, button, colors, confirm, enable, frame, label, px, row, set_up, sharp_on_windows,
+                     system_is_dark, use_theme)
 
 DOCKER_PAGE = "https://www.docker.com/products/docker-desktop/"
 
@@ -33,9 +32,9 @@ class Panel(tk.Tk):
         self.look_again = threading.Event()
         self.server_log = None
 
-        self.side = frame(self, bg=SIDE)
+        self.side = frame(self, bg=colors["side"])
         self.side.pack(side="left", fill="y")
-        tk.Frame(self, bg=LINE, width=1).pack(side="left", fill="y")
+        tk.Frame(self, bg=colors["line"], width=1).pack(side="left", fill="y")
         self.main = frame(self)
         self.main.pack(side="left", fill="both", expand=True)
         self.build_docker_bar()
@@ -45,6 +44,9 @@ class Panel(tk.Tk):
         self.pages, self.nav = {}, {}
         self.build_side()
         self.open_page("Dev server")
+        # Follows the system until someone picks one with the button.
+        theme = config.theme(core.ROOT)
+        self.set_theme(theme == "dark" if theme else system_is_dark())
 
         self.protocol("WM_DELETE_WINDOW", self.leave)
         threading.Thread(target=self.watch, daemon=True).start()
@@ -61,12 +63,14 @@ class Panel(tk.Tk):
             b.pack(fill="x", padx=px(8), pady=1)
             self.nav[page.name] = b
         self.docker_status = Status(self.side)
-        self.docker_status.pack(side="bottom", anchor="w", padx=px(16), pady=px(16))
-        tk.Frame(self.side, bg=SIDE, width=px(196), height=1).pack(side="bottom")
+        self.docker_status.pack(side="bottom", anchor="w", padx=px(16), pady=(px(8), px(16)))
+        self.theme_button = button(self.side, "", self.switch_theme, "Nav.TButton")
+        self.theme_button.pack(side="bottom", fill="x", padx=px(8))
+        tk.Frame(self.side, bg=colors["side"], width=px(196), height=1).pack(side="bottom")
 
     def build_docker_bar(self):
-        self.docker_bar = frame(self.main, bg=AMBER_PALE)
-        self.docker_text = label(self.docker_bar, color=TEXT)
+        self.docker_bar = frame(self.main, bg=colors["amber_pale"])
+        self.docker_text = label(self.docker_bar, color="text")
         self.docker_text.pack(side="left", padx=(px(28), px(12)), pady=px(10))
         self.docker_button = button(self.docker_bar, "", lambda: None)
         self.docker_button.pack(side="right", padx=px(28), pady=px(8))
@@ -74,8 +78,8 @@ class Panel(tk.Tk):
     def build_log(self):
         bottom = frame(self.main)
         bottom.pack(fill="both", expand=True)
-        tk.Frame(bottom, bg=LINE, height=1).pack(fill="x")
-        self.bar = frame(bottom, bg=SIDE)
+        tk.Frame(bottom, bg=colors["line"], height=1).pack(fill="x")
+        self.bar = frame(bottom, bg=colors["side"])
         self.bar_stop = button(self.bar, "Stop", self.stop_job)
         self.bar_text = label(self.bar)
         self.bar_text.pack(side="left", fill="x", expand=True, padx=px(28), pady=px(10))
@@ -93,14 +97,24 @@ class Panel(tk.Tk):
         self.logs = {}
         for name in self.log_tabs:
             box = frame(body)
-            text = tk.Text(box, height=6, wrap="word", bg=PAPER, fg=TEXT, font="TfnMono", relief="flat", padx=0, pady=0,
-                           highlightthickness=0, borderwidth=0, state="disabled", cursor="arrow", spacing1=px(1))
+            text = tk.Text(box, height=6, wrap="word", bg=colors["paper"], fg=colors["text"], font="TfnMono", relief="flat", padx=0, pady=0,
+                           highlightthickness=0, borderwidth=0, selectbackground=colors["pale"],
+                           selectforeground=colors["text"], state="disabled", cursor="arrow", spacing1=px(1))
             bar = ttk.Scrollbar(box, command=text.yview)
             text.configure(yscrollcommand=bar.set)
             bar.pack(side="right", fill="y")
             text.pack(side="left", fill="both", expand=True)
             self.logs[name] = (box, text)
         self.show_log("Activity")
+
+    def set_theme(self, dark):
+        self.dark = dark
+        use_theme(self, dark)
+        self.theme_button.configure(text="Light mode" if dark else "Dark mode")
+
+    def switch_theme(self):
+        self.set_theme(not self.dark)
+        config.save_theme(core.ROOT, "dark" if self.dark else "light")
 
     def open_page(self, name):
         for key, page in self.pages.items():
@@ -192,7 +206,7 @@ class Panel(tk.Tk):
 
     def show_bar(self, kind=None, text=""):
         """The strip above the log: what's running, or how the last thing went."""
-        back = {"good": GREEN_PALE, "bad": RED_PALE}.get(kind, SIDE)
+        back = colors[{"good": "green_pale", "bad": "red_pale"}.get(kind, "side")]
         self.bar.configure(bg=back)
         if self.busy:
             seconds = int(time.time() - self.job_start)
@@ -267,9 +281,9 @@ class Panel(tk.Tk):
 
     def render_docker(self):
         state = self.now.docker
-        text, color = {"checking": ("Checking Docker", OFF), "ok": ("Docker is running", GREEN),
-                       "off": ("Docker is off", RED), "missing": ("Docker isn't installed", RED),
-                       "windows": ("Docker needs a switch", AMBER)}[state]
+        text, color = {"checking": ("Checking Docker", "off"), "ok": ("Docker is running", "green"),
+                       "off": ("Docker is off", "red"), "missing": ("Docker isn't installed", "red"),
+                       "windows": ("Docker needs a switch", "amber")}[state]
         self.docker_status.show(text, color)
         help_text, action, command = {
             "missing": ("Docker isn't installed. The server runs inside it, so install Docker Desktop first.",
@@ -314,13 +328,13 @@ class Page(tk.Frame):
     name = ""
 
     def __init__(self, panel):
-        super().__init__(panel.pages_area, bg=PAPER)
+        super().__init__(panel.pages_area, bg=colors["paper"])
         self.panel = panel
         self.build()
 
     def title(self, about):
         label(self, self.name, "TfnTitle").pack(anchor="w")
-        label(self, about, color=SOFT, wrap=True).pack(anchor="w", pady=(px(4), px(14)))
+        label(self, about, color="soft", wrap=True).pack(anchor="w", pady=(px(4), px(14)))
 
     def section(self, text, top=20):
         label(self, text, "TfnHead").pack(anchor="w", pady=(px(top), px(6)))
@@ -334,13 +348,13 @@ class Page(tk.Frame):
 
 def server_status(status, now, server, off="Stopped"):
     if now.docker == "checking":
-        status.show("Checking", OFF)
+        status.show("Checking", "off")
     elif not server:
-        status.show(off, OFF)
+        status.show(off, "off")
     elif now.ready:
-        status.show(f"Running. Direct Connect to 127.0.0.1:{core.PORT}", GREEN)
+        status.show(f"Running. Direct Connect to 127.0.0.1:{core.PORT}", "green")
     else:
-        status.show("Starting", AMBER)
+        status.show("Starting", "amber")
 
 
 class DevPage(Page):
@@ -356,7 +370,7 @@ class DevPage(Page):
         self.again = button(bar, "Restart", self.start)
         self.stop = button(bar, "Stop", lambda: self.panel.start("Stopping the dev server", core.stop_dev))
         row(bar, self.go, self.again, self.stop)
-        label(self, "It keeps running when you close this window.", color=SOFT).pack(anchor="w", pady=(px(8), 0))
+        label(self, "It keeps running when you close this window.", color="soft").pack(anchor="w", pady=(px(8), 0))
 
         self.section("Module", 24)
         self.module = label(self)
@@ -364,20 +378,17 @@ class DevPage(Page):
         bar = frame(self)
         bar.pack(anchor="w", pady=(px(10), 0))
         self.full = button(bar, "Build full module", self.build_full)
-        self.quick = button(bar, "Build quick module...", self.build_quick)
-        row(bar, self.full, self.quick)
-        label(self, "A quick module has only the areas you pick, so it starts in seconds.", color=SOFT).pack(
-            anchor="w", pady=(px(8), 0))
+        row(bar, self.full)
 
     def render(self):
         p, now, module = self.panel, self.panel.now, self.panel.module
         running = now.dev is not None and now.dev.kind == "dev"
         if now.dev and not running:
-            self.status.show("Seeding is using the server. See the Seeding page.", AMBER)
+            self.status.show("Seeding is using the server. See the Seeding page.", "amber")
         elif now.live:
-            self.status.show("The live server is running here and uses the same port. Stop it first.", AMBER)
+            self.status.show("The live server is running here and uses the same port. Stop it first.", "amber")
         elif now.other:
-            self.status.show(f"Another server is using port {core.PORT}. Stop it first.", AMBER)
+            self.status.show(f"Another server is using port {core.PORT}. Stop it first.", "amber")
         else:
             server_status(self.status, now, now.dev)
         free = not p.busy
@@ -387,7 +398,6 @@ class DevPage(Page):
         enable(self.again, free and running)
         enable(self.stop, free and running)
         enable(self.full, free and not (now.dev and not running))
-        enable(self.quick, free and not (now.dev and not running))
         self.module.configure(**module_text(p))
 
     def start(self):
@@ -401,7 +411,7 @@ class DevPage(Page):
         core.build_full(job)
         return core.start_dev(job)
 
-    def rebuild(self, title, build):
+    def build_full(self):
         """The running server has the module file open, so it stops for a build and starts again after."""
         running = self.panel.now.dev is not None
         if running and not confirm(self.panel, "Stop the dev server to build?",
@@ -412,95 +422,22 @@ class DevPage(Page):
         def work(job):
             if running:
                 core.stop_dev(job)
-            built = build(job)
+            built = core.build_full(job)
             return f"{built} {core.start_dev(job)}" if running else built
-        self.panel.start(title, work)
-
-    def build_full(self):
-        self.rebuild("Building the full module", core.build_full)
-
-    def build_quick(self):
-        areas = AreaPicker(self.panel).pick()
-        if areas is not None:
-            self.rebuild("Building the quick module", lambda job: core.build_quick(job, areas))
+        self.panel.start("Building the full module", work)
 
 
 def module_text(panel):
     module = panel.module
     if not panel.scanned:
-        return {"text": "Checking", "fg": SOFT}
+        return {"text": "Checking", "fg": colors["soft"]}
     if not module:
-        return {"text": "Not built yet. The first build takes a few minutes, later ones only do what changed.", "fg": TEXT}
+        return {"text": "Not built yet. The first build takes a few minutes, later ones only do what changed.", "fg": colors["text"]}
     what = f"Full module, all {module.total} areas." if module.full else \
-        f"Quick module, {module.areas} of {module.total} areas."
+        f"Partial module, {module.areas} of {module.total} areas."
     if not module.current:
-        return {"text": f"{what} Files in src have changed since it was built.", "fg": AMBER}
-    return {"text": f"{what} Up to date.", "fg": TEXT}
-
-
-class AreaPicker(Dialog):
-    def __init__(self, panel):
-        super().__init__(panel, "Build a quick module")
-        import dev_module
-        self.names = core.area_names()
-        always = {ref for ref in self.names if ref.startswith("_")} | {dev_module.entry_area()}
-        self.chosen = {ref for ref in dev_module.saved_selection() if ref in self.names} - always
-        self.always = len(always)
-        self.names = {ref: name.replace("_PREFAB_", "Prefab: ") for ref, name in self.names.items() if ref not in always}
-        label(self.body, "Which areas do you need?", "TfnHead").pack(anchor="w")
-        label(self.body, "Doors to areas you leave out won't work, and their people and quests are missing.",
-              color=SOFT, wraplength=px(520)).pack(anchor="w", pady=(px(4), px(10)))
-        self.find = tk.StringVar()
-        self.find.trace_add("write", lambda *a: self.fill())
-        top = frame(self.body)
-        top.pack(fill="x")
-        label(top, "Find").pack(side="left", padx=(0, px(10)))
-        entry = ttk.Entry(top, textvariable=self.find)
-        entry.pack(side="left", fill="x", expand=True)
-        box = frame(self.body)
-        box.pack(fill="both", expand=True, pady=(px(8), px(8)))
-        self.list = ttk.Treeview(box, columns=("ref",), height=13, selectmode="browse")
-        self.list.heading("#0", text="Area", anchor="w")
-        self.list.heading("ref", text="File name", anchor="w")
-        self.list.column("#0", width=px(390))
-        self.list.column("ref", width=px(140), stretch=False)
-        bar = ttk.Scrollbar(box, command=self.list.yview)
-        self.list.configure(yscrollcommand=bar.set)
-        bar.pack(side="right", fill="y")
-        self.list.pack(side="left", fill="both", expand=True)
-        self.list.bind("<ButtonRelease-1>", lambda e: self.toggle(self.list.identify_row(e.y)))
-        self.list.bind("<space>", lambda e: self.toggle(self.list.focus()))
-        entry.bind("<Down>", lambda e: self.list.focus_set())
-        self.count = label(self.body, color=SOFT)
-        self.count.pack(anchor="w")
-        self.ok = self.buttons("Build", command=lambda: self.close(sorted(self.chosen)))
-        self.entry = entry
-        self.fill()
-
-    def fill(self):
-        words = self.find.get().lower().split()
-        self.list.delete(*self.list.get_children())
-        order = sorted(self.names.items(), key=lambda a: (a[0] not in self.chosen, a[1].startswith("Prefab"), a[1].lower()))
-        for ref, name in order:
-            if all(w in f"{name} {ref}".lower() for w in words):
-                self.list.insert("", "end", iid=ref, text=f"  {name}", values=(ref,), image=self.tick(ref))
-        self.say()
-
-    def tick(self, ref):
-        return self.master.ticks[1 if ref in self.chosen else 0]
-
-    def toggle(self, ref):
-        if ref:
-            self.chosen ^= {ref}
-            self.list.item(ref, image=self.tick(ref))
-            self.say()
-
-    def say(self):
-        self.count.configure(text=f"{len(self.chosen)} picked, plus the start area and {self.always - 1} system areas.")
-        enable(self.ok, bool(self.chosen))
-
-    def pick(self):
-        return self.show(self.entry)
+        return {"text": f"{what} Files in src have changed since it was built.", "fg": colors["amber"]}
+    return {"text": f"{what} Up to date.", "fg": colors["text"]}
 
 
 SEEDS = [
@@ -527,16 +464,16 @@ class SeedPage(Page):
         for i, (key, name, when) in enumerate(SEEDS, 1):
             self.ticks[key] = tk.BooleanVar(self, on[key])
             ttk.Checkbutton(grid, text=name, variable=self.ticks[key], command=self.render).grid(row=i, column=0, sticky="w")
-            label(grid, when, color=SOFT).grid(row=i, column=1, sticky="w", padx=(px(26), 0))
+            label(grid, when, color="soft").grid(row=i, column=1, sticky="w", padx=(px(26), 0))
         label(self, "Areas that haven't changed are skipped, so a normal run takes minutes. From nothing, decoration takes "
-                    "about 40 minutes and treasure maps about 4 hours.", color=SOFT, wrap=True).pack(anchor="w", pady=(px(10), 0))
+                    "about 40 minutes and treasure maps about 4 hours.", color="soft", wrap=True).pack(anchor="w", pady=(px(10), 0))
         bar = frame(self)
         bar.pack(anchor="w", pady=(px(14), 0))
         self.go = button(bar, "Start seeding", self.start, "Main.TButton")
         self.stop = button(bar, "Stop", self.stop_seeding)
         row(bar, self.go, self.stop)
         label(self, "Keep this window open until it's done. If you stop early, seeded_database stays as it was.",
-              color=SOFT, wrap=True).pack(anchor="w", pady=(px(10), 0))
+              color="soft", wrap=True).pack(anchor="w", pady=(px(10), 0))
 
     def ready(self):
         module = self.panel.module
@@ -578,7 +515,7 @@ class LivePage(Page):
         self.title("The server players join. Use this on the computer that hosts it.")
         self.status = Status(self)
         self.status.pack(anchor="w")
-        self.version = label(self, color=SOFT)
+        self.version = label(self, color="soft")
         self.version.pack(anchor="w", pady=(px(6), 0))
         self.pull = tk.BooleanVar(self, True)
         self.pull_box = ttk.Checkbutton(self, text="Get the latest code from GitHub first", variable=self.pull)
@@ -591,16 +528,16 @@ class LivePage(Page):
         row(bar, self.go, self.again, self.stop)
         self.bar = bar
         label(self, "Build and start puts the current code on the server. The old version keeps running until the build has "
-                    "worked. Restart only applies changed settings.", color=SOFT, wrap=True).pack(anchor="w", pady=(px(12), 0))
-        label(self, "Characters and everything players have saved are left alone.", color=SOFT).pack(anchor="w", pady=(px(4), 0))
+                    "worked. Restart only applies changed settings.", color="soft", wrap=True).pack(anchor="w", pady=(px(12), 0))
+        label(self, "Characters and everything players have saved are left alone.", color="soft").pack(anchor="w", pady=(px(4), 0))
 
     def render(self):
         p, now = self.panel, self.panel.now
         ready = config.live_is_set_up(core.ROOT)
         if now.dev:
-            self.status.show("The dev server is running here and uses the same port. Stop it first.", AMBER)
+            self.status.show("The dev server is running here and uses the same port. Stop it first.", "amber")
         elif now.other:
-            self.status.show(f"Another server is using port {core.PORT}. Stop it first.", AMBER)
+            self.status.show(f"Another server is using port {core.PORT}. Stop it first.", "amber")
         else:
             server_status(self.status, now, now.live, "Stopped" if ready else "Not set up on this computer")
         self.version.configure(text=self.version_text())
@@ -670,7 +607,7 @@ class SettingsPage(Page):
         self.foot = foot
         self.save_button = button(foot, "Save", self.save, "Main.TButton")
         self.save_button.pack(side="left")
-        self.saved = label(foot, color=SOFT)
+        self.saved = label(foot, color="soft")
         self.saved.pack(side="left", padx=px(12))
         self.show("Dev server")
 
@@ -682,14 +619,14 @@ class SettingsPage(Page):
         self.foot.pack_forget()
         self.forms[name].pack(fill="x")
         self.foot.pack(fill="x", pady=(px(16), 0))
-        self.saved.configure(text="", fg=SOFT)
+        self.saved.configure(text="", fg=colors["soft"])
         self.load()
 
     # The three forms
 
     def form(self, about):
         f = frame(self)
-        label(f, about, color=SOFT, wrap=True).pack(anchor="w", pady=(0, px(10)))
+        label(f, about, color="soft", wrap=True).pack(anchor="w", pady=(0, px(10)))
         f.grid_area = frame(f)
         f.grid_area.pack(anchor="w")
         f.values = {}
@@ -717,7 +654,7 @@ class SettingsPage(Page):
                 w.bind("<FocusOut>", lambda e: w.configure(show="\u2022"))
             w.pack(side="left")
             if hint:
-                label(cell, hint, color=SOFT).pack(side="left", padx=px(12))
+                label(cell, hint, color="soft").pack(side="left", padx=px(12))
         form.values[key] = var
 
     def dev_form(self):
@@ -751,7 +688,7 @@ class SettingsPage(Page):
         self.field(f, "webhook", "Discord webhook", (4, 0), "secret")
         self.field(f, "bug_webhook", "Bug reports webhook", (4, 1), "secret")
         label(f, "A developer is a player name with its CD key. Leave the player password empty to let anyone in.",
-              color=SOFT, wrap=True).pack(anchor="w", pady=(px(8), 0))
+              color="soft", wrap=True).pack(anchor="w", pady=(px(8), 0))
         return f
 
     # Loading and saving
@@ -789,16 +726,16 @@ class SettingsPage(Page):
                 config.save_live_settings(core.ROOT, values)
                 running = now.live
         except (ValueError, OSError) as error:
-            self.saved.configure(text=str(error), fg=RED)
+            self.saved.configure(text=str(error), fg=colors["red"])
             return
         self.load()
-        self.saved.configure(text="Saved. Restart the server to use it." if running else "Saved.", fg=GREEN)
+        self.saved.configure(text="Saved. Restart the server to use it." if running else "Saved.", fg=colors["green"])
 
     def open_file(self, path):
         try:
             core.open_path(path)
         except (core.Problem, OSError) as problem:
-            self.saved.configure(text=str(problem), fg=RED)
+            self.saved.configure(text=str(problem), fg=colors["red"])
 
 
 class ToolsPage(Page):
@@ -813,7 +750,7 @@ class ToolsPage(Page):
         self.newer = button(bar, "Get the newest version", lambda: self.panel.start(
             "Updating Moonglow", lambda job: core.open_moonglow(job, update=True)))
         row(bar, self.moonglow, self.newer)
-        self.about = label(self, color=SOFT)
+        self.about = label(self, color="soft")
         self.about.pack(anchor="w", pady=(px(6), 0))
 
         self.section("Try one script")
@@ -826,7 +763,7 @@ class ToolsPage(Page):
         self.check = button(bar, "Check that it compiles", lambda: self.run("Checking", core.check_script))
         self.send = button(bar, "Send to the dev server", lambda: self.run("Sending", core.send_script))
         row(bar, entry, self.check, self.send)
-        label(self, "Sending puts the script on the running server without a build or a restart.", color=SOFT).pack(
+        label(self, "Sending puts the script on the running server without a build or a restart.", color="soft").pack(
             anchor="w", pady=(px(6), 0))
         slot = frame(self, height=1)
         slot.pack(anchor="w")
@@ -896,7 +833,6 @@ def only_one():
 def main():
     from tkinter import messagebox
     os.chdir(core.ROOT)
-    sys.path.insert(1, str(core.ROOT / "tools"))    # dev_module
     lock = only_one()
     sharp_on_windows()
     if not lock:

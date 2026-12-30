@@ -9,8 +9,8 @@ rest of the areas are left out.
     python tools/dev_module.py dock core
     python tools/dev_module.py           # reuse the last selection
 
-The selection is saved in .build/dev-module/areas.txt. The control panel uses
-this for its quick module.
+The selection is saved in .build/dev-module/areas.txt. Build the full module
+again afterwards, in the control panel or with linux_nasher_install.sh.
 """
 import argparse
 import json
@@ -130,7 +130,7 @@ def build():
         f"--gffUtil:{nwn / f'nwn_gff{EXE}'}",
         f"--tlkUtil:{nwn / f'nwn_tlk{EXE}'}",
         f"--nssCompiler:{tools / 'nwnsc' / f'nwnsc{EXE}'}",
-        f"--nssFlags:-oe -i \"{ROOT / 'nwn-base-scripts'}\"",
+        f"--nssFlags:-oe -i {ROOT / 'nwn-base-scripts'}",
     ]
     # nasher skips packing when its own cache says nothing changed, even if the
     # output file is currently a full module. Remove it so the pack always runs.
@@ -175,8 +175,8 @@ def main():
         else:
             print("nasher.cfg changed while building, so it was not restored.", file=sys.stderr)
 
-    print("\nBuilt .build/modules/TFN.mod.")
-    print("To go back to the full module, build it from the control panel or with linux_nasher_install.sh.")
+    print("\nBuilt .build/modules/TFN.mod. Start it as usual.")
+    print("To go back to the full module, build it in the control panel or run linux_nasher_install.sh.")
     return 0
 
 

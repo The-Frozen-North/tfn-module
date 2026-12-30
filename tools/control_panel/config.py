@@ -1,6 +1,5 @@
 """Reads and changes the settings files without disturbing the rest of their text."""
 import re
-from pathlib import Path
 
 
 def read(path):
@@ -103,6 +102,17 @@ def save_dev_settings(root, values):
     text = set_env(text, "TFN_DEV_DECORATION", "1" if values["decoration"] else "0")
     text = set_env(text, "TFN_DEV_DMPASSWORD", values["dm_password"])
     write(root / ".env", text)
+
+
+def theme(root):
+    """"light", "dark", or None to follow the system."""
+    value = get_env(read(root / ".env"), "TFN_PANEL_THEME") if (root / ".env").exists() else None
+    return value if value in ("light", "dark") else None
+
+
+def save_theme(root, value):
+    text = read(root / ".env") if (root / ".env").exists() else ""
+    write(root / ".env", set_env(text, "TFN_PANEL_THEME", value))
 
 
 RULES = {

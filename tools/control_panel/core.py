@@ -369,7 +369,7 @@ def tools_dir():
 
 
 def python():
-    """The console Python. pythonw can't be used to run other scripts' output."""
+    """The console Python. pythonw has nowhere to print."""
     exe = Path(sys.executable)
     console = exe.with_name(exe.name.lower().replace("pythonw", "python"))
     return str(console if console.exists() else exe)
@@ -519,14 +519,6 @@ def build_full(job):
     clear_sent_scripts()
     load_databases(job, BUILD / "database")
     return "The full module is built."
-
-
-def build_quick(job, areas):
-    """Every script and blueprint, but only the areas asked for."""
-    job.log("Building the quick module...")
-    run_build(job, [python(), "-u", ROOT / "tools" / "dev_module.py", *areas])
-    clear_sent_scripts()
-    return "The quick module is built."
 
 
 # Seeded databases
@@ -881,26 +873,27 @@ def clear_sent_scripts():
 
 # Moonglow
 
+NO_MOONGLOW = "Couldn't download Moonglow. Close it if it's open, check your internet connection and try again."
+
+
 def moonglow():
     folder = ROOT / ".tools" / "moonglow"
     return folder / ("moonglow.exe" if WIN else "Moonglow Toolset.app")
 
 
 def open_moonglow(job, update=False):
+    if MAC:
+        # The same starter people can run themselves. It downloads, then opens.
+        if job.run(["bash", ROOT / "macos_moonglow.sh", *(["update"] if update else [])]):
+            raise Problem(NO_MOONGLOW)
+        return "Moonglow is opening."
+    # win_moonglow.bat does the same, but it would keep this job going until Moonglow is closed.
     if update or not moonglow().exists():
         job.log("Downloading the latest Moonglow Toolset...")
-        if WIN:
-            cmd = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
-                   ROOT / "tools" / "install_moonglow.ps1", "-Destination", moonglow().parent]
-        else:
-            cmd = ["bash", ROOT / "tools" / "install_moonglow.sh", moonglow().parent]
-        if job.run(cmd):
-            raise Problem("Couldn't download Moonglow. Close it if it's open, check your internet connection and try again.")
-    job.log("Opening Moonglow...")
-    if WIN:
-        subprocess.Popen([str(moonglow()), "--user-dir", str(ROOT), str(ROOT)], cwd=ROOT)
-    else:
-        subprocess.Popen(["open", "-n", str(moonglow()), "--args", "--user-dir", str(ROOT), str(ROOT)])
+        if job.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+                    ROOT / "tools" / "install_moonglow.ps1", "-Destination", moonglow().parent]):
+            raise Problem(NO_MOONGLOW)
+    subprocess.Popen([str(moonglow()), "--user-dir", str(ROOT), str(ROOT)], cwd=ROOT)
     return "Moonglow is opening."
 
 

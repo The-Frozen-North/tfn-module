@@ -69,6 +69,12 @@ def test_dev_settings_keep_the_rest_of_env(root):
     assert config.dev_settings(root) == {"decoration": True, "dm_password": "abc"}
 
 
+def test_theme_is_kept_in_env(root):
+    assert config.theme(root) is None
+    config.save_theme(root, "dark")
+    assert config.theme(root) == "dark" and (root / ".env").read_text() == "TFN_PANEL_THEME=dark\n"
+
+
 def test_live_settings_round_trip(root):
     config.save_live_settings(root, {**LIVE, "webhook": "https://discord.com/api/webhooks/123/ab-C_d"})
     assert config.live_settings(root) == {**LIVE, "webhook": "/api/webhooks/123/ab-C_d/slack"}
@@ -220,7 +226,7 @@ def test_seeding_saves_only_a_finished_run(monkeypatch, tmp_path, log, saved):
     assert ("save_dumps" in calls) == saved
 
 
-def test_seeding_refuses_a_quick_or_old_module(monkeypatch):
+def test_seeding_refuses_a_partial_or_old_module(monkeypatch):
     for state in (None, core.Module(13, 504, True), core.Module(504, 504, False)):
         monkeypatch.setattr(core, "module_state", lambda: state)
         with pytest.raises(core.Problem, match="full module"):
@@ -237,9 +243,45 @@ def test_which_scripts_can_be_compiled():
 
 # The window and the real tools
 
+def every_widget(widget):
+    yield widget
+    for child in widget.winfo_children():
+        yield from every_widget(child)
+
+
+def test_themes_have_the_same_roles_and_no_twins():
+    widgets = pytest.importorskip("widgets", exc_type=ImportError)
+    assert widgets.LIGHT.keys() == widgets.DARK.keys()
+    for theme in (widgets.LIGHT, widgets.DARK):
+        assert len(set(theme.values())) == len(theme)
+
+
+def contrast(a, b):
+    def light(color):
+        parts = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        parts = [p / 12.92 if p <= 0.04045 else ((p + 0.055) / 1.055) ** 2.4 for p in parts]
+        return 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2]
+    high, low = sorted((light(a), light(b)), reverse=True)
+    return (high + 0.05) / (low + 0.05)
+
+
+def test_text_is_readable_in_both_themes():
+    widgets = pytest.importorskip("widgets", exc_type=ImportError)
+    for theme in (widgets.LIGHT, widgets.DARK):
+        pairs = [(t, b) for t in ("text", "soft") for b in ("paper", "side")]
+        pairs += [(t, "paper") for t in ("link", "green", "amber", "red")] + [("pale_text", "pale")]
+        pairs += [("text", b) for b in ("amber_pale", "red_pale", "green_pale", "pale")]
+        for text, back in pairs:
+            assert contrast(theme[text], theme[back]) >= 4.5, (text, back)
+        for fill in ("blue", "danger"):
+            assert contrast(widgets.ON_FILL, theme[fill]) >= 4.5, fill
+
+
 def test_every_page_opens_and_fits(monkeypatch):
     tk = pytest.importorskip("tkinter")
+    import tkinter.ttk  # noqa: F401
     import app
+    import widgets
     monkeypatch.setattr(core, "docker", lambda: None)
     monkeypatch.setattr(core, "sent_scripts", lambda: ["on_mod_load"])
     try:
@@ -271,6 +313,14 @@ def test_every_page_opens_and_fits(monkeypatch):
         panel.now = core.Status("missing")
         panel.render()
         fits("Docker message")
+        for dark in (True, False, True):
+            panel.set_theme(dark)
+            theme = set((widgets.DARK if dark else widgets.LIGHT).values())
+            for w in every_widget(panel):
+                if not isinstance(w, tk.ttk.Widget):
+                    used = {str(w[o]) for o in ("background", "foreground") if o in w.keys() and w.winfo_class() != "Canvas"}
+                    assert used <= theme, (w, used - theme)
+        fits("Dark mode")
         assert "install Docker Desktop" in panel.docker_text["text"] and panel.docker_bar.winfo_ismapped()
     finally:
         panel.destroy()
@@ -297,6 +347,3 @@ def test_real_build():
     finally:
         bad.unlink()
     assert core.module_state().full
-    core.build_quick(job, ["dock"])
-    state = core.module_state()
-    assert state.current and "dock" in core.module_areas(core.MODULE) and state.areas < 20

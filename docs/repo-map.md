@@ -37,7 +37,7 @@ What's in each folder, and what each include does. For the file formats see [dat
 | [tests/](../tests) | See [testing.md](testing.md) |
 | [tools/](../tools) | nasher, nwnsc, neverwinter tools and sqlite3 for `win`, `linux` and `macos_arm64`, plus helper scripts |
 
-Created locally and ignored by git: `.build/` (built module and dev server), `.nasher/` (build cache), `.tools/` (Moonglow Toolset, downloaded the first time you open it).
+Created locally and ignored by git: `.build/` (built module and dev server), `.nasher/` (build cache), `.tools/` (Moonglow Toolset, downloaded by the `*_moonglow` scripts).
 
 ### Inside src
 
@@ -62,7 +62,7 @@ Run these from inside `tools/`, since their paths are relative to it, except `de
 |---|---|
 | [dev_module.py](../tools/dev_module.py) | Builds `.build/modules/TFN.mod` with only the selected areas. See [faster dev starts](building-and-deploying.md#faster-dev-starts) |
 | [control_panel/](../tools/control_panel) | The window for building, running and setting up servers on Windows and macOS. See [Control panel](building-and-deploying.md#control-panel-windows-and-macos) |
-| [install_moonglow.ps1](../tools/install_moonglow.ps1), [install_moonglow.sh](../tools/install_moonglow.sh) | Download the latest Windows or macOS release of Moonglow Toolset for the control panel |
+| [install_moonglow.ps1](../tools/install_moonglow.ps1) | Downloads the latest Windows release of Moonglow Toolset for `win_moonglow.bat` and the control panel |
 | [replace_database_migration_numbers.py](../tools/replace_database_migration_numbers.py) | Resets timestamps in the seeded dumps. The Linux seed script runs it from `.build`, the control panel on a copy |
 | [areavaluestocsv.py](../tools/areavaluestocsv.py) | Turns the log output of `dev_allarealoot` and `dev_arealootval` into `areavalues.csv` |
 | [areatreasuredensity.py](../tools/areatreasuredensity.py) | Pulls treasure values that `area_init` logs into `treasuredensity.csv` |
@@ -78,7 +78,7 @@ Run these from inside `tools/`, since their paths are relative to it, except `de
 | `docker-compose-dev.yml`, `docker-compose-dev-seed.yml` | Dev and seed servers. The Linux install script and the control panel copy them to `.build` |
 | `win_control_panel.bat`, `macos_control_panel.command` | Open the [control panel](building-and-deploying.md#control-panel-windows-and-macos) |
 | `linux_nasher_install.sh` | Builds the module |
-| `linux_moonglow.sh` | Downloads (first run) and opens the [Moonglow Toolset](https://github.com/jadzziaa/moonglow-toolset) on the nasher project |
+| `win_moonglow.bat`, `linux_moonglow.sh`, `macos_moonglow.sh` | Download (first run) and open the [Moonglow Toolset](https://github.com/jadzziaa/moonglow-toolset) on the nasher project |
 | `linux_run_server_dev.sh`, `linux_stop_server_dev.sh` | Dev server |
 | `linux_run_server_dev_seed.sh`, `linux_stop_server_dev_seed.sh` | Seed server |
 | `linux_run_server.sh`, `linux_stop_server.sh` | Live server |
