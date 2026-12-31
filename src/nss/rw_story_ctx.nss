@@ -1,0 +1,33 @@
+// Role Weaver's slot for a module's own quests (see story.py), filled in for this module.
+// Runs on a player and leaves their unfinished quests in rw_story. It only reads: going
+// through GetQuestEntry could add journal entries.
+#include "nwnx_player"
+#include "util_i_csvlists"
+
+// The service drops the whole thing over 16000, so past this only the names go.
+const int RW_JOURNAL_LENGTH = 9000;
+
+void main()
+{
+    object m=GetModule();
+    string tags=GetLocalString(m,"quests")+","+GetLocalString(m,"bounties");
+    json quests=JsonArray();
+    int i,used=0,count=CountList(tags);
+    for(i=0;i<count && used<14000;i++)
+    {
+        string tag=GetListItem(tags,i);
+        if(tag=="")continue;
+        struct NWNX_Player_JournalEntry entry=NWNX_Player_GetJournalEntry(OBJECT_SELF,tag);
+        if(entry.nUpdated==-1 || entry.sText=="" || entry.nQuestCompleted)continue;
+        json quest=JsonObjectSet(JsonObject(),"name",JsonString(entry.sName));
+        if(used+GetStringLength(entry.sText)<=RW_JOURNAL_LENGTH)quest=JsonObjectSet(quest,"journal",JsonString(entry.sText));
+        used+=GetStringLength(JsonDump(quest));
+        quests=JsonArrayInsert(quests,quest);
+    }
+    json story=JsonObjectSet(JsonObject(),"protocol",JsonInt(1));
+    story=JsonObjectSet(story,"token",JsonString(GetLocalString(m,"rw_session")));
+    story=JsonObjectSet(story,"actions",JsonArray());
+    story=JsonObjectSet(story,"read_only_quests",JsonInt(1));
+    story=JsonObjectSet(story,"about",JsonString("Every unfinished quest in the speaker's own journal. 'You' in an entry means the speaker."));
+    SetLocalString(OBJECT_SELF,"rw_story",JsonDump(JsonObjectSet(story,"quests",quests)));
+}

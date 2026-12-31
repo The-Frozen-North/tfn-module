@@ -17,7 +17,7 @@ Read [PROGRESS.md](PROGRESS.md) first, and update it before you stop.
 
 - Big files: `src/git` is 362 MB and one file is 17 MB. `src/dlg` files run to thousands of lines. Search them or load them with Python. Don't open them whole.
 - Most dialogue text isn't in the repo. A node with only an `id` points into the game's own `dialog.tlk`.
-- More than half of `src/nss` came from somewhere else (`nw_`, `x0_`, `x2_`, `x3_`, `70_`, `nwnx_`, `j_`, `util_` and others). Check [docs/vendored-code.md](docs/vendored-code.md) before editing one.
+- More than half of `src/nss` came from somewhere else (`nw_`, `x0_`, `x2_`, `x3_`, `70_`, `nwnx_`, `rw_`, `j_`, `util_` and others). Check [docs/vendored-code.md](docs/vendored-code.md) before editing one.
 - Systems are driven by local variables that shared scripts read by name. A typo does nothing and reports nothing. Search `src/nss` for the exact name before you use it.
 - `area_init` deletes most placed creatures at start-up and `area_refresh` makes them again from the blueprint. Variables you put on one placed copy can be lost. See [areas and spawns](docs/systems/areas-and-spawns.md).
 - Script, blueprint and dialogue names are 16 characters at most, lower case.
@@ -56,6 +56,7 @@ Run pytest after any change. Run the engine tests too if you touched quests, loo
 | Areas, spawns, events | [docs/systems/areas-and-spawns.md](docs/systems/areas-and-spawns.md) |
 | Treasure maps, random adventurers | [docs/systems/treasure-maps-and-adventurers.md](docs/systems/treasure-maps-and-adventurers.md) |
 | Henchmen, followers, pets | [docs/systems/henchmen-and-followers.md](docs/systems/henchmen-and-followers.md) |
+| Role Weaver, NPCs that talk with AI, off by default | [docs/systems/roleweaver.md](docs/systems/roleweaver.md) |
 | Login, death, rest, logout | [docs/systems/player-lifecycle.md](docs/systems/player-lifecycle.md) |
 | Player houses | [docs/systems/housing.md](docs/systems/housing.md) |
 | Creature AI | [docs/systems/creature-ai.md](docs/systems/creature-ai.md) |

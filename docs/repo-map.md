@@ -76,6 +76,7 @@ Run these from inside `tools/`, since their paths are relative to it, except `de
 |---|---|
 | [nasher.cfg](../nasher.cfg) | Build config |
 | `docker-compose-dev.yml`, `docker-compose-dev-seed.yml` | Dev and seed servers. The Linux install script and the control panel copy them to `.build` |
+| `docker-compose-roleweaver.yml`, `roleweaver/` | Turn on [Role Weaver](systems/roleweaver.md) on the dev server, and the service it uses |
 | `win_control_panel.bat`, `macos_control_panel.command` | Open the [control panel](building-and-deploying.md#control-panel-windows-and-macos) |
 | `linux_nasher_install.sh` | Builds the module |
 | `win_moonglow.bat`, `linux_moonglow.sh`, `macos_moonglow.sh` | Download (first run) and open the [Moonglow Toolset](https://github.com/jadzziaa/moonglow-toolset) on the nasher project |
@@ -143,6 +144,7 @@ Run these from inside `tools/`, since their paths are relative to it, except `de
 | File | Purpose |
 |---|---|
 | [inc_party](../src/nss/inc_party.nss) | Works out who in the party counts for a kill |
+| [rw_core](../src/nss/rw_core.nss) | [Role Weaver](systems/roleweaver.md), NPCs that talk with AI. Off by default. The other `rw_*` files go with it |
 | [inc_henchman](../src/nss/inc_henchman.nss) | Hiring, levelling and respawning henchmen |
 | [inc_follower](../src/nss/inc_follower.nss) | Followers |
 | [inc_horse](../src/nss/inc_horse.nss) | Mounting and its effects |

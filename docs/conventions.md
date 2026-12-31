@@ -49,7 +49,7 @@ Quest areas use the area or character name: `luskan_`, `jhareg_`, `maker2_` to `
 
 ### From somewhere else
 
-`nw_` (491), `x0_` (265), `x1_` (5), `x2_` (162), `x3_` (28), `70_` (269), `nwnx` (49), `j_` (22) and `util_` (7). Many have been edited here. [vendored-code.md](vendored-code.md) says where each comes from and how to treat it. `0i_` and `0e_` (6) are imported window helpers and their events.
+`nw_` (491), `x0_` (265), `x1_` (5), `x2_` (162), `x3_` (28), `70_` (269), `nwnx` (49), `rw_` (17), `j_` (22) and `util_` (7). Many have been edited here. [vendored-code.md](vendored-code.md) says where each comes from and how to treat it. `0i_` and `0e_` (6) are imported window helpers and their events.
 
 In base game names, `s0` is a spell, `s1` a monster ability, `s2` a feat, `s3` an item effect and `t1` a trap.
 

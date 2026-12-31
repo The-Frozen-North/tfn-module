@@ -12,6 +12,8 @@ To run your own copy on Windows or a Mac, open `win_control_panel.bat` or `macos
 
 Working on the code? Start with [CLAUDE.md](CLAUDE.md), which maps out the docs, and [docs/testing.md](docs/testing.md) for the tests.
 
+Want to chat with the henchmen? There's an optional [AI for that](docs/systems/roleweaver.md), off by default.
+
 Feel free to hop in to the [Discord](https://discord.gg/qKqRUDZ) if you have any questions.
 
 # License

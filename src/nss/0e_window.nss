@@ -109,6 +109,17 @@ void main()
           ShowOrHideXPBarUI(oPlayer);
 
       }
+      else if (sEvent == "watch" && sElem == "rw_ai")
+      {
+          // Talking with AI NPCs, per account. rw_talk_inc reads it, cached on the character.
+          int bOff = !JsonGetInt(NuiGetBind(oPlayer, nToken, "rw_ai"));
+          if (bOff) SetCampaignInt(sKey, "option_rw_off", TRUE);
+          else DeleteCampaignVariable(sKey, "option_rw_off");
+          SetLocalInt(oPlayer, "rw_off", bOff);
+          SetLocalInt(oPlayer, "rw_off_loaded", TRUE);
+          if (bOff) SendColorMessageToPC(oPlayer, "NPCs won't answer you with AI now. You can turn it back on in Player Options.", MESSAGE_COLOR_INFO);
+          else SendColorMessageToPC(oPlayer, "NPCs can answer you with AI again.", MESSAGE_COLOR_INFO);
+      }
       else if (sEvent == "click" && sElem == "open_customisation")
       {
           DisplayUIMasterConfigurationInterface(oPlayer);

@@ -1,0 +1,35 @@
+# Turns on AI conversations for NPCs. Add it after the normal dev file, from .build:
+#   docker-compose -f docker-compose-dev.yml -f ../docker-compose-roleweaver.yml up -d
+# Paths are relative to .build. See docs/systems/roleweaver.md.
+version: "3.3"
+
+services:
+  tfn-server-dev:
+    depends_on:
+    - roleweaver-redis
+    environment:
+    - TFN_ROLEWEAVER=y
+    - NWNX_REDIS_SKIP=n
+    - NWNX_REDIS_HOST=roleweaver-redis
+    - NWNX_REDIS_PORT=6379
+  roleweaver-redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+  roleweaver:
+    image: python:3.12-alpine
+    command: python -B -m roleweaver.run
+    restart: unless-stopped
+    depends_on:
+    - roleweaver-redis
+    working_dir: /app
+    env_file: ../config/roleweaver.env
+    environment:
+    - REDIS_HOST=roleweaver-redis
+    - ROLEWEAVER_DATA=/data
+    - ROLEWEAVER_WEB_HOST=0.0.0.0
+    # Only this computer can open the dashboard. Don't put it on the internet.
+    ports:
+    - "127.0.0.1:8743:8743"
+    volumes:
+    - ../roleweaver:/app/roleweaver:ro
+    - ./roleweaver:/data

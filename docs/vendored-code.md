@@ -6,7 +6,7 @@ A lot of `src/nss` was written by other people. This lists what, where it came f
 
 ## What the tests treat as vendored
 
-[tests/tfn.py](../tests/tfn.py) has a `VENDORED` pattern that matches script names starting `nw_`, `x0_`, `x1_`, `x2_`, `x3_`, `70_`, `nwnx_`, `j_`, `util_` or `gs_`. The script checks in `tests/test_scripts.py` and the quest scan in `tests/test_quests.py` skip those files.
+[tests/tfn.py](../tests/tfn.py) has a `VENDORED` pattern that matches script names starting `nw_`, `x0_`, `x1_`, `x2_`, `x3_`, `70_`, `nwnx_`, `rw_`, `j_`, `util_` or `gs_`. The script checks in `tests/test_scripts.py` and the quest scan in `tests/test_quests.py` skip those files.
 
 | Prefix | Files | Edited here since import | Origin |
 |---|---|---|---|
@@ -17,6 +17,7 @@ A lot of `src/nss` was written by other people. This lists what, where it came f
 | `x3_` | 28 | 8 | BioWare, patch 1.69 |
 | `70_` | 269 | 30 | Community Patch 1.70 to 1.72 |
 | `nwnx` | 49 | 41 | NWNX:EE. Mostly version updates |
+| `rw_` | 17 | 16 | Role Weaver, cut down to what we use |
 | `j_` | 22 | 20 | Jasperre's AI |
 | `util_` | 7 | 2 | Squatting Monk's utilities and others |
 | `gs_` | 0 | | Gigaschatten. Renamed, see below |
@@ -45,6 +46,16 @@ Treat as: ours to edit when a spell or feat needs it, with small changes. The in
 Treat as: don't edit. Update them together with the server image, because the two have to match.
 
 A header being here doesn't mean its plugin runs. `config/common.env` skips everything by default and turns plugins on one at a time. These have headers but are off, so calling them does nothing: Appearance, Data, Dialog, Encounter, ItemProperty, MaxLevel, Race, Rename, Reveal, SkillRanks, SQL, Redis, Lua. Check the file before using a new one.
+
+### Role Weaver
+
+The `rw_*` scripts and everything in `roleweaver` are [Role Weaver](https://github.com/RoleWeaverInfo/roleweaver-server), commit `97718a5`, under the [MIT license](../roleweaver/LICENSE). They let [NPCs talk with AI](systems/roleweaver.md), which is off by default.
+
+Only 16 of its 92 game scripts are here, plus `rw_story_ctx`, where Role Weaver leaves a gap for each module to fill in its own quests. Shops, trading, moving items, quests, encounters, translation, DM spawning and its own party system were left out. Familiars only talk, follow and stay. That took the scripts from about 8,000 lines to about 1,900. The rest was changed for our henchmen, our older NWNX headers and our treasure chests.
+
+The Python service is nearly untouched. We changed `llm_settings.py` and `provider.py` (local models, keys from the environment, when to use a gesture), `actions.py` (what each gesture is for), `redis_wire.py` and `web.py` (addresses in Docker), and took out the splash picture. `run.py` and `npcs.json` are ours. Parts of it do nothing here because the game never sends them anything. `module_reader` comes from the same authors' RWSoloSuite, also MIT.
+
+Treat as: ours to edit. A fresh copy from upstream won't drop in.
 
 ### Jasperre's AI
 

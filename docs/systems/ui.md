@@ -69,12 +69,13 @@ Options are campaign ints in a database named after the player's public CD key, 
 | Rested XP window (0 off, 1 always, 2 rest areas) | `option_restxp_ui` |
 | XP bar | `option_pc_xpbar` |
 | Hide Discord messages | `hide_discord` |
+| NPCs Talk With AI off, only shown while [Role Weaver](roleweaver.md) is on | `option_rw_off` |
 
 Window positions and window options are stored separately by `inc_nui_config`.
 
 ## Chat
 
-[on_pc_chat](../../src/nss/on_pc_chat.nss) handles player chat and logs all of it. [on_nwnx_chat](../../src/nss/on_nwnx_chat.nss) adds the DM channel echo and a note when no DM is online.
+[on_pc_chat](../../src/nss/on_pc_chat.nss) handles player chat and logs all of it. [on_nwnx_chat](../../src/nss/on_nwnx_chat.nss) adds the DM channel echo and a note when no DM is online. With [Role Weaver](roleweaver.md) on, it also passes player Talk and party chat to `rw_chat`.
 
 | Typed | Result |
 |---|---|

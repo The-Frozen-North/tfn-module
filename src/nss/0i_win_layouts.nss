@@ -466,14 +466,27 @@ void PopUpOptionsGUIPanel (object oPC, string sWinID)
     // Add row to the column.
     jCol = JsonArrayInsert(jCol, NuiRow(jRow));
 
+    // Only shown while the server has NPCs that talk with AI. See docs/systems/roleweaver.md.
+    int bRoleWeaver = GetLocalInt(GetModule(), "rw_on");
+    float fHeight = 300.0;
+    if (bRoleWeaver)
+    {
+        jRow = JsonArray();
+        jCheckBox = NuiWidth(NuiHeight(NuiCheck(JsonString("NPCs Talk With AI"), NuiBind("rw_ai")), 40.0), 300.0);
+        jCheckBox = NuiTooltip(jCheckBox, JsonString("Henchmen and your familiar answer what you say in Talk. Turn it off and nothing you say goes to the AI."));
+        jRow = JsonArrayInsert(jRow, jCheckBox);
+        jCol = JsonArrayInsert(jCol, NuiRow(jRow));
+        fHeight = 350.0;
+    }
+
 
     // Set the Layout of the window.
     json jLayout = NuiCol (jCol);
     //int nToken = SetWindow (oPC, jLayout, sWinID, "Player Options",
     //                        fX, fY, 350.0, 150.0, FALSE, FALSE, TRUE, FALSE, TRUE);
 
-    json jGeometry = GetPersistentWindowGeometryBind(oPC, sWinID, NuiRect(-1.0, -1.0, 350.0, 300.0));
-    SetInterfaceFixedSize(sWinID, 350.0, 300.0);
+    json jGeometry = GetPersistentWindowGeometryBind(oPC, sWinID, NuiRect(-1.0, -1.0, 350.0, fHeight));
+    SetInterfaceFixedSize(sWinID, 350.0, fHeight);
     json jNui = EditableNuiWindow(sWinID, "Player Options", jLayout, "Player Options", jGeometry, 0, 0, 1, JsonBool(0), JsonBool(1));
     int nToken = NuiCreate(oPC, jNui, sWinID);
     SetIsInterfaceConfigurable(oPC, nToken, 0, 1);
@@ -489,6 +502,11 @@ void PopUpOptionsGUIPanel (object oPC, string sWinID)
     NuiSetBind(oPC, nToken, "hide_discord_value", JsonBool (bHideDiscord));
     NuiSetBind(oPC, nToken, "restxp_ui", JsonInt(GetCampaignInt(sKey, "option_restxp_ui")));
     NuiSetBind(oPC, nToken, "xp_bar", JsonInt(GetCampaignInt(sKey, "option_pc_xpbar")));
+    if (bRoleWeaver)
+    {
+        NuiSetBind(oPC, nToken, "rw_ai", JsonBool(!GetCampaignInt(sKey, "option_rw_off")));
+        NuiSetBindWatch(oPC, nToken, "rw_ai", TRUE);
+    }
     NuiSetBindWatch(oPC, nToken, "hide_discord_value", TRUE);
     NuiSetBindWatch(oPC, nToken, "restxp_ui", TRUE);
     NuiSetBindWatch(oPC, nToken, "xp_bar", TRUE);

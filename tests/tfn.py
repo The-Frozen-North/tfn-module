@@ -20,7 +20,7 @@ JSON_KINDS = ("are", "dlg", "fac", "gic", "git", "ifo", "itp", "jrl",
               "utc", "utd", "ute", "uti", "utm", "utp", "utt", "utw")
 
 # Script name prefixes that came from somewhere else. See docs/vendored-code.md.
-VENDORED = re.compile(r"^((nw|x0|x1|x2|x3|70|nwnx|j|util|gs)_|nwnx$)")
+VENDORED = re.compile(r"^((nw|x0|x1|x2|x3|70|nwnx|rw|j|util|gs)_|nwnx$)")
 
 
 def files(kind):
