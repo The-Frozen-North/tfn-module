@@ -123,6 +123,7 @@ An AI that isn't told something makes it up. So before it's asked, the service l
 | From | What | On |
 |---|---|---|
 | [facts.json](../../roleweaver/facts.json) | This module's people and places, written by hand. Always wins | Always |
+| `roleweaver/areas` | More of the same, one file for each area, made by [dev/area_facts.py](../../dev/area_facts.py) | Always |
 | [places.json](../../roleweaver/places.json) | Which outdoor areas border each other. Made by [dev/facts.py](../../dev/facts.py) | Always |
 | The Forgotten Realms Wiki | Gods, far-off cities, peoples, history | `ROLEWEAVER_WIKI=y` |
 
@@ -145,7 +146,13 @@ Add a line to `facts` in `facts.json`, then restart the service:
 - Use the words people ask with, such as "sells armour". Keep it under 260 letters.
 - If an area would give something away, add it to `hidden_places`. If the wiki would, add the name to `not_from_wiki`.
 
+- `secret` has names that no fact may mention, because they'd give a quest away.
+
 After you add, rename or reconnect an area, run `python dev/facts.py`. The tests fail until you do.
+
+### Facts about every area
+
+`python dev/area_facts.py run` has Haiku go through the areas one by one and write what's missing, from our own conversations, shops and signs. What the wiki says about the same place can be added if it fits. A script checks every fact, and it only stops when nothing is left. `python dev/area_facts.py status` shows how far it is. See the [plan](../plans/area-facts-plan.md), and [dev/area_facts.md](../../dev/area_facts.md) for what Haiku is told.
 
 ### The wiki
 
@@ -154,7 +161,7 @@ Set `ROLEWEAVER_WIKI=y` in `config/roleweaver.env` and restart the service. The 
 - **No internet on the server, or a newer wiki:** put a `.zip` or `.md` from that parser in the folder yourself. The newest one there is used, and nothing is downloaded.
 - **To get it fresh:** delete the `wiki` folder.
 
-The game is set in 1372, and the wiki goes on for more than a century. Sentences about later years are left out, and so are articles about spells, books and games, and anything short enough to be obscure. Nothing in `facts.json` or `places.json` is ever looked up in the wiki, because it has the whole plot. A later event with no year in its first paragraph can still slip through.
+The game is set in 1372, and the wiki goes on for more than a century. Sentences about later years are left out, and so are articles about spells, books and games, and anything short enough to be obscure. Nothing in `facts.json`, `areas` or `places.json` is ever looked up in the wiki, because it has the whole plot. A later event with no year in its first paragraph can still slip through.
 
 The text belongs to the wiki's authors, under [CC BY-SA](https://www.fandom.com/Licensing). Don't commit it to this repo. If you turn it on for players, credit the Forgotten Realms Wiki somewhere they can see.
 

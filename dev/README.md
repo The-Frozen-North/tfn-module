@@ -129,12 +129,14 @@ Put saved options back in a `finally`, so the next run starts the same way.
 
 ## Talking to the AI NPCs
 
-Two scripts for [Role Weaver](../docs/systems/roleweaver.md) that don't need the game running:
+Scripts for [Role Weaver](../docs/systems/roleweaver.md) that don't need the game running:
 
 ```
 python dev/lines.py hen_tomi                          everything he says in the original game
 python dev/talk.py hen_tomi "Hello Tomi" "Got a story?"
 ```
+
+`python dev/area_facts.py status` shows which areas the NPCs have facts about. The [plan](../docs/plans/area-facts-plan.md) says how Haiku writes the rest.
 
 [Giving an NPC their own voice](../docs/roleweaver-voices.md) explains how to use them.
 

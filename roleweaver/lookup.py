@@ -3,6 +3,7 @@
 It runs before the AI is asked and only compares words, so it takes about a millisecond and no extra AI request.
 
 - facts.json: this module's people and places, written by hand. Always wins.
+- areas/: more of the same, one file for each area. Made by dev/area_facts.py.
 - places.json: which areas border each other. Made by dev/facts.py.
 - wiki.db: the wider world, from the Forgotten Realms Wiki. Optional, see wiki.py.
 """
@@ -77,7 +78,9 @@ class Facts:
 
     def __init__(self, folder=HERE):
         data = json.loads((folder / "facts.json").read_text(encoding="utf-8"))
-        self.rows = [dict(row, topics=topics(row["fact"])) for row in data["facts"]]
+        rows = data["facts"] + [row for path in sorted((folder / "areas").glob("*.json"))
+                                for row in json.loads(path.read_text(encoding="utf-8"))["facts"]]
+        self.rows = [dict(row, topics=topics(row["fact"])) for row in rows]
         self.names = {}
         for row in self.rows:
             for name in row["names"]:

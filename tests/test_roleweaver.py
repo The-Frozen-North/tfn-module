@@ -395,7 +395,18 @@ AREA = "Neverwinter - Docks"
 
 
 def facts_file():
-    return json.loads((tfn.ROOT / "roleweaver/facts.json").read_text(encoding="utf-8"))
+    """facts.json, with the facts from every file in areas."""
+    data = json.loads((tfn.ROOT / "roleweaver/facts.json").read_text(encoding="utf-8"))
+    for path in sorted((tfn.ROOT / "roleweaver/areas").glob("*.json")):
+        data["facts"] += json.loads(path.read_text(encoding="utf-8"))["facts"]
+    return data
+
+
+def dev_tool(name):
+    spec = importlib.util.spec_from_file_location(f"dev_{name}", tfn.ROOT / f"dev/{name}.py")
+    tool = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tool)
+    return tool
 
 
 def area_names():
@@ -404,10 +415,7 @@ def area_names():
 
 
 def test_places_are_up_to_date():
-    spec = importlib.util.spec_from_file_location("dev_facts", tfn.ROOT / "dev/facts.py")
-    dev_facts = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(dev_facts)
-    assert (tfn.ROOT / "roleweaver/places.json").read_text(encoding="utf-8") == dev_facts.text(), "run python dev/facts.py"
+    assert (tfn.ROOT / "roleweaver/places.json").read_text(encoding="utf-8") == dev_tool("facts").text(), "run python dev/facts.py"
 
 
 def test_every_fact_is_about_somewhere_real():
@@ -418,7 +426,8 @@ def test_every_fact_is_about_somewhere_real():
 
 
 def test_everyone_in_the_facts_is_in_the_game():
-    """Every name is somewhere in the module's areas, people, conversations, shops or journal."""
+    """Every name written by hand is somewhere in the module's areas, people, conversations, shops or journal.
+    dev/area_facts.py checks the others, with the game's dialog.tlk."""
     text = "".join(p.read_text(encoding="utf-8") for kind in ("are", "utc", "utm", "jrl", "dlg")
                    for p in (tfn.ROOT / "src" / kind).glob("*.json"))
     people = {" ".join((c.get(f, {}).get("value") or {}).get("0", "") for f in ("FirstName", "LastName"))
@@ -427,16 +436,122 @@ def test_everyone_in_the_facts_is_in_the_game():
     text = (text + " ".join(people)).lower()
     # Said another way in the game's own files, or only in dialog.tlk.
     known = {"many-starred cloak", "druid circle", "ferryman", "ferrymen", "uncus riverdweller", "house of tyr", "adventurer's academy"}
-    missing = [n for r in facts_file()["facts"] for n in r["names"] if n.lower() not in text and n.lower() not in known]
+    hand = json.loads((tfn.ROOT / "roleweaver/facts.json").read_text(encoding="utf-8"))["facts"]
+    missing = [n for r in hand for n in r["names"] if n.lower() not in text and n.lower() not in known]
     assert not missing
 
 
 def test_facts_give_nothing_away():
     """Nobody tells where a missing or wanted person is, or what happens later."""
-    text = json.dumps(facts_file()["facts"]) + (tfn.ROOT / "roleweaver/places.json").read_text(encoding="utf-8")
-    for name in ("Terari", "Bree", "Orlane", "Delilah", "Stirge", "Yesgar", "Zor", "Wyvern", "Desther", "Maugrim", "Morag",
-                 "Aarin", "Layenne", "Setara", "Hideout", "Lair", "Cave", "Silverback", "Karlat", "Ferdinand"):
+    text = " ".join(r["fact"] + " ".join(r["names"]) for r in facts_file()["facts"])
+    text += (tfn.ROOT / "roleweaver/places.json").read_text(encoding="utf-8")
+    secret = facts_file()["secret"]
+    assert "Desther" in secret and "Cave" in secret
+    for name in secret:
         assert not re.search(rf"\b{name}\b", text), name
+
+
+def test_area_files_are_complete():
+    """What dev/area_facts.py saves, so nobody breaks one by hand."""
+    areas = {ref: name for name, ref in area_names().items()}
+    for path in (tfn.ROOT / "roleweaver/areas").glob("*.json"):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        assert data["area"] == areas[path.stem], path.name
+        assert set(data) == {"area", "seen", "facts", "skipped", "ask"}, path.name
+        for row in data["facts"]:
+            assert set(row) - {"wiki"} == {"about", "names", "where", "fact", "game"} and row["where"] == data["area"], path.name
+
+
+@pytest.fixture(scope="module")
+def area_facts():
+    return dev_tool("area_facts")
+
+
+@pytest.fixture(scope="module")
+def world(area_facts):
+    """Without the game's dialog.tlk or the wiki, which aren't on every computer."""
+    return area_facts.World()
+
+
+def good_draft():
+    return {"area": "Highcliff", "ask": [], "skipped": {}, "facts": [
+        {"about": "Juni", "names": ["Juni"], "fact": "Juni lives in Highcliff. Her husband William went out for stones and hasn't come back.",
+         "game": "My husband, William, disappeared two days ago."}]}
+
+
+def test_a_good_draft_is_taken(area_facts, world):
+    assert world.to_cover("highcliff") == ["Juni"]
+    assert area_facts.problems(world, "highcliff", good_draft()) == []
+
+
+@pytest.mark.parametrize("change, complaint", [
+    ({"fact": "Juni lives in Highcliff with Garrick, who is a smith."}, '"Garrick" isn\'t in THE GAME'),
+    ({"fact": "Juni in Highcliff pays 350 gold to whoever finds her husband."}, '"350" isn\'t in THE GAME'),
+    ({"fact": "Juni in Highcliff heard that Desther is behind it all."}, '"Desther" gives a quest away'),
+    ({"fact": "She lives in Highcliff and lost her husband two days ago."}, 'none of its "names" is in the fact'),
+    ({"fact": "Juni, Highcliff."}, "It needs 30 to 260"),
+    ({"game": "My husband William is a smith."}, "isn't in THE GAME word for word"),
+    ({"names": ["Juni", "Garrick"]}, 'the name "Garrick"'),
+    ({"about": "William"}, '"William" is neither'),
+    ({"wiki": ["Waterdeep"]}, 'nothing called "Waterdeep"'),
+    ({"fact": ""}, "none of them empty"),
+])
+def test_a_bad_fact_comes_back(area_facts, world, change, complaint):
+    draft = good_draft()
+    draft["facts"][0].update(change)
+    found = area_facts.problems(world, "highcliff", draft)
+    assert any(complaint in p for p in found), found
+
+
+def test_nobody_is_forgotten(area_facts, world):
+    draft = dict(good_draft(), facts=[])
+    assert area_facts.problems(world, "highcliff", draft) == ['"Juni" has no fact. Write one, or put "Juni" in "skipped" with the reason.']
+    assert area_facts.problems(world, "highcliff", dict(draft, skipped={"Juni": "Says nothing about herself."})) == []
+
+
+def test_the_wiki_is_not_copied_or_trusted_with_people(area_facts, world, monkeypatch):
+    wiki_says = "Highcliff is a town near the Mere of Dead Men with docks that are always busy. Juni was killed there by lizardfolk."
+    monkeypatch.setattr(world, "wider", lambda area: {"Highcliff": wiki_says})
+    draft = good_draft()
+    row = draft["facts"][0]
+    row.update(wiki=["Highcliff"], fact="Juni lives in Highcliff, a town near the Mere of Dead Men with docks that are always busy.")
+    assert any("copied from the wiki" in p for p in area_facts.problems(world, "highcliff", draft))
+    row["fact"] = "Juni of Highcliff was killed by lizardfolk while her husband was away."
+    assert any('"killed"' in p for p in area_facts.problems(world, "highcliff", draft))
+
+
+def test_sheets_leave_out_what_gives_quests_away(world):
+    """Only what anyone can hear, and no hideouts."""
+    names = {world.names[a] for a in world.work()}
+    assert "Highcliff" in names and not [n for n in names if world.hidden(n) or "_PREFAB" in n]
+    said = world.says("mayne")
+    assert any(t.startswith("Welcome to Highcliff") for t in said)
+    assert not any("shipment of lumber" in t for t in said)  # what he says once you've brought the request
+
+
+def test_an_area_comes_up_again_when_it_changes(area_facts, world, tmp_path, monkeypatch):
+    monkeypatch.setattr(area_facts, "AREAS", tmp_path / "areas")
+    monkeypatch.setattr(area_facts, "WORK", tmp_path)
+    monkeypatch.setattr(world, "work", lambda: ["highcliff"])
+    assert area_facts.left(world) == ["highcliff"]
+    area_facts.write(world, "highcliff", good_draft())
+    assert area_facts.left(world) == []
+    monkeypatch.setattr(world, "game", lambda area: "Area: Highcliff\n\n## Someone new")
+    assert area_facts.left(world) == ["highcliff"]
+    assert "# LAST TIME" in area_facts.sheet(world, "highcliff")
+
+
+def test_it_keeps_asking_until_the_facts_are_right(area_facts, world, tmp_path, monkeypatch):
+    monkeypatch.setattr(area_facts, "AREAS", tmp_path / "areas")
+    monkeypatch.setattr(area_facts, "WORK", tmp_path)
+    bad = good_draft()
+    bad["facts"][0]["fact"] = "Juni lives in Highcliff with Garrick, who is a smith."
+    good = "```json\n" + json.dumps(good_draft()) + "\n```"
+    answers, prompts = ["No idea.", json.dumps(bad), good, '{"wrong": {"1": "She says more."}}', good, '{"wrong": {}}'], []
+    monkeypatch.setattr(area_facts, "ask", lambda prompt, model: prompts.append(prompt) or answers.pop(0))
+    assert area_facts.one(world, "highcliff", "haiku") and not answers
+    assert '"Garrick" isn\'t in THE GAME' in prompts[2] and "She says more." in prompts[4]
+    assert json.loads((tmp_path / "areas/highcliff.json").read_text(encoding="utf-8"))["facts"][0]["where"] == "Highcliff"
 
 
 @pytest.mark.parametrize("question, answer", [

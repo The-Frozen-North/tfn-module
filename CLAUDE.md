@@ -67,7 +67,7 @@ Run pytest after any change. Run the engine tests too if you touched quests, loo
 | Spells, feats, combat | [docs/systems/spells-and-combat.md](docs/systems/spells-and-combat.md) |
 | Windows, chat commands, webhooks | [docs/systems/ui.md](docs/systems/ui.md) |
 | Bugs we know about | [docs/known-bugs.md](docs/known-bugs.md) |
-| Plans | [refactor](docs/plans/refactor-plan.md), [tests](docs/plans/test-plan.md) |
+| Plans | [refactor](docs/plans/refactor-plan.md), [tests](docs/plans/test-plan.md), [facts for Role Weaver NPCs](docs/plans/area-facts-plan.md) |
 
 ## Style
 
