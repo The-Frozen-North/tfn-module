@@ -558,6 +558,8 @@ def test_it_keeps_asking_until_the_facts_are_right(area_facts, world, tmp_path, 
     ("who runs Twenty in a Quiver?", "Jerol"),
     ("where can i buy armor", "Shining Knight"),
     ("Who sells armour in Highcliff?", "Edario"),
+    ("Who sells bows in Neverwinter?", "Jerol"),  # lots of people there sell something else
+    ("who can heal me in neverwinter", "Hall of Justice"),
     ("is there an inn in thundertree", "Brown Horse"),
     ("how do i get to helms hold", "Neverwinter Southeast Road"),
     ("Who is Kendrik?", "mayor of Port Llast"),
@@ -616,6 +618,30 @@ def test_an_npc_does_not_remember_what_it_made_up(app, monkeypatch):
     assert "old friend Garrick" not in told and "I promise I'll go back." in told and "I grew up by the sea." in told
 
 
+def test_some_areas_can_be_tried_without_a_commit(area_facts, world, tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(area_facts, "AREAS", tmp_path / "areas")
+    monkeypatch.setattr(area_facts, "WORK", tmp_path)
+    monkeypatch.setattr(area_facts, "git", lambda *command: pytest.fail("it used git"))
+    monkeypatch.setattr(area_facts, "left", lambda world: [])  # all done, and it still does this one
+    answers = ["Hm.", json.dumps(good_draft()), '{"wrong": {}}']
+    monkeypatch.setattr(area_facts, "ask", lambda prompt, model: answers.pop(0))
+    area_facts.run(world, 0, "haiku", ["highcliff"], commits=False)
+    assert (tmp_path / "areas/highcliff.json").exists() and "1 done" in capsys.readouterr().out
+    log = (tmp_path / "log/highcliff.md").read_text(encoding="utf-8")
+    assert "# TO COVER" in log and "That isn't JSON" in log and log.rstrip().endswith("Accepted.")
+    with pytest.raises(SystemExit, match="nowhere"):
+        area_facts.run(world, 0, "haiku", ["nowhere"], commits=False)
+
+
+def test_stopping_it_is_not_an_error(area_facts, world, tmp_path, monkeypatch):
+    def stop(*args):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(area_facts, "one", stop)
+    with pytest.raises(SystemExit, match="Run it again to carry on"):
+        area_facts.run(world, 0, "haiku", ["highcliff"], commits=False)
+
+
 DUMP = """This file is a derivative work.
 
 # Tymora
@@ -639,6 +665,13 @@ Lady Aribeth de Tylmarande was a paladin of Tyr who came to a sad and terrible e
 > Article source: https://forgottenrealms.fandom.com/wiki/Bridge
 
 Bridges were built over a river, and a bridge was often made of stone. A bridge could also be wood, and every bridge needs a bridge keeper.
+{long}
+
+# Wa
+
+> Article source: https://forgottenrealms.fandom.com/wiki/Wa
+
+Wa was a chain of islands far to the east, and the people of those islands had very little to do with Faerûn.
 {long}
 
 # New Town
@@ -686,6 +719,8 @@ def test_what_the_wiki_tells_and_what_it_keeps_quiet(tmp_path):
     assert look.find("Have you been to New Town?") == []  # not built yet
     assert look.find("Let's rob that beggar") == []  # nobody knows that farmer
     assert look.find("Mind the bridge!") == [] and look.find("What is a bridge?")
+    assert look.find("Who bridges that river?") == [] and look.find("Have you seen any bridges?")
+    assert look.find("It was you, wasn't it?") == [] and look.find("Where is Wa?")
     assert lookup.Lookup().find("who is tymora") == []  # off
 
 

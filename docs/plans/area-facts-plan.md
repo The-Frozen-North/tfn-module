@@ -33,6 +33,7 @@ It can still be wrong in a way that only someone who knows the module would noti
 
 - [x] Script, guide, checks and tests
 - [x] First 6 areas, as an example of what good looks like
+- [ ] Everything tried on a real computer, with the [local test](roleweaver-local-test.md)
 - [ ] 1. Try 3 areas and read them
 - [ ] 2. Run the rest
 - [ ] 3. Do the ones that wouldn't come right by hand

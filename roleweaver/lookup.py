@@ -9,9 +9,11 @@ It runs before the AI is asked and only compares words, so it takes about a mill
 """
 import difflib
 import json
+import math
 import re
 import sqlite3
 import threading
+from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -80,7 +82,10 @@ class Facts:
         data = json.loads((folder / "facts.json").read_text(encoding="utf-8"))
         rows = data["facts"] + [row for path in sorted((folder / "areas").glob("*.json"))
                                 for row in json.loads(path.read_text(encoding="utf-8"))["facts"]]
-        self.rows = [dict(row, topics=topics(row["fact"])) for row in rows]
+        self.rows = [dict(row, topics=topics(f"{row['where']} {row['fact']}"), text=key(f"{row['where']} {row['fact']}")) for row in rows]
+        # A rare word says more about what someone wants. Lots of people sell things, but hardly anyone sells bows.
+        times = Counter(w for row in self.rows for w in row["topics"])
+        self.weight = {w: 4 * (1 - math.log(n) / math.log(len(self.rows) + 1)) for w, n in times.items()}
         self.names = {}
         for row in self.rows:
             for name in row["names"]:
@@ -104,10 +109,11 @@ class Facts:
         scores = []
         for place, row in enumerate(rows):
             named = [n for n in asked if row in self.names.get(n, ())]
-            inside = [n for n in asked if n not in named and re.search(rf"\b{re.escape(n)}\b", key(row["fact"]))]
-            shared = len(said & row["topics"])
-            if named or (inside and shared) or shared > 1:
-                scores.append((-(10 * bool(named) + 2 * bool(inside) + shared), place, row["fact"]))
+            inside = [n for n in asked if n not in named and re.search(rf"\b{re.escape(n)}\b", row["text"])]
+            shared = said & row["topics"]
+            if named or (inside and shared) or len(shared) > 1:
+                score = 10 * bool(named) + 2 * bool(inside) + sum(self.weight[w] for w in shared)
+                scores.append((-score, place, row["fact"]))
                 about.update(named)
         found = [fact for _, _, fact in sorted(scores)]
         for name in asked:
@@ -139,8 +145,8 @@ class Wiki:
             if not self.db:
                 self.db = sqlite3.connect(f"file:{self.path.as_posix()}?mode=ro", uri=True, check_same_thread=False)
             tokens = words(line)
-            tries = {w for size in range(1, LONGEST + 1) for i in range(len(tokens) - size + 1)
-                     for w in (" ".join(tokens[i:i + size]), " ".join(tokens[i:i + size]).removesuffix("s"))}
+            tries = {" ".join(tokens[i:i + size]) for size in range(1, LONGEST + 1) for i in range(len(tokens) - size + 1)} - STOP
+            tries |= {w.removesuffix("s") for w in tries}  # after STOP, so "was" isn't the land of Wa
             tries -= blocked | STOP
             marks = ",".join("?" * len(tries))
             rows = {r[0]: r for r in self.db.execute(
@@ -149,7 +155,9 @@ class Wiki:
         text = " ".join(tokens)
         asking = {n for n, title, article, common in rows.values()
                   if not ours.alone & set(key(title).split()) and not ours.plot.search(article)
-                  and (not common or re.search(rf"\b(?:whats?|whos?|of|about|know|seen)(?: is| are)?(?: an?| the| any)? {re.escape(n)}", text))}
+                  and (not common or re.search(rf"\b(?:whats?|whos?|of|about|know|seen)(?: is| are)?(?: an?| the| any)? {re.escape(n)}\b", text)
+                       # Several of them. In "who leads" it's what someone does.
+                       or re.search(rf"\b(?:are|of|about|know|seen)(?: the| any)? {re.escape(n)}s\b", text))}
         # Names of our own take their words with them, so Neverwinter Wood never finds an article about wood.
         found, _ = spans(line, blocked | asking)
         return [f"{rows[n][1]}: {rows[n][2]}" for n in found if n in asking and n not in blocked]

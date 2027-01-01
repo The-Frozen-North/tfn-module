@@ -3,9 +3,10 @@
     python dev/area_facts.py status     what's done and what's left
     python dev/area_facts.py run        Haiku does one area after another until nothing is left, and commits as it goes
     python dev/area_facts.py run 3      only the next 3
+    python dev/area_facts.py run --only highcliff lith --no-commit      these areas again, to try something out
     python dev/area_facts.py read       every fact so far, to read through
 
-run needs Claude Code. To use another AI, or to do it by hand, repeat these two until next says "All done":
+run needs Claude Code. Every answer it gets, and what was wrong with it, is in .build/area-facts/log. To use another AI, or to do it by hand, repeat these two until next says "All done":
 
     python dev/area_facts.py next       puts all there is to know about one area in .build/area-facts/sheet.md
     python dev/area_facts.py save       checks .build/area-facts/draft.json. If it's good, it goes in roleweaver/areas
@@ -275,6 +276,8 @@ def left(world):
 
 def sheet(world, area):
     cover, wider, before = world.to_cover(area), world.wider(area), saved(area)
+    if before and before["seen"] == mark(world.game(area)):
+        before = None  # nothing changed, so it's being done again from the start
     near = {key(n) for n in [*world.names[area].split(" - "), *world.people(area)]}
     known = [r["fact"] for r in world.known["facts"] if (r["where"] + " - ").startswith(world.names[area] + " - ") or near & {key(n) for n in r["names"]}]
     parts = [
@@ -426,16 +429,21 @@ def one(world, area, model):
     """Writes the facts of one area. False if it wouldn't come right."""
     first = f"{GUIDE.read_text(encoding='utf-8')}\n\n{sheet(world, area)}\nAnswer with the JSON only."
     prompt, found = first, []
-    for _ in range(TRIES):
+    log = WORK / "log" / f"{area}.md"
+    log.parent.mkdir(parents=True, exist_ok=True)
+    log.write_text(sheet(world, area), encoding="utf-8", newline="\n")
+    for number in range(1, TRIES + 1):
         text = ask(prompt, model)
         draft = read_json(text)
         found = [draft] if isinstance(draft, str) else problems(world, area, draft) or wrong(world, area, draft, model)
+        with log.open("a", encoding="utf-8", newline="\n") as out:
+            out.write(f"\n# ANSWER {number}\n\n{text.strip()}\n\n" + ("\n".join("- " + p for p in found) or "Accepted.") + "\n")
         if not found:
             write(world, area, draft)
             return True
+        print(f"  try {number}: {found[0]}" + f" (and {len(found) - 1} more)" * (len(found) > 1), flush=True)
         prompt = (f"{first}\n\n# YOUR LAST ANSWER\n\n{text}\n\n# WHAT'S WRONG WITH IT\n\n" + "\n".join("- " + p for p in found)
                   + "\n\nFix only that, keep the rest, and answer with the whole JSON again.")
-    print("\n".join("    " + p for p in found))
     return False
 
 
@@ -456,10 +464,12 @@ def delay(area):
     (WORK / "later.json").write_text(json.dumps([a for a in put_off() if a != area] + [area]), encoding="utf-8")
 
 
-def run(world, limit, model):
-    if git("branch", "--show-current").stdout.strip() in ("master", "main", ""):
+def run(world, limit, model, only=(), commits=True):
+    if commits and git("branch", "--show-current").stdout.strip() in ("master", "main", ""):
         sys.exit("ERROR Switch to a branch of your own first. This commits what it writes.")
-    todo, done, stuck = left(world), 0, []
+    if unknown := [a for a in only if a not in world.work()]:
+        sys.exit(f"ERROR Not an area to do: {', '.join(unknown)}. Use the file names from src/are, such as highcliff.")
+    todo, done, stuck = list(only) or left(world), 0, []
     todo = todo[:limit] if limit else todo
     try:
         while todo:
@@ -468,16 +478,18 @@ def run(world, limit, model):
                 print(f"{world.names[area]}", flush=True)
                 if one(world, area, model):
                     done += 1
-                    if done % COMMIT_EVERY == 0:
+                    if commits and done % COMMIT_EVERY == 0:
                         commit()
                 else:
                     delay(area)
                     stuck.append(area)
-            if limit or done == before:
+            if limit or only or done == before:
                 break
             todo = stuck  # once more, for as long as that helps
+    except KeyboardInterrupt:
+        sys.exit("\nStopped. What's done is saved. Run it again to carry on.")
     finally:
-        if done:
+        if commits and done:
             commit()
     print(f"\n{done} done, {len(left(world))} left.")
     if stuck:
@@ -487,7 +499,11 @@ def run(world, limit, model):
 def dump():
     folder = ROOT / ".build/roleweaver/wiki"
     folder.mkdir(parents=True, exist_ok=True)
-    return wiki.source(folder) or print("Downloading the wiki, once.", flush=True) or wiki.download(folder)
+    if not wiki.source(folder):
+        print("Downloading the wiki, once.", flush=True)
+        wiki.download(folder)
+    wiki.prepare(folder)  # dev/talk.py uses what this makes
+    return wiki.source(folder)
 
 
 def main():
@@ -495,6 +511,8 @@ def main():
     p.add_argument("what", choices=("status", "run", "read", "next", "save", "later"))
     p.add_argument("areas", nargs="?", type=int, default=0, help="how many areas to run")
     p.add_argument("--model", default="haiku")
+    p.add_argument("--only", nargs="+", default=[], metavar="AREA", help="run these, done or not")
+    p.add_argument("--no-commit", action="store_true")
     args = p.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     files = sorted(AREAS.glob("*.json"))
@@ -516,7 +534,7 @@ def main():
                 print(f"  {path.name} is for an area that's gone or hidden now. Delete it.")
         return
     if args.what == "run":
-        return run(world, args.areas, args.model)
+        return run(world, args.areas, args.model, args.only, not args.no_commit)
     if not todo:
         return print("All done")
     area = todo[0]
