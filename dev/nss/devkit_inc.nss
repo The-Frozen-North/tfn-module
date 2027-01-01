@@ -11,7 +11,8 @@ const string DEVKIT_HELP = "state | who | areas [text] | near [metres]\n"
     + "tp <area> [x y] | goto <npc> | bring <npc> | talk <npc>\n"
     + "speed [times] | god [off] | invis [off] | heal | rest | reveal\n"
     + "level <1-12> | xp <amount> | gold <amount> | item <resref> [count]\n"
-    + "spawn <resref> [hostile] | kill [npc] | killall [metres]\n"
+    + "spawn <resref> [hostile] | kill [npc] | killall [metres] | hurt [hit points]\n"
+    + "shop [blueprint] | chest [item resref]\n"
     + "hire <name> | dismiss | quest [tag] [stage]\n"
     + "option <name> [number, or clear] | int <name> [number] | modint <name> [number]\n"
     + "windows | closewindows | script <name> [npc] | hour <0-23> | save";
@@ -312,6 +313,29 @@ string DevkitCommand(object oPC, string sLine)
         if (!GetIsObjectValid(o)) return "ERROR no creature blueprint called " + sA;
         if (sB == "hostile") ChangeToStandardFaction(o, STANDARD_FACTION_HOSTILE);
         return "made " + GetName(o);
+    }
+    if (sCmd == "hurt")
+    {
+        // More than the character has kills it, which tests death.
+        ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectDamage(sA == "" ? 10 : StringToInt(sA), DAMAGE_TYPE_DIVINE), oPC);
+        return "hit points are " + IntToString(GetCurrentHitPoints(oPC));
+    }
+    if (sCmd == "shop")
+    {
+        o = CreateObject(OBJECT_TYPE_STORE, sA == "" ? "merchant1" : sA, GetLocation(oPC));
+        if (!GetIsObjectValid(o)) return "ERROR no shop blueprint called " + sA;
+        DestroyObject(o, 600.0);
+        DelayCommand(0.5, OpenStore(o, oPC));
+        return "opening " + GetName(o);
+    }
+    if (sCmd == "chest")
+    {
+        o = CreateObject(OBJECT_TYPE_PLACEABLE, "plc_chest1", GetLocation(oPC));
+        if (!GetIsObjectValid(o)) return "ERROR no chest blueprint";
+        SetName(o, "Dev chest");
+        if (!GetIsObjectValid(CreateItemOnObject(sA == "" ? "nw_it_torch001" : sA, o))) return "ERROR no item blueprint called " + sA;
+        DestroyObject(o, 300.0);
+        return "made Dev chest";
     }
     if (sCmd == "kill")
     {

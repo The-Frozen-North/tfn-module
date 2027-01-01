@@ -59,8 +59,9 @@ Use them as `python dev/kit.py do <command>`, or in the game's chat as `/dev <co
 |---|---|
 | Look around | `state` (JSON), `who`, `areas`, `near [metres]`, `windows` |
 | Get somewhere | `tp <area>`, `goto <tag>`, `bring <tag>`, `speed 3`, `reveal` |
-| Stay alive | `god`, `god off`, `invis`, `heal`, `rest` |
+| Stay alive, or not | `god`, `god off`, `invis`, `heal`, `rest`, `hurt [hit points]` |
 | Get stronger | `level 5`, `xp 1000`, `gold 5000`, `item <resref> [count]` |
+| Loot and trade | `chest [item resref]`, `shop [shop blueprint]` |
 | Fight | `spawn <resref> [hostile]`, `kill <tag>`, `killall` |
 | Henchmen and quests | `hire tomi`, `dismiss`, `quest <tag> [stage]`, `talk <tag>` |
 | Saved and local values | `option <name> [value or clear]`, `int <name>`, `modint <name>` |
@@ -76,7 +77,32 @@ The scripts are in `dev/nss`, outside `src`, so the build never packs them. Only
 
 To add a cheat, add an `if (sCmd == "...")` to `DevkitCommand` in `dev/nss/devkit_inc.nss` and a line to its help text, then restart with `kit.py start`.
 
+## Play the game from the command line
+
+`game.py` in the cx checkout does what a player can do. It works while the game is behind other windows. `python E:/cx/tools/win/game.py --help` lists everything, and cx's `docs/remote-control.md` explains it. The ones you'll need most:
+
+| To | Commands |
+|---|---|
+| See where you are | `state`, `near`, `health`, `items`, `log` |
+| Read what's on screen | `screen [text]`, `widgets` for server windows, `dialog`, `shot` for a picture |
+| Click | `press "Level Up"` for a text, `close Journal` for a window's X, `click <window> <element>` for a server window |
+| Move and use things | `walk <x> <y>`, `go <name>`, `attack <name>`, `examine <name>` |
+| Use what you carry | `equip`, `item "<item> on <target>"`, `loot all`, `buy`, `sell` |
+| Use abilities | `cast "<spell> on <target>"`, `feat <feat>`, `quick 5`, `rest` |
+
+Put steps you can plan ahead in one call. It's much faster:
+
+```
+python E:/cx/tools/win/game.py do 'say "/dev chest nw_it_torch001"' "sleep 1" "go Dev chest" "loot all" "items torch"
+```
+
+Killing a peaceful creature turns the town against you. For a test, use `/dev spawn <resref> hostile`.
+
+If you need to know how the game itself works, and you're on the PC with `E:\cx-tools\nwn-ref`, its `README.md` shows how to look up any function of the client.
+
 ## Client tests
+
+Use these for what a player sees and clicks. Rules such as rewards, prices and saved data belong in an engine test, see [which one to use](../docs/testing.md#which-one-to-use).
 
 A client test plays the real game and checks what happens. This one hires a henchman and answers the AI offer with both buttons:
 
@@ -87,6 +113,8 @@ python dev/client_tests/hench_ai_offer.py
 ```
 
 It starts the game and logs in if that isn't done yet. Each check prints `ok` or `FAIL`, and a failure saves a screenshot and prints where it is.
+
+`play_controls.py` does the same for the basics: getting hurt, a chest, equipping, a shop, abilities and windows. Run it after you change cx or a cheat.
 
 To write one, copy `hench_ai_offer.py`. `client.py` gives you:
 
