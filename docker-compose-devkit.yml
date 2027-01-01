@@ -1,0 +1,10 @@
+# Loads the cheats in dev/nss. dev/kit.py adds it after the normal dev file, and no other server uses it.
+# Paths are relative to .build. See dev/README.md.
+version: "3.3"
+
+services:
+  tfn-server-dev:
+    environment:
+    - NWNX_UTIL_PRE_MODULE_START_SCRIPT=devkit_init
+    # Public CD keys that may use it. dev/kit.py fills this in from TFN_DEVKIT_CDKEYS in .env. Empty means nobody.
+    - TFN_DEVKIT_CDKEYS=

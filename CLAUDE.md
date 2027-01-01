@@ -31,6 +31,8 @@ python tests/engine/run.py                    # packs the module and tests it on
 python tests/engine/run.py --no-pack test_xp  # one suite, when only the test changed
 ```
 
+To see a change in the real game, start with [dev/README.md](dev/README.md). In short: `python dev/kit.py push` puts changed scripts on the running dev server, `python dev/kit.py do help` lists the cheats, and `game.py` in the cx checkout (`NWNCX` in `.env`) plays the game. You may always build cx, install it in the game and start the game for a test. If antivirus removes it, stop and ask.
+
 Run pytest after any change. Run the engine tests too if you touched quests, loot, XP, gold, saving, spawns or start-up. Setup is in [docs/testing.md](docs/testing.md).
 
 - Every bug fix gets a check that fails without it.
@@ -45,6 +47,7 @@ Run pytest after any change. Run the engine tests too if you touched quests, loo
 | Names, prefixes, NWScript traps | [docs/conventions.md](docs/conventions.md) |
 | Packing, dev server, seeding, CI | [docs/building-and-deploying.md](docs/building-and-deploying.md) |
 | JSON format of game files | [docs/data-format.md](docs/data-format.md) |
+| Dev server cheats, tests in the real game | [dev/README.md](dev/README.md) |
 | Everything we save | [docs/persistence.md](docs/persistence.md) |
 | Code from elsewhere | [docs/vendored-code.md](docs/vendored-code.md) |
 | Quests and bounties | [docs/systems/quests.md](docs/systems/quests.md) |

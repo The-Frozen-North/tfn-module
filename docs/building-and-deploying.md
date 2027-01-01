@@ -44,7 +44,7 @@ The full module is 504 areas. Loading them is most of a dev start-up: about 10 t
 
   The first build copies the compiled scripts from the last full build, so it takes under a minute; later builds only compile what changed. If there is no full build to copy from, the first build compiles every script and takes a few minutes. The selection is saved in `.build/dev-module/areas.txt`. Areas you leave out don't exist, so transitions to them fail and their quests and NPCs are missing. Build the full module again before you seed.
 
-For script-only changes while a dev server is already running, use **Send to the dev server** on the Tools page instead of rebuilding and restarting.
+For script-only changes while a dev server is already running, use **Send to the dev server** on the Tools page instead of rebuilding and restarting. From the command line, `python dev/kit.py push` does it for every changed script, see [dev/README.md](../dev/README.md).
 
 ## Tools and versions
 

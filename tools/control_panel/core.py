@@ -323,11 +323,11 @@ def need_free_port(now, live=False):
         raise Problem("The live server is running on this computer, on the same port. Stop it first.")
 
 
-def wait_until_ready(job, folder, file):
+def wait_until_ready(job, folder, file, service=None):
     """Watch the server log until players could log in. Returns how long that took."""
     start, tail, reason = time.time(), [], []
     job.log("Waiting for the module to load...")
-    server = container(folder, file)
+    server = container(folder, file, service)
 
     def each(line):
         tail.append(line)
@@ -347,8 +347,9 @@ def wait_until_ready(job, folder, file):
     return f"after {time.time() - start:.0f} seconds"
 
 
-def container(folder, file):
-    works, out = ask([*compose_command(), "-f", file, "ps", "-a", "-q"], cwd=folder, env=docker_env(folder), timeout=30)
+def container(folder, file, service=None):
+    """The id of a container. Name the service when others, such as Role Weaver, run beside the server."""
+    works, out = ask([*compose_command(), "-f", file, "ps", "-a", "-q", *([service] if service else [])], cwd=folder, env=docker_env(folder), timeout=30)
     ids = [line for line in out.splitlines() if re.fullmatch(r"[0-9a-f]{12,}", line)]
     if not works or not ids:
         raise Problem("The server didn't start. The log says why.")

@@ -24,6 +24,7 @@ What's in each folder, and what each include does. For the file formats see [dat
 |---|---|
 | [.github/](../.github) | The [build workflow](../.github/workflows/build.yml) |
 | [config/](../config) | `common.env` for all servers, and templates for the analytics passwords |
+| [dev/](../dev) | Cheats for the dev server and tests that play the real game. Never in the module, see [its README](../dev/README.md) |
 | [docs/](.) | These docs |
 | [grafana-provisioning/](../grafana-provisioning) | Grafana dashboards and a data source template, for the optional analytics setup |
 | [movies/](../movies) | `prelude.wbm`, the start movie. The Windows and Linux install scripts copy it to `.build` |
