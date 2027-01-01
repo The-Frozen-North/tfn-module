@@ -60,6 +60,7 @@ Run pytest after any change. Run the engine tests too if you touched quests, loo
 | Treasure maps, random adventurers | [docs/systems/treasure-maps-and-adventurers.md](docs/systems/treasure-maps-and-adventurers.md) |
 | Henchmen, followers, pets | [docs/systems/henchmen-and-followers.md](docs/systems/henchmen-and-followers.md) |
 | Role Weaver, NPCs that talk with AI, off by default | [docs/systems/roleweaver.md](docs/systems/roleweaver.md) |
+| Making a Role Weaver NPC sound like themselves | [docs/roleweaver-voices.md](docs/roleweaver-voices.md) |
 | Login, death, rest, logout | [docs/systems/player-lifecycle.md](docs/systems/player-lifecycle.md) |
 | Player houses | [docs/systems/housing.md](docs/systems/housing.md) |
 | Creature AI | [docs/systems/creature-ai.md](docs/systems/creature-ai.md) |

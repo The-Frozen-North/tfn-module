@@ -179,6 +179,7 @@ def test_a_local_ai_can_think_out_loud_before_its_answer(app, monkeypatch):
 @pytest.mark.parametrize("thought", [
     "I need to answer as Tomi. The user asked about the plague, so keep it under 25 words.",
     '{"speech": "The user wants a story. Stay in character.", "action": ""}',
+    '{"speech": "Good, keep it. Hmm, wait. That last line doesn\'t fit here. Good, keep it.", "action": ""}',
 ])
 def test_a_local_ai_never_says_its_thoughts_out_loud(app, monkeypatch, thought):
     app.event(dict(kind="hello", npc="", session="s", epoch=0, tick=10, world="tfn", actions_protocol=6,
@@ -187,19 +188,42 @@ def test_a_local_ai_never_says_its_thoughts_out_loud(app, monkeypatch, thought):
     assert len(prompts) == 2 and not [c for c in sent if "user" in c["text"]]
 
 
+def test_a_local_ai_never_says_its_thoughts_when_there_are_no_gestures(app, monkeypatch):
+    app.action_config["npcs"]["hen_tomi"]["gestures"] = []
+    prompts, sent = say(app, "You go first.", monkeypatch, "No. Let me try again in character: Fine!")
+    assert len(prompts) == 2 and not [c for c in sent if "character" in c["text"]]
+    prompts, sent = say(app, "You go first.", monkeypatch, "Fine!")
+    assert len(prompts) == 1 and [c["text"] for c in sent] == ["Fine!"]
+
+
 def test_examples_of_how_someone_sounds_reach_the_ai(app, monkeypatch):
     lines = run.examples()["hen_tomi"]
     prompt = say(app, "Hello.", monkeypatch, "Oy!")[0][-1][0]["content"]
-    assert all(f"They: {e['heard']}\nYou: {e['says']}" in prompt for e in lines)
+    assert all((f"They: {e['heard']}\nYou: {e['says']}" if "heard" in e else "\n- " + e["says"]) in prompt for e in lines)
+    assert prompt.index("LINES OF YOURS") < prompt.index("HOW YOU SOUND")
     app.examples = {}
     assert lines[0]["says"] not in say(app, "Hello.", monkeypatch, "Oy!")[0][-1][0]["content"]
 
 
-def test_an_npc_can_have_their_own_reply_length():
-    data, rows = run.load(), {r["id"]: r["guidance"] for r in run.profiles()[1]}
+def test_an_npc_can_have_their_own_reply_length(monkeypatch):
+    data = run.load()
+    del data["npcs"]["hen_linu"]["length"]
+    monkeypatch.setattr(run, "load", lambda: data)
+    rows = {r["id"]: r["guidance"] for r in run.profiles()[1]}
     own = data["npcs"]["hen_tomi"]["length"]
     assert own in rows["hen_tomi"] and data["length"] not in rows["hen_tomi"]
     assert data["length"] in rows["hen_linu"] and own not in rows["hen_linu"]
+
+
+def test_every_henchman_has_examples_of_their_own():
+    seen = set()
+    for npc, row in run.load()["npcs"].items():
+        says = [e["says"] for e in row.get("examples", [])]
+        real = [e["says"] for e in row["examples"] if "heard" not in e]
+        assert len(real) >= 6 and not [line for line in real if "<" in line], f"{npc} needs lines from the game"
+        assert len(says) - len(real) >= 15, f"{npc} needs examples, see docs/roleweaver-voices.md"
+        assert not seen.intersection(says) and len(set(says)) == len(says), f"{npc} repeats an example"
+        seen.update(says)
 
 
 def test_gestures_reach_servers_that_ran_before_there_were_any(app):

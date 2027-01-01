@@ -143,13 +143,13 @@ What a player says to an NPC goes to whichever AI you set up, with the names of 
 ### Writing a good one
 
 - `lore` is what they know and who they are. Give them people, places and opinions, since that's what players ask about. An answer can only be as good as what's in here, and the AI makes things up to fill the gaps.
-- `voice` and `examples` decide whether they sound like themselves. Read all their lines in the game first and write down what they do: favourite words, how a joke works, what they never say. "Cheeky street talk" gives you any rogue. Tomi is the one to copy, he's the only one with examples so far.
-- `examples` is a list of what someone said and what the NPC said back. Twenty or so works well. The AI gets them last, and they do more than any description. Mix short and long ones, and cover grief, insults, danger and things they won't do. If a word or a prop keeps coming back in the answers, it's in there too often.
+- `voice` and `examples` decide whether they sound like themselves. Read all their lines in the game first and write down what they do: favourite words, how a joke works, what they never say. "Cheeky street talk" gives you any rogue. All the henchmen have examples you can copy from, and [giving an NPC their own voice](../roleweaver-voices.md) goes through it step by step.
+- `examples` is a list of what someone said and what the NPC said back. Twenty or so works well. An entry with only `says` is a real line from the game, word for word. The AI gets them last, and they do more than any description. Mix short and long ones, and cover grief, insults, danger and things they won't do. If a word or a prop keeps coming back in the answers, it's in there too often.
 - `length` replaces the shared reply length for one NPC.
 - `opens_up` is a list of stories for whoever hired them. An entry with only `lore` is always open. One with `quest` needs that quest in the player's journal, by its journal name, and `journal` is a piece of text the entry has to contain. The AI isn't given a story that's still shut, so nobody can trick it out of them. They have no effect for NPCs nobody can hire.
 - `world` is common knowledge, and familiars get it too. Keep it to what people say in the street. Players are at different points in the story, so don't write what happens later or who is behind the plague.
 - Lore, guidance and the others are cut at 6,000 characters each once the group's text is added. The tests fail if that happens.
-- Use your own words, in `examples` too. The game's dialogue isn't ours to copy.
+- Use your own words everywhere else.
 
 Hear the result without starting the game:
 

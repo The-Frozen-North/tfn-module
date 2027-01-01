@@ -286,7 +286,8 @@ def unfence(text):
 # What a model says to itself about the job, and never what an NPC would say out loud.
 THINKING = re.compile(
     r"\bthe (?:user|player) (?:asked|asks|said|says|wants|is asking)\b|\b(?:in|out of|break(?:ing)?) character\b"
-    r"|\b(?:under|about|max|at most) \d+ words\b|\bI (?:need|have|should|must)(?: to)? (?:answer|reply|respond) as\b",
+    r"|\b(?:under|about|max|at most) \d+ words\b|\bI (?:need|have|should|must)(?: to)? (?:answer|reply|respond) as\b"
+    r"|\b(?:last|that|this) (?:line|reply|sentence|answer) (?:doesn't|does not|didn't) (?:fit|sound)\b",
     re.I,
 )
 
@@ -394,7 +395,7 @@ def reply(config, profile, memories, transcript):
         "Do not pretend to remember events absent from the supplied memory. Only explicitly listed controlled actions are available. "
         "Never mention the video game, game engine, scripts, interface, confirmation window, native receipts, "
         "AI, model, or technical validation in spoken dialogue. Mechanical observations are for your reasoning only. "
-        "For payment say 'Bring the coins closer' or 'Let me count the gold', not 'the game must confirm'. "
+        "When someone is paying you, talk about the coins in your own words, never about the game confirming it. "
         "When an action fails, describe the unmet in-world need without claiming it succeeded.\n"
         + json.dumps(
             {
@@ -715,12 +716,19 @@ def reply(config, profile, memories, transcript):
             + json.dumps(profile["controlled_actions"])
         )
     if profile.get("examples"):
+        said = [e["says"] for e in profile["examples"] if "heard" not in e]
+        if said:
+            system += (
+                "\nLINES OF YOURS. You said these at other times and in other places, so nothing in them is here now. "
+                "This is how you talk. Never repeat one:\n" + "\n".join("- " + line for line in said)
+            )
         # Last, because models copy the style of what they read last.
         system += (
             "\nHOW YOU SOUND. Other conversations, only to show your voice. None of this has been said here, and the people in it are strangers:\n"
             + "\n".join(
                 "They: " + e["heard"] + "\nYou: " + e["says"]
                 for e in profile["examples"]
+                if "heard" in e
             )
             + "\nMatch the rhythm, the words and the kind of joke. Never reuse these lines or what happens in them: make up your own. "
             "Your earlier replies in this conversation may have drifted from this voice. Go by the examples, and don't open the way your last reply did. "
@@ -776,15 +784,24 @@ def reply(config, profile, memories, transcript):
             raise ValueError("Provider returned no speech")
         return local_action_reply(text) if local_actions else text
 
-    return complete(
-        url,
-        body,
-        headers,
-        config.get("request_timeout", 25),
-        1048576,
-        decode,
-        config=config,
-    )
+    def send():
+        return complete(
+            url,
+            body,
+            headers,
+            config.get("request_timeout", 25),
+            1048576,
+            decode,
+            config=config,
+        )
+
+    text = send()
+    # With actions on offer the caller asks again. Without them nobody else checks for thoughts.
+    if config.get("llm_service") == "lmstudio" and not local_actions and THINKING.search(text):
+        text = send()
+        if THINKING.search(text):
+            raise ValueError("The AI only said what it was thinking")
+    return text
 
 
 def review(config, text, direction, policy, sources):

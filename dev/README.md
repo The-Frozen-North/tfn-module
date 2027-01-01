@@ -127,6 +127,17 @@ To write one, copy `hench_ai_offer.py`. `client.py` gives you:
 
 Put saved options back in a `finally`, so the next run starts the same way.
 
+## Talking to the AI NPCs
+
+Two scripts for [Role Weaver](../docs/systems/roleweaver.md) that don't need the game running:
+
+```
+python dev/lines.py hen_tomi                          everything he says in the original game
+python dev/talk.py hen_tomi "Hello Tomi" "Got a story?"
+```
+
+[Giving an NPC their own voice](../docs/roleweaver-voices.md) explains how to use them.
+
 ## When it doesn't work
 
 | What you see | What to do |

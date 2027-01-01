@@ -49,8 +49,8 @@ from .resource_limits import BoundedExecutor, CapacityError, ProviderLimits
 HIRED = (
     "The speaker has already hired you and you are travelling together right now. You are not waiting for work, "
     "and you are not at your usual spot unless the current area says so. This replaces anything in your profile or "
-    "earlier conversation that says otherwise. You know every quest listed here because the speaker shared their "
-    "journal with you, so when they ask what to do or what they are working on, answer from it by name."
+    "earlier conversation that says otherwise. You know every quest listed here because the speaker told you about "
+    "it, so when they ask what to do or what they are working on, answer from it by name. Never mention a journal."
 )
 
 OPENS_UP = (
