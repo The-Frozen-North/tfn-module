@@ -43,6 +43,7 @@ from .store import Store
 from .usage import Usage
 from .llm_settings import Settings
 from .knowledge import inspect_knowledge
+from .lookup import Lookup
 from .resource_limits import BoundedExecutor, CapacityError, ProviderLimits
 
 
@@ -108,6 +109,8 @@ class Service(
         self.startup_auto = self.setting("startup_auto", True)
         self.opens_up = self.setting("tfn_opens_up", {})  # From npcs.json, see run.py
         self.examples = self.setting("tfn_examples", {})
+        self.knows = self.setting("tfn_knows", {})
+        self.lookup = Lookup(config.get("wiki_db", ""))
         self.suppressed_session = self.setting("suppressed_session", "")
         self.world_session = ""
         self.dms = {}

@@ -137,6 +137,7 @@ def trusted_sources(profile, memories):
         "world_lore": profile.get("world_lore", ""),
         "authorized_lore": profile.get("access_lore", []),
         "dm_memories": [m["text"] for m in memories],
+        "looked_up": profile.get("facts", []),
         "live_shop": profile.get("merchant", {}),
         "live_story": story.facts(profile.get("story")),
         "authorized_encounter": profile.get("encounter", {}),

@@ -53,7 +53,7 @@ The `rw_*` scripts and everything in `roleweaver` are [Role Weaver](https://gith
 
 Only 16 of its 92 game scripts are here, plus `rw_story_ctx`, where Role Weaver leaves a gap for each module to fill in its own quests. Shops, trading, moving items, quests, encounters, translation, DM spawning and its own party system were left out. Familiars only talk, follow and stay. That took the scripts from about 8,000 lines to about 1,900. The rest was changed for our henchmen, our older NWNX headers and our treasure chests.
 
-The Python service is nearly untouched. We changed `llm_settings.py` and `provider.py` (local models, keys from the environment, when to use a gesture), `actions.py` (what each gesture is for), `redis_wire.py` and `web.py` (addresses in Docker), and took out the splash picture. `run.py` and `npcs.json` are ours. Parts of it do nothing here because the game never sends them anything. `module_reader` comes from the same authors' RWSoloSuite, also MIT.
+The Python service is nearly untouched. We changed `llm_settings.py` and `provider.py` (local models, keys from the environment, when to use a gesture), `actions.py` (what each gesture is for), `redis_wire.py` and `web.py` (addresses in Docker), and took out the splash picture. `run.py`, `npcs.json`, `lookup.py`, `wiki.py`, `facts.json` and `places.json` are ours. `recollection.py` no longer remembers what an NPC made up. Parts of it do nothing here because the game never sends them anything. `module_reader` comes from the same authors' RWSoloSuite, also MIT.
 
 Treat as: ours to edit. A fresh copy from upstream won't drop in.
 

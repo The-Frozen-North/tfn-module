@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from roleweaver import actions, dashboard_auth, inventory, web
+from roleweaver import actions, dashboard_auth, inventory, web, wiki
 from roleweaver.llm_settings import ENDPOINTS, endpoint
 from roleweaver.service import Service
 
@@ -24,7 +24,7 @@ PREFIX = "roleweaver:tfn"
 NOTHING_ELSE = (
     "You can talk, and do the actions listed as available right now. Never claim to give items, gold, quests or "
     "rewards, to have been hired or dismissed, or to have done anything the game hasn't confirmed. "
-    "Don't invent facts about the main plot."
+    "Don't invent people, places, jobs, rumours or events, and least of all about the plague or the war."
 )
 
 
@@ -38,6 +38,10 @@ def provider(url):
         return "lmstudio"  # anything on your own network
     except ValueError:
         return ""
+
+
+def wants_wiki(env):
+    return env.get("ROLEWEAVER_WIKI", "").strip().lower() in ("y", "yes", "1", "true")
 
 
 def settings(env):
@@ -88,12 +92,17 @@ def examples():
     return {key: npc["examples"] for key, npc in load()["npcs"].items() if npc.get("examples")}
 
 
+def knows():
+    """NPCs who only know about one part of the world, and where that is."""
+    return {key: npc["knows"] for key, npc in load()["npcs"].items() if npc.get("knows")}
+
+
 def profiles():
     """World lore for everyone, and one profile per NPC with its group's text mixed in."""
     data = load()
     rows = []
     for key, npc in data["npcs"].items():
-        text = {k: v for k, v in npc.items() if k not in ("group", "opens_up", "examples", "length")}
+        text = {k: v for k, v in npc.items() if k not in ("group", "opens_up", "examples", "length", "knows")}
         group = data["groups"][npc["group"]] if "group" in npc else {}
         for part in ("lore", "guidance"):
             pieces = [text.get(part), group.get(part)]
@@ -130,6 +139,8 @@ def seed(app):
     app.set_setting("tfn_opens_up", app.opens_up)
     app.examples = examples()
     app.set_setting("tfn_examples", app.examples)
+    app.knows = knows()
+    app.set_setting("tfn_knows", app.knows)
     app.set_setting("tfn_seed", dict({row["id"]: row for row in rows}, lore=lore))
 
 
@@ -139,6 +150,8 @@ def main():
     config = settings(os.environ)
     if config["provider"] == "offline":
         print("ROLEWEAVER_URL and ROLEWEAVER_MODEL aren't set, so the NPCs only give a test answer.", flush=True)
+    if wants_wiki(os.environ):
+        config["wiki_db"] = str(folder / "wiki" / "wiki.db")
     path = folder / "config.json"
     path.write_text(json.dumps(config, indent=2), encoding="utf-8")
     # Role Weaver starts with a password everybody knows. Without one of our own, nobody gets in.
@@ -149,6 +162,8 @@ def main():
         seed(app)
     finally:
         app.close()
+    if config.get("wiki_db"):
+        wiki.start(folder / "wiki")
     sys.argv = ["roleweaver", "--config", str(path)]
     web.main()
 

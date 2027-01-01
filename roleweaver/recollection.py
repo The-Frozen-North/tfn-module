@@ -14,6 +14,8 @@ from . import guardrails, safeguards
 MAX_NOTES = 18
 MAX_PLACES = 5
 MAX_TEXT = 156
+# An NPC only remembers promising something. Anything else it said may be made up, and remembering it makes it true.
+OWN_WORDS = {"promise"}
 KINDS = {
     "promise": r"\b(?:promise\w*|swore|vow\w*|gave (?:you|me) my word|owe|oath|pledge\w*|my word|agreed to|deal we made)\b",
     "bond": r"\b(?:trust\w*|friends?|friendship|betray\w*|forgiv\w*|thank\w*|grateful|sorry|apolog\w*|saved (?:you|me|my|your)|hurt me|hate|adore|proud of|love)\b",
@@ -103,6 +105,8 @@ def remember_line(data, speaker, text, peer=False):
         if not kind and (len(part) < 32 or speaker == "npc"):
             continue
         kind = kind or "topic"
+        if speaker == "npc" and not peer and kind not in OWN_WORDS:
+            continue
         note = dict(kind=kind, speaker=speaker, text=part[:MAX_TEXT])
         notes = data.setdefault("notes", [])
         if note in notes:
@@ -267,6 +271,8 @@ def recall(
     current = " ".join(r["text"] for r in recent)
     used = set()
     for _, r in ranked:
+        if r["speaker"] == "npc" and not peer and r["kind"] not in OWN_WORDS:
+            continue  # from before they stopped remembering these
         if r["kind"] in used or len(notes) >= (2 if peer else 4):
             continue
         line = clean_line(safeguards.scrub(r["text"], policy)[0])

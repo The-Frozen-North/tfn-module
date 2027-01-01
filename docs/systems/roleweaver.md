@@ -86,7 +86,8 @@ sequenceDiagram
     Player->>on_nwnx_chat: "Tomi, open the chest"
     on_nwnx_chat->>Redis: what was said, what's around, what Tomi could do
     Redis->>Service: event
-    Service->>AI: personality, memories, the choices
+    Service->>Service: look up what was mentioned
+    Service->>AI: personality, memories, those facts, the choices
     AI->>Service: answer and a choice
     Service->>Redis: command
     Redis->>rw_tick: command, checked once a second
@@ -108,11 +109,62 @@ The game makes the list of things that can be done and checks it again before do
 | [rw_orders](../../src/nss/rw_orders.nss), [rw_locks](../../src/nss/rw_locks.nss), [rw_cast](../../src/nss/rw_cast.nss) | Spoken orders |
 | [rw_item_ai](../../src/nss/rw_item_ai.nss), [rw_supplies](../../src/nss/rw_supplies.nss) | Using their own potions and kits |
 | [rw_health](../../src/nss/rw_health.nss) | Tells the dashboard which NWNX plugins are loaded |
+| [lookup.py](../../roleweaver/lookup.py), [wiki.py](../../roleweaver/wiki.py) | [Looking facts up](#what-they-know-and-how-they-look-it-up), and the optional wiki. Ours |
 | [run.py](../../roleweaver/run.py) | Reads the settings, loads the personalities, starts the service |
 | [npcs.json](../../roleweaver/npcs.json) | The personalities. `world` and `guidance` are for everyone, and a group like `henchmen` for whoever is in it. `opens_up` is what someone only tells whoever hired them, and `examples` shows how they sound |
 | `roleweaver/` | Role Weaver's service. Plain Python, nothing to install |
 
 The service runs outside the game because NWScript would freeze the server while it waited for an AI.
+
+## What they know, and how they look it up
+
+An AI that isn't told something makes it up. So before it's asked, the service looks for what the player just mentioned and puts up to four facts in the prompt. That's a word search that takes about a millisecond. It isn't a tool call, and there's still one AI request per answer. If nothing is found, the NPC is told to say they've never heard of it.
+
+| From | What | On |
+|---|---|---|
+| [facts.json](../../roleweaver/facts.json) | This module's people and places, written by hand. Always wins | Always |
+| [places.json](../../roleweaver/places.json) | Which outdoor areas border each other. Made by [dev/facts.py](../../dev/facts.py) | Always |
+| The Forgotten Realms Wiki | Gods, far-off cities, peoples, history | `ROLEWEAVER_WIKI=y` |
+
+It understands small typos ("Kendrik"), missing apostrophes ("helms hold"), "what's around here?" and "and who runs it?" after a question. It compares words, not meaning, so an unusual way of asking can miss.
+
+Everyone knows all of it, apart from Valen and Nathyrra. `"knows": "Underdark"` in `npcs.json` keeps them to areas whose name starts with that.
+
+NPCs also remember only what players told them, and their own promises. They used to remember everything they had said themselves, so something made up once became true.
+
+### Adding a fact
+
+Add a line to `facts` in `facts.json`, then restart the service:
+
+```json
+{"names": ["Berna"], "where": "Neverwinter - Beggar's Nest - Academy - Main Level", "fact": "Berna is the Academy's quartermaster. She sells basic gear."}
+```
+
+- `names` is everything players might call it. `where` is the area's full name.
+- Every NPC tells this to everyone, so write what people say in the street. Leave out where missing or wanted people are, who did it, and how it ends. `test_facts_give_nothing_away` catches some of that.
+- Use the words people ask with, such as "sells armour". Keep it under 260 letters.
+- If an area would give something away, add it to `hidden_places`. If the wiki would, add the name to `not_from_wiki`.
+
+After you add, rename or reconnect an area, run `python dev/facts.py`. The tests fail until you do.
+
+### The wiki
+
+Set `ROLEWEAVER_WIKI=y` in `config/roleweaver.env` and restart the service. The first time, it downloads a copy (28 MB) from [forgotten-realms-wiki-parser](https://github.com/geospatial-grimoire/forgotten-realms-wiki-parser) and makes a small database of it, in the background. Both stay in `wiki` in the service's data folder, `.build/roleweaver/wiki` on the dev server, so it never downloads again. The log says when it's ready. If the download fails, NPCs carry on without it and it tries again at the next start.
+
+- **No internet on the server, or a newer wiki:** put a `.zip` or `.md` from that parser in the folder yourself. The newest one there is used, and nothing is downloaded.
+- **To get it fresh:** delete the `wiki` folder.
+
+The game is set in 1372, and the wiki goes on for more than a century. Sentences about later years are left out, and so are articles about spells, books and games, and anything short enough to be obscure. Nothing in `facts.json` or `places.json` is ever looked up in the wiki, because it has the whole plot. A later event with no year in its first paragraph can still slip through.
+
+The text belongs to the wiki's authors, under [CC BY-SA](https://www.fandom.com/Licensing). Don't commit it to this repo. If you turn it on for players, credit the Forgotten Realms Wiki somewhere they can see.
+
+### Hearing if it helps
+
+```
+python dev/talk.py hen_tomi --made-up --save before.txt
+```
+
+This asks about places, people and battles that don't exist, and a few that do. What a good answer does is next to each question in [talk.py](../../dev/talk.py). Save one before a change and one after, and read them side by side. `--prompt` shows which facts were found.
 
 ## Dashboard
 

@@ -715,6 +715,19 @@ def reply(config, profile, memories, transcript):
             "Use a gesture: action only when its description fits this moment, not on every reply. Use a relevant requested operation when available. Approved actions: "
             + json.dumps(profile["controlled_actions"])
         )
+    if "facts" in profile:
+        # Found by lookup.py. Near the end, where small models still remember it.
+        system += "\nWHAT YOU KNOW about what was just said:\n" + (
+            "\n".join("- " + fact for fact in profile["facts"])
+            or "- Nothing beyond your profile, the world lore and what you can see or were told."
+        )
+        system += (
+            "\nThese are true. Use only the part that answers, in your own words and your own voice, the way you'd have "
+            "heard it from others. Some are written as history, but it's all still so today. "
+            "A person, place, job, rumour or event that isn't in anything you were given is one you've never heard of, "
+            "even if the speaker sounds sure of it. Say so the way you would, and don't make up who or what it is. "
+            "In a story of your own, leave strangers and far-off places without a name."
+        )
     if profile.get("examples"):
         said = [e["says"] for e in profile["examples"] if "heard" not in e]
         if said:
@@ -730,8 +743,8 @@ def reply(config, profile, memories, transcript):
                 for e in profile["examples"]
                 if "heard" in e
             )
-            + "\nMatch the rhythm, the words and the kind of joke. Never reuse these lines or what happens in them: make up your own. "
-            "Your earlier replies in this conversation may have drifted from this voice. Go by the examples, and don't open the way your last reply did. "
+            + "\nMatch the rhythm, the words and the kind of joke. Never reuse these lines, and no job or stranger in them is real here. Say new things about what is really here and what you know. "
+            "Your earlier replies in this conversation may have drifted from this voice or got something wrong. Go by the examples and by what you know, and don't open the way your last reply did. "
             "Answer what was just said and nothing else. Don't steer the talk to a quest unless they ask what to do."
         )
     messages = [{"role": "system", "content": system}]

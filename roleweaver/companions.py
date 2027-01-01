@@ -399,6 +399,11 @@ class CompanionService(CompanionVisitService, CompanionAdminService):
                     self.validation,
                     recent=history,
                 )
+                if not guest:
+                    said = [r["text"] for r in history if r["speaker"] == "player"]
+                    profile["facts"] = self.lookup.find(
+                        speech, before=said[-1] if said else "", area=view.get("area", "")
+                    )
                 history.append(dict(speaker="player", text=speech, created=time.time()))
                 memories = safeguards.scrub_tree(
                     self.store.memories(npc, conversation), policy

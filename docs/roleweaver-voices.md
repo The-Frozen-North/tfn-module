@@ -53,7 +53,7 @@ The ones you write have `heard` as well, which is what someone said to them:
 - Cover hello, how are you, this place, a noise in the dark, fear, an insult, a compliment, grief, a request to do something nasty, loot, a won fight, a story, what to do next, and a modern word they can't know.
 - Mix lengths. Put in one or two answers of three words if they'd do that.
 - Use a different joke, object and opening each time. If two examples mention boots, every third answer will.
-- Only put in facts you'd be happy to hear repeated to a player, since the AI treats them as true.
+- Only put in facts you'd be happy to hear repeated to a player, since the AI treats them as true. "What should we do next?" needs an answer that names no job, or they'll send players looking for it.
 
 ## 3. Listen to them
 
@@ -75,6 +75,7 @@ python dev/talk.py hen_sharwyn --all --tale 2
 | Jokes when somebody is grieving | Say in `voice` what they do then, and add an example |
 | Every answer turns into a speech | Shorten `length`, and check how long your examples are |
 | Makes up family, lovers or battles | Put the true version in `lore`, or say what they don't talk about |
+| Makes up a place, a shop or a person | Add the real one to [facts.json](systems/roleweaver.md#adding-a-fact). Run `--made-up` to hear more of these |
 | Says out loud what you told them to do ("I go stiff, then I own up") | Rewrite that bit of `voice` as what other people would hear |
 | Talks about the wrong weapon, or calls a friend "she" when he's a man | Put it in `lore`. Check the blueprint for what they carry |
 | Keeps dragging the talk back to the quest | Use fewer examples that mention a job |

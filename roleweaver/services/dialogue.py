@@ -328,6 +328,13 @@ class DialogueService:
                         )
                     if planned_action:
                         profile["planned_action"] = planned_action
+                said = [r["text"] for r in history if r["speaker"] == "player"]
+                profile["facts"] = self.lookup.find(
+                    speech,
+                    before=said[-2] if len(said) > 1 else "",
+                    area=state.get("area", ""),
+                    only=self.knows.get(npc, ""),
+                )
                 if not live_run:
                     profile["recollection"] = recollection.recall(
                         self.store,

@@ -1,15 +1,17 @@
 """Role Weaver, the NPC AI: the switch, the IDs, and Role Weaver's service with a pretend game and AI."""
+import importlib.util
 import json
 import re
 import sys
 import time
+import zipfile
 
 import pytest
 
 import tfn
 
 sys.path.insert(0, str(tfn.ROOT))
-from roleweaver import actions, conversation, inventory, provider, run, story  # noqa: E402
+from roleweaver import actions, conversation, inventory, lookup, provider, run, story, wiki  # noqa: E402
 from roleweaver.service import Service  # noqa: E402
 
 QWEN = {"ROLEWEAVER_URL": "http://192.168.1.5:8080/v1", "ROLEWEAVER_MODEL": "m", "ROLEWEAVER_API_KEY": "k"}
@@ -385,3 +387,203 @@ def test_the_first_henchman_asks_once_about_ai_talk():
     assert 'SetCampaignInt(sKey, "option_rw_off", TRUE)' in ask
     assert 'DeleteCampaignVariable(sKey, "option_rw_off")' in ask
     assert 'SetLocalInt(oPC, "rw_off", bOff)' in ask
+
+
+# Looking things up, so nobody has to make them up.
+
+AREA = "Neverwinter - Docks"
+
+
+def facts_file():
+    return json.loads((tfn.ROOT / "roleweaver/facts.json").read_text(encoding="utf-8"))
+
+
+def area_names():
+    return {json.loads(p.read_text(encoding="utf-8"))["Name"]["value"].get("0"): p.name.split(".")[0]
+            for p in (tfn.ROOT / "src/are").glob("*.are.json")}
+
+
+def test_places_are_up_to_date():
+    spec = importlib.util.spec_from_file_location("dev_facts", tfn.ROOT / "dev/facts.py")
+    dev_facts = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(dev_facts)
+    assert (tfn.ROOT / "roleweaver/places.json").read_text(encoding="utf-8") == dev_facts.text(), "run python dev/facts.py"
+
+
+def test_every_fact_is_about_somewhere_real():
+    data, areas = facts_file(), area_names()
+    assert not [r["where"] for r in data["facts"] if r["where"] not in areas]
+    assert not set(data["hidden_places"]) - set(areas)
+    assert not [r["names"] for r in data["facts"] if len(r["fact"]) > 260]
+
+
+def test_everyone_in_the_facts_is_in_the_game():
+    """Every name is somewhere in the module's areas, people, conversations, shops or journal."""
+    text = "".join(p.read_text(encoding="utf-8") for kind in ("are", "utc", "utm", "jrl", "dlg")
+                   for p in (tfn.ROOT / "src" / kind).glob("*.json"))
+    people = {" ".join((c.get(f, {}).get("value") or {}).get("0", "") for f in ("FirstName", "LastName"))
+              for p in (tfn.ROOT / "src/git").glob("*.git.json") if not p.stem.startswith("ven_")
+              for c in json.loads(p.read_text(encoding="utf-8")).get("Creature List", {}).get("value", [])}
+    text = (text + " ".join(people)).lower()
+    # Said another way in the game's own files, or only in dialog.tlk.
+    known = {"many-starred cloak", "druid circle", "ferryman", "ferrymen", "uncus riverdweller", "house of tyr", "adventurer's academy"}
+    missing = [n for r in facts_file()["facts"] for n in r["names"] if n.lower() not in text and n.lower() not in known]
+    assert not missing
+
+
+def test_facts_give_nothing_away():
+    """Nobody tells where a missing or wanted person is, or what happens later."""
+    text = json.dumps(facts_file()["facts"]) + (tfn.ROOT / "roleweaver/places.json").read_text(encoding="utf-8")
+    for name in ("Terari", "Bree", "Orlane", "Delilah", "Stirge", "Yesgar", "Zor", "Wyvern", "Desther", "Maugrim", "Morag",
+                 "Aarin", "Layenne", "Setara", "Hideout", "Lair", "Cave", "Silverback", "Karlat", "Ferdinand"):
+        assert not re.search(rf"\b{name}\b", text), name
+
+
+@pytest.mark.parametrize("question, answer", [
+    ("who runs Twenty in a Quiver?", "Jerol"),
+    ("where can i buy armor", "Shining Knight"),
+    ("Who sells armour in Highcliff?", "Edario"),
+    ("is there an inn in thundertree", "Brown Horse"),
+    ("how do i get to helms hold", "Neverwinter Southeast Road"),
+    ("Who is Kendrik?", "mayor of Port Llast"),
+    ("Tell me about Neverwinter Wood", "druids"),
+])
+def test_lookup_finds_what_was_asked(question, answer):
+    found = lookup.Lookup().find(question)
+    assert answer in " ".join(found) or any(answer in n for n in lookup.Facts().places.get("Helm's Hold - Road", []))
+    assert len(found) <= lookup.LIMIT
+
+
+@pytest.mark.parametrize("line", [
+    "Hello Tomi.", "How are you?", "Got a story for me?", "You go first then.", "I heard something.", "Nice work back there!",
+    "Look at all this gold!", "Open the chest.", "Where is Terari?", "Do you know Garrick of Silverhollow?", "Will you marry me?",
+])
+def test_lookup_stays_quiet_when_there_is_nothing(line):
+    assert lookup.Lookup().find(line, area=AREA) == []
+
+
+def test_lookup_follows_the_talk_and_the_place():
+    look = lookup.Lookup()
+    assert "Jerol" in " ".join(look.find("And who runs it?", before="Is Twenty in a Quiver any good?"))
+    assert look.find("Lovely weather.", before="Is Twenty in a Quiver any good?") == []
+    assert "Seedy Tavern" in look.find("What is this place?", area=AREA)[0]
+    assert "Ophala" not in " ".join(look.find("Who are Ophala and the Seer?", only="Underdark"))
+
+
+def test_facts_reach_the_ai_in_one_request(app, monkeypatch):
+    prompts, _ = say(app, "Tomi, who sells bows?", monkeypatch, "Jerol, in the Docks.")
+    told = prompts[0][0]["content"]
+    assert len(prompts) == 1 and "Jerol sells bows" in told and told.index("WHAT YOU KNOW") > len(told) / 2
+    told = say(app, "Ever been to Silverhollow?", monkeypatch, "Never heard of it.")[0][0][0]["content"]
+    assert "Jerol sells bows" not in told and "one you've never heard of" in told
+    app.knows = {"hen_tomi": "Underdark"}
+    assert "Jerol sells bows" not in say(app, "Who sells bows?", monkeypatch, "No idea.")[0][0][0]["content"]
+
+
+def test_familiars_get_facts_too(app, monkeypatch):
+    assert "Jerol sells bows" in pet(app, "Quoth, who sells bows?", monkeypatch, '{"speech": "Jerol.", "action": ""}')[0]
+
+
+def test_examples_name_no_job_that_does_not_exist():
+    """Small models repeat these when someone asks what to do."""
+    for npc, row in run.load()["npcs"].items():
+        for e in row["examples"]:
+            if "next" in e.get("heard", ""):
+                assert not re.search(r"\b(?:captain|thief|bandits?|bridge|ring|medicine|silver)\b", e["says"]), (npc, e["says"])
+
+
+def test_an_npc_does_not_remember_what_it_made_up(app, monkeypatch):
+    say(app, "I grew up by the sea. And you?", monkeypatch, "I lost my old friend Garrick at the mill in Silverhollow. I promise I'll go back.")
+    for i in range(9):
+        say(app, f"Nice day number {i}.", monkeypatch, "Aye.")
+        app.request_budget.players.clear()
+    told = json.dumps(say(app, "Tell me about Garrick and Silverhollow. You promised!", monkeypatch, "Who?")[0][0][:2])
+    assert "old friend Garrick" not in told and "I promise I'll go back." in told and "I grew up by the sea." in told
+
+
+DUMP = """This file is a derivative work.
+
+# Tymora
+
+> Article source: https://forgottenrealms.fandom.com/wiki/Tymora
+
+Tymora () was the goddess of good luck in the whole of the Faerûnian pantheon. In 1400 DR she moved to another house entirely.
+
+## Worship
+{long}
+
+# Aribeth de Tylmarande
+
+> Article source: https://forgottenrealms.fandom.com/wiki/Aribeth
+
+Lady Aribeth de Tylmarande was a paladin of Tyr who came to a sad and terrible end.
+{long}
+
+# Bridge
+
+> Article source: https://forgottenrealms.fandom.com/wiki/Bridge
+
+Bridges were built over a river, and a bridge was often made of stone. A bridge could also be wood, and every bridge needs a bridge keeper.
+{long}
+
+# New Town
+
+> Article source: https://forgottenrealms.fandom.com/wiki/New_Town
+
+New Town was a large town that was founded in 1451 DR by a group of brave settlers from the south.
+{long}
+
+# Rob
+
+> Article source: https://forgottenrealms.fandom.com/wiki/Rob
+
+Rob was a farmer of the town of Ghars in Cormyr, and not many people ever heard about him.
+""".replace("{long}", "Tymora " * 400)
+
+
+def test_the_wiki_is_only_fetched_when_it_is_not_there(tmp_path):
+    calls = []
+
+    def fetch(folder):
+        calls.append(1)
+        with zipfile.ZipFile(folder / "forgottenrealms_pages.zip", "w") as box:
+            box.writestr("pages.md", DUMP)
+        return folder / "forgottenrealms_pages.zip"
+
+    assert "Downloaded" in wiki.prepare(tmp_path, fetch)
+    assert wiki.prepare(tmp_path, fetch) == "The wiki is ready."
+    (tmp_path / "wiki.db").unlink()
+    assert wiki.prepare(tmp_path, fetch).startswith("Made wiki.db")  # from the dump that's still there
+    (tmp_path / "forgottenrealms_pages.zip").unlink()
+    assert wiki.prepare(tmp_path, fetch) == "The wiki is ready."  # the database is enough
+    (tmp_path / "mine.md").write_text(DUMP.replace("good luck", "bad luck"), encoding="utf-8")
+    assert "mine.md" in wiki.prepare(tmp_path, fetch)
+    assert len(calls) == 1
+    assert "bad luck" in lookup.Lookup(tmp_path / "wiki.db").find("Who is Tymora?")[0]
+
+
+def test_what_the_wiki_tells_and_what_it_keeps_quiet(tmp_path):
+    (tmp_path / "pages.md").write_text(DUMP, encoding="utf-8")
+    wiki.prepare(tmp_path, None)
+    look = lookup.Lookup(tmp_path / "wiki.db")
+    assert look.find("who is tymora") == ["Tymora: Tymora was the goddess of good luck in the whole of the Faerûnian pantheon."]
+    assert "sad and terrible" not in " ".join(look.find("Who is Aribeth de Tylmarande?"))  # ours, and it's a spoiler
+    assert look.find("Have you been to New Town?") == []  # not built yet
+    assert look.find("Let's rob that beggar") == []  # nobody knows that farmer
+    assert look.find("Mind the bridge!") == [] and look.find("What is a bridge?")
+    assert lookup.Lookup().find("who is tymora") == []  # off
+
+
+def test_a_bad_download_is_thrown_away(tmp_path):
+    (tmp_path / "evil.bin").write_bytes(b"not the wiki")
+    folder = tmp_path / "wiki"
+    folder.mkdir()
+    with pytest.raises(ValueError):
+        wiki.download(folder, url=(tmp_path / "evil.bin").as_uri())
+    assert not list(folder.iterdir())
+
+
+def test_the_wiki_is_off_by_default():
+    template = (tfn.ROOT / "config/roleweaver-template.env").read_text(encoding="utf-8")
+    env = dict(line.split("=", 1) for line in template.splitlines() if "=" in line and not line.startswith("#"))
+    assert not run.wants_wiki(env) and not run.wants_wiki({}) and run.wants_wiki({"ROLEWEAVER_WIKI": "y"})
