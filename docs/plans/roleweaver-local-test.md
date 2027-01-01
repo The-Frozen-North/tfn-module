@@ -7,7 +7,7 @@ Use the biggest model you have for this session. It has to judge what Haiku writ
 ## Rules
 
 - Work in a fresh copy of the repo. Don't touch the maintainer's own checkout, other than to copy the files named below from it.
-- Never stop, start or change a live server. Ask before you stop a dev server that's already running.
+- Never stop, start or change a live server. You can stop, start and restart dev servers and their containers whenever you need to.
 - Never print, log or commit what's in `.env` or `config/roleweaver.env`. They have keys in them.
 - Commit fixes to `roleweaver-facts`. Ask before you push. Don't open a pull request, and never touch `master`.
 - CLAUDE.md applies. Every bug you fix gets a test that fails without the fix.
@@ -135,7 +135,7 @@ If the right fact was found and the answer is still wrong, the prompt in `rolewe
 
 ## 7. The dev server
 
-Needs Docker Desktop. All our servers use port 5134, and every copy of the repo uses the same container names. So if a server is running, ask before you go on.
+Needs Docker Desktop. All our servers use port 5134, and every copy of the repo uses the same container names. Stop any server that's already running before you start another; you can start it again afterwards.
 
 1. Delete `.build/roleweaver/wiki`, so you see the service download it by itself.
 2. Build a small module. The first time takes a few minutes: `python tools/dev_module.py core core_blade`
