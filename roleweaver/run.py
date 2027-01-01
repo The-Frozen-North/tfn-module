@@ -68,6 +68,8 @@ def settings(env):
             max_output_tokens=1024,
             request_timeout=45,
             token_limit_parameter="max_completion_tokens" if kind == "openai" else "max_tokens",
+            # Small models at home talk nonsense at their usual settings. Some hosted ones refuse these.
+            sampling=dict(temperature=0.7, top_p=0.8) if kind == "lmstudio" else {},
         )
     return config
 
@@ -81,15 +83,22 @@ def opens_up():
     return {key: npc["opens_up"] for key, npc in load()["npcs"].items() if npc.get("opens_up")}
 
 
+def examples():
+    """Lines that show how an NPC sounds. Kept out of the profile because they only make sense as pairs."""
+    return {key: npc["examples"] for key, npc in load()["npcs"].items() if npc.get("examples")}
+
+
 def profiles():
     """World lore for everyone, and one profile per NPC with its group's text mixed in."""
     data = load()
     rows = []
     for key, npc in data["npcs"].items():
-        text = {k: v for k, v in npc.items() if k not in ("group", "opens_up")}
+        text = {k: v for k, v in npc.items() if k not in ("group", "opens_up", "examples", "length")}
         group = data["groups"][npc["group"]] if "group" in npc else {}
         for part in ("lore", "guidance"):
-            pieces = (text.get(part), group.get(part), data["guidance"] if part == "guidance" else "")
+            pieces = [text.get(part), group.get(part)]
+            if part == "guidance":
+                pieces += [npc.get("length", data["length"]), data["guidance"]]
             text[part] = " ".join(p for p in pieces if p)
         rows.append(dict(text, id=key, mode="auto", boundaries=NOTHING_ELSE))
     return data["world"], rows
@@ -119,6 +128,8 @@ def seed(app):
     app.persist_actions()
     app.opens_up = opens_up()
     app.set_setting("tfn_opens_up", app.opens_up)
+    app.examples = examples()
+    app.set_setting("tfn_examples", app.examples)
     app.set_setting("tfn_seed", dict({row["id"]: row for row in rows}, lore=lore))
 
 

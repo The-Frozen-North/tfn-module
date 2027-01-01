@@ -29,5 +29,9 @@ void main()
     story=JsonObjectSet(story,"actions",JsonArray());
     story=JsonObjectSet(story,"read_only_quests",JsonInt(1));
     story=JsonObjectSet(story,"about",JsonString("Every unfinished quest in the speaker's own journal. 'You' in an entry means the speaker."));
+    // Tomi says m'lord or m'lady, like in his own conversation.
+    int gender=GetGender(OBJECT_SELF);
+    if(gender==GENDER_MALE)story=JsonObjectSet(story,"speaker_is",JsonString("a man"));
+    else if(gender==GENDER_FEMALE)story=JsonObjectSet(story,"speaker_is",JsonString("a woman"));
     SetLocalString(OBJECT_SELF,"rw_story",JsonDump(JsonObjectSet(story,"quests",quests)));
 }

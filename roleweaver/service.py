@@ -107,6 +107,7 @@ class Service(
         self.control_sessions = self.setting("control_sessions", {})
         self.startup_auto = self.setting("startup_auto", True)
         self.opens_up = self.setting("tfn_opens_up", {})  # From npcs.json, see run.py
+        self.examples = self.setting("tfn_examples", {})
         self.suppressed_session = self.setting("suppressed_session", "")
         self.world_session = ""
         self.dms = {}
@@ -839,6 +840,7 @@ class Service(
                 party_option=event.get("party_option", ""),
                 field_orders=event.get("field_orders"),
             )
+            profile["examples"] = self.examples.get(npc, [])
             self.director_chat(npc, player, event)
             profile["story"] = story.context(event.get("story"))
             # The game only sends the journal when the speaker is who hired them. Without

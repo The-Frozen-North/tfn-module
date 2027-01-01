@@ -283,12 +283,23 @@ def unfence(text):
     return match[1] if match else text
 
 
+# What a model says to itself about the job, and never what an NPC would say out loud.
+THINKING = re.compile(
+    r"\bthe (?:user|player) (?:asked|asks|said|says|wants|is asking)\b|\b(?:in|out of|break(?:ing)?) character\b"
+    r"|\b(?:under|about|max|at most) \d+ words\b|\bI (?:need|have|should|must)(?: to)? (?:answer|reply|respond) as\b",
+    re.I,
+)
+
+
 def local_action_reply(text):
     """Local models often answer in plain prose. Speak it, with no game action."""
     text = unfence(text).strip()
     # Some think out loud first and then give a proper answer. Keep only the answer.
     if match := re.search(r'\{\s*"(?:speech|action)"[^{}]*\}\s*$', text):
         text = match[0]
+    # Only thoughts and no answer, or thoughts in place of one. Not valid, so it's asked again.
+    if THINKING.search(text):
+        return "{}"
     # Anything that resembles JSON still goes through the strict parser and retry.
     if re.search(r'[{}\[\]`]|"(?:speech|action)"', text):
         return text
@@ -703,6 +714,18 @@ def reply(config, profile, memories, transcript):
             "Use a gesture: action only when its description fits this moment, not on every reply. Use a relevant requested operation when available. Approved actions: "
             + json.dumps(profile["controlled_actions"])
         )
+    if profile.get("examples"):
+        # Last, because models copy the style of what they read last.
+        system += (
+            "\nHOW YOU SOUND. Other conversations, only to show your voice. None of this has been said here, and the people in it are strangers:\n"
+            + "\n".join(
+                "They: " + e["heard"] + "\nYou: " + e["says"]
+                for e in profile["examples"]
+            )
+            + "\nMatch the rhythm, the words and the kind of joke. Never reuse these lines or what happens in them: make up your own. "
+            "Your earlier replies in this conversation may have drifted from this voice. Go by the examples, and don't open the way your last reply did. "
+            "Answer what was just said and nothing else. Don't steer the talk to a quest unless they ask what to do."
+        )
     messages = [{"role": "system", "content": system}]
     if recall:
         messages.append(
@@ -740,6 +763,7 @@ def reply(config, profile, memories, transcript):
             "messages": messages,
             token_parameter: int(config.get("max_output_tokens", 180)),
             **(json_format(config) if profile.get("controlled_actions") else {}),
+            **config.get("sampling", {}),
         }
     ).encode()
     headers = {"Content-Type": "application/json"}

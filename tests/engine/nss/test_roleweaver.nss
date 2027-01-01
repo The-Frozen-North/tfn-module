@@ -10,10 +10,15 @@ void Addressed(string sText, int bWant)
     CheckInt(RWNameMatch(RWAddress(sText), RWTrimAddress(sText), oTomi) > 0, bWant, "'" + sText + "' speaks to Tomi");
 }
 
+// Reading the whole journal is slow, so StoryStage keeps this from its own read.
+string sSpeakerIs;
+
 // What a talking NPC would be told about q_auril: 0 nothing, or the stage whose text it is.
 int StoryStage(object oPC)
 {
-    json jQuests = JsonObjectGet(RWStory(oPC), "quests");
+    json jStory = RWStory(oPC);
+    sSpeakerIs = RWS(jStory, "speaker_is");
+    json jQuests = JsonObjectGet(jStory, "quests");
     int i;
     for (i = 0; i < JsonGetLength(jQuests); i++)
     {
@@ -114,6 +119,7 @@ void main()
     CheckString(RWSpokenPunctuation("<cABC>Hi <CUSTOM1></c>"), "cABCHi CUSTOM1/c", "answers can't carry colours or tokens");
 
     CheckInt(StoryStage(oPC), 0, "a quest they don't have isn't mentioned");
+    CheckString(sSpeakerIs, GetGender(oPC) == GENDER_FEMALE ? "a woman" : "a man", "Tomi knows whether to say m'lord or m'lady");
     SetQuestEntry(oPC, "q_auril", 1);
     CheckInt(StoryStage(oPC), 1, "an active quest is read from the journal");
     SetQuestEntry(oPC, "q_auril", 2);

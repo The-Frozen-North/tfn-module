@@ -63,6 +63,8 @@ They can't pick up, hand over or trade items, and they won't list what's in a ch
 
 Ask a henchman you hired, or your familiar, what to do next and they'll go by your journal. They get the name and current entry of each unfinished quest and bounty you have, so they can't spoil later stages. With a very full journal, the last ones are sent by name only.
 
+They also hear whether you play a man or a woman, so Tomi can say m'lord or m'lady.
+
 They open up more to whoever hired them. Daelan, Linu, Sharwyn and Tomi go by their personal quests: once you've heard the tale they'll talk about it freely, and once you've brought back what they lost they'll tell you the rest of their past. The other henchmen tell theirs to anyone who hired them. If your journal is so full that entries go by name only, the last part stays shut until there's room.
 
 They only read it. Taking a quest, handing it in and getting the reward still happen in the normal conversations. A henchman nobody hired, or one hired by someone else, doesn't see your journal.
@@ -107,7 +109,7 @@ The game makes the list of things that can be done and checks it again before do
 | [rw_item_ai](../../src/nss/rw_item_ai.nss), [rw_supplies](../../src/nss/rw_supplies.nss) | Using their own potions and kits |
 | [rw_health](../../src/nss/rw_health.nss) | Tells the dashboard which NWNX plugins are loaded |
 | [run.py](../../roleweaver/run.py) | Reads the settings, loads the personalities, starts the service |
-| [npcs.json](../../roleweaver/npcs.json) | The personalities. `world` and `guidance` are for everyone, and a group like `henchmen` for whoever is in it. `opens_up` is what someone only tells whoever hired them |
+| [npcs.json](../../roleweaver/npcs.json) | The personalities. `world` and `guidance` are for everyone, and a group like `henchmen` for whoever is in it. `opens_up` is what someone only tells whoever hired them, and `examples` shows how they sound |
 | `roleweaver/` | Role Weaver's service. Plain Python, nothing to install |
 
 The service runs outside the game because NWScript would freeze the server while it waited for an AI.
@@ -130,7 +132,7 @@ A familiar's ID comes from the player's CD key, the character's name and the kin
 
 ## Privacy
 
-What a player says to an NPC goes to whichever AI you set up, with the names of nearby NPCs and objects. Talking to a henchman you hired or to your familiar also sends your unfinished journal entries. CD keys are never sent. A character's name is sent if they type it, or when whoever hired the henchman gives an order that could be aimed at them, like "heal me". Conversations are saved under a scrambled player ID, but the text itself is readable, so treat the data folder like the player databases. Tell your players before you turn this on.
+What a player says to an NPC goes to whichever AI you set up, with the names of nearby NPCs and objects. Talking to a henchman you hired or to your familiar also sends your unfinished journal entries and whether your character is a man or a woman. CD keys are never sent. A character's name is sent if they type it, or when whoever hired the henchman gives an order that could be aimed at them, like "heal me". Conversations are saved under a scrambled player ID, but the text itself is readable, so treat the data folder like the player databases. Tell your players before you turn this on.
 
 ## Adding an NPC
 
@@ -141,9 +143,21 @@ What a player says to an NPC goes to whichever AI you set up, with the names of 
 ### Writing a good one
 
 - `lore` is what they know and who they are. Give them people, places and opinions, since that's what players ask about. An answer can only be as good as what's in here, and the AI makes things up to fill the gaps.
+- `voice` and `examples` decide whether they sound like themselves. Read all their lines in the game first and write down what they do: favourite words, how a joke works, what they never say. "Cheeky street talk" gives you any rogue. Tomi is the one to copy, he's the only one with examples so far.
+- `examples` is a list of what someone said and what the NPC said back. Twenty or so works well. The AI gets them last, and they do more than any description. Mix short and long ones, and cover grief, insults, danger and things they won't do. If a word or a prop keeps coming back in the answers, it's in there too often.
+- `length` replaces the shared reply length for one NPC.
 - `opens_up` is a list of stories for whoever hired them. An entry with only `lore` is always open. One with `quest` needs that quest in the player's journal, by its journal name, and `journal` is a piece of text the entry has to contain. The AI isn't given a story that's still shut, so nobody can trick it out of them. They have no effect for NPCs nobody can hire.
 - `world` is common knowledge, and familiars get it too. Keep it to what people say in the street. Players are at different points in the story, so don't write what happens later or who is behind the plague.
 - Lore, guidance and the others are cut at 6,000 characters each once the group's text is added. The tests fail if that happens.
-- Use your own words. The game's dialogue isn't ours to copy.
+- Use your own words, in `examples` too. The game's dialogue isn't ours to copy.
+
+Hear the result without starting the game:
+
+```
+python dev/talk.py hen_tomi "Hello Tomi" "Got a story?"
+python dev/talk.py hen_tomi --all --save before.txt
+```
+
+`--all` runs a set of conversations that try to trip them up. Save one before your change and one after, and read them side by side. It talks to the AI in `config/roleweaver.env`, so a paid one costs a little.
 
 `tests/test_roleweaver.py` fails if someone is in one place and not the other. Every NPC on the list sends a small update once a second, so try it on the dev server before adding dozens.

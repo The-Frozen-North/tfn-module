@@ -176,6 +176,32 @@ def test_a_local_ai_can_think_out_loud_before_its_answer(app, monkeypatch):
     assert len(prompts) == 1 and [(c["text"], c["order_action"]) for c in sent] == [("Right away.", "order:0:open")]
 
 
+@pytest.mark.parametrize("thought", [
+    "I need to answer as Tomi. The user asked about the plague, so keep it under 25 words.",
+    '{"speech": "The user wants a story. Stay in character.", "action": ""}',
+])
+def test_a_local_ai_never_says_its_thoughts_out_loud(app, monkeypatch, thought):
+    app.event(dict(kind="hello", npc="", session="s", epoch=0, tick=10, world="tfn", actions_protocol=6,
+                   conversation_protocol=2, conversation_revision=app.conversation_revision))
+    prompts, sent = say(app, "Does it ever get to you?", monkeypatch, thought)
+    assert len(prompts) == 2 and not [c for c in sent if "user" in c["text"]]
+
+
+def test_examples_of_how_someone_sounds_reach_the_ai(app, monkeypatch):
+    lines = run.examples()["hen_tomi"]
+    prompt = say(app, "Hello.", monkeypatch, "Oy!")[0][-1][0]["content"]
+    assert all(f"They: {e['heard']}\nYou: {e['says']}" in prompt for e in lines)
+    app.examples = {}
+    assert lines[0]["says"] not in say(app, "Hello.", monkeypatch, "Oy!")[0][-1][0]["content"]
+
+
+def test_an_npc_can_have_their_own_reply_length():
+    data, rows = run.load(), {r["id"]: r["guidance"] for r in run.profiles()[1]}
+    own = data["npcs"]["hen_tomi"]["length"]
+    assert own in rows["hen_tomi"] and data["length"] not in rows["hen_tomi"]
+    assert data["length"] in rows["hen_linu"] and own not in rows["hen_linu"]
+
+
 def test_gestures_reach_servers_that_ran_before_there_were_any(app):
     old = actions.policy(dict(actions.DEFAULT_POLICY, inventory=dict(inventory.DEFAULT, self_care="orders")), {})
     app.action_config["npcs"].update(hen_tomi=old, hen_linu=dict(old, follow=True))
