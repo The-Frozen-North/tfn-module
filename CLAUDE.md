@@ -2,8 +2,6 @@
 
 A Neverwinter Nights: Enhanced Edition persistent world. The server is live with players, and their characters and saved data have to keep working after every change.
 
-Read [PROGRESS.md](PROGRESS.md) first, and update it before you stop.
-
 ## Rules that protect players
 
 - Saved names are frozen: quest tags, stage numbers, journal tags and every key in [docs/persistence.md](docs/persistence.md). Renaming one silently loses player data, so a rename needs a migration.
@@ -30,6 +28,8 @@ python -m pytest                              # data, golden and compile checks,
 python tests/engine/run.py                    # packs the module and tests it on a real server in Docker
 python tests/engine/run.py --no-pack test_xp  # one suite, when only the test changed
 ```
+
+Engine tests are the default. Use the real game as well when you change a window, a button, a conversation or a shop, or to look at your change while you work. [Which one to use](docs/testing.md#which-one-to-use) has the details.
 
 To see a change in the real game, start with [dev/README.md](dev/README.md). In short: `python dev/kit.py push` puts changed scripts on the running dev server, `python dev/kit.py do help` lists the cheats, and `game.py` in the cx checkout (`NWNCX` in `.env`) plays the game. You may always build cx, install it in the game and start the game for a test. If antivirus removes it, stop and ask.
 

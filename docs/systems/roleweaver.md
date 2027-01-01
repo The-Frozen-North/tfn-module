@@ -35,6 +35,7 @@ If your AI is on your home network and the service can't reach it, run `docker n
 - For the next three minutes you can leave the name out, still within 20 metres, unless another player is standing within 10 metres of you.
 - In party chat, say the name of a henchman in your party, or of your familiar. Distance and line of sight don't matter, and henchmen can be in another area. Your familiar still has to be in your area. You can leave the name out afterwards while you're the only player in the party.
 - They answer in the channel you used. A party chat answer goes to everyone in your party, wherever they are.
+- The first time someone hires a henchman while Role Weaver is on, a window asks if they want AI talk on. "Turn it on" and "Leave it off" set the same option, and the window tells them where to change it later. It only ever appears once per account. [testing.md](../testing.md#testing-the-first-henchman-ai-offer) has the in-game check.
 - Each player can turn it off for themselves with "NPCs Talk With AI" in Player Options. It's per account, like the other options. While it's off nothing they say goes to the AI, henchmen and their familiar don't answer them, and nobody can give their henchman spoken orders. The box only shows while the server has Role Weaver on.
 - "Goodbye" ends it.
 - If an answer takes a while they say "*They pause to think.*" first.
@@ -95,6 +96,7 @@ The game makes the list of things that can be done and checks it again before do
 | File | Job |
 |---|---|
 | [rw_init](../../src/nss/rw_init.nss) | Checks the setting when the module loads |
+| [hen_ai_ask](../../src/nss/hen_ai_ask.nss), [hen_ai_ask_evt](../../src/nss/hen_ai_ask_evt.nss) | The one-time first-henchman offer to turn AI talk on |
 | [rw_settings](../../src/nss/rw_settings.nss) | Which NPCs can talk, distances and Redis names |
 | [rw_core](../../src/nss/rw_core.nss) | Shared parts: hooking up NPCs, what they can see, sending events |
 | [rw_tick](../../src/nss/rw_tick.nss) | The one second timer. Reads commands, plays gestures and picks up NPCs that respawned |
@@ -120,7 +122,7 @@ The distances on the page's hearing tab are saved too, and saved ones win over t
 
 ## Saved data
 
-The game saves nothing. The service keeps profiles, conversations and memories in its data folder, `.build/roleweaver` on the dev server. Back it up with the other databases.
+The service keeps profiles, conversations and memories in its data folder, `.build/roleweaver` on the dev server. Back it up with the other databases. The game only keeps the player's AI Talk option and whether they have seen the first-henchman offer, with their other account options.
 
 An NPC's resref, such as `hen_tomi`, is their ID in there. There is no variable on the blueprint. Renaming a resref loses what that NPC remembers, and so does renaming a player's character.
 

@@ -52,7 +52,7 @@ Try it on `q_tomes`, `q_golems` and `b_goblin` before converting the rest. The f
 
 ### 0. Orientation
 
-`CLAUDE.md`, `PROGRESS.md` and the docs. Done when a new session can find where any quest advances using only the docs.
+`CLAUDE.md` and the docs. Done when a new session can find where any quest advances using only the docs.
 
 ### 1. Safety net
 

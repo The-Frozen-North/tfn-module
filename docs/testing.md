@@ -1,6 +1,19 @@
 # Testing
 
-There are two kinds of test. The data tests read the files in `src/` and take about a minute. The engine tests start a real server in Docker and run NWScript on it.
+There are three kinds of test. The data tests read the files in `src/` and take about a minute. The engine tests start a real server in Docker and run NWScript on it. The client tests play the real game on a dev server.
+
+## Which one to use
+
+| You changed | Use |
+|---|---|
+| Files in `src/`, any kind | Data tests, every time |
+| Quests, loot, XP, gold, saving, spawns or start-up | Engine tests |
+| A window, a button, a conversation or a shop | Engine test for the rules behind it, and a [client test](../dev/README.md#client-tests) for what the player clicks |
+| Anything, and you want to see it while you work | [The dev server loop](../dev/README.md#the-loop): push the script, teleport there, look |
+
+If an engine test can check it, write an engine test. They run in CI and start from a clean server every time. Client tests need Windows, the game and cx. They play one game at a time, don't run in CI, and depend on timing and on your dev character.
+
+Keep client tests few and short: one for each thing players do all the time, such as hiring, shopping or respawning. They catch what an engine test can't, such as a window that opens but ignores the click.
 
 ## Setup
 
@@ -53,6 +66,7 @@ The runner packs a copy of the module into `.build/test`, loads the seeded datab
 | `test_blueprints` | Every creature, item and placeable can be created |
 | `test_death` | XP and gold lost, death counts, and what respawning puts back |
 | `test_gold` | Charisma prices and rounding |
+| `test_hench_ai` | The first-henchman AI offer appears once and sets the option both ways |
 | `test_kill` | A real kill pays XP and moves a quest |
 | `test_loot` | Tier odds, gold ranges, and that each kind of loot drops |
 | `test_module` | Every area loads, shops have stock, every quest is restored at login |
@@ -65,9 +79,20 @@ The runner packs a copy of the module into `.build/test`, loads the seeded datab
 
 The suites use [NWNX TestPlayer](https://github.com/nwnxee/unified/pull/1923), a plugin that makes the server treat a creature as a logged-in player. It isn't merged into NWNX yet, so `tests/engine/Dockerfile` builds it from a fixed commit. `old-nwnx.sed` adapts it to the NWNX version our server uses.
 
-Fake players can hold gold, XP, items, journal entries and saved variables. They can't talk to NPCs, click windows, walk through area transitions or be DMs, and nothing about them is written to a character file. Those still need a person on the dev server.
+Fake players can hold gold, XP, items, journal entries and saved variables. They can't talk to NPCs, click windows, walk through area transitions or be DMs, and nothing about them is written to a character file. For those, use the real game: a [client test](../dev/README.md#client-tests), or a person on the dev server.
 
 Never turn the plugin on for the live server.
+
+### Testing the first-henchman AI offer
+
+`test_hench_ai` checks the server side in game: the offer only opens while Role Weaver is on, the account is marked so it can't open twice, and either answer changes the Player Options setting. It calls the same functions the window's event script uses, but a fake player can't click the real window. `dev/client_tests/hench_ai_offer.py` does that in the real game, see [dev/README.md](../dev/README.md). By hand, on a dev server with Role Weaver on:
+
+1. Log in with an account that has never been asked. Use a new account if you're re-testing, since the offer is remembered per account.
+2. Hire any henchman for the first time. A window named for that henchman should open and offer to turn AI talk on.
+3. Click **Leave it off**. The "NPCs Talk With AI" box in Player Options should be off, and the henchman should not answer with AI.
+4. Dismiss the henchman and hire another. The window should not open again.
+5. On another fresh account, click **Turn it on** instead. The "NPCs Talk With AI" box should be on, and the henchman should answer you in Talk.
+6. Dismiss and hire again. The window should not open again.
 
 ### Writing a suite
 

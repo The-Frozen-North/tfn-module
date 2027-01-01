@@ -313,3 +313,25 @@ def test_henchmen_hear_talk_up_to_20_metres():
     with pytest.raises(ValueError):
         conversation.settings(dict(conversation.DEFAULTS, hearing_range=31))
     assert "hearing > 30" in (tfn.NSS / "rw_talk_inc.nss").read_text(encoding="utf-8")
+
+
+def test_the_first_henchman_asks_once_about_ai_talk():
+    for name in ("hen_hire", "hen_hirepe", "hen_none_hire"):
+        code = tfn.script(tfn.NSS / f"{name}.nss")
+        assert code.index("SetMaster(") < code.index('ExecuteScript("hen_ai_ask", OBJECT_SELF)')
+
+    ask = tfn.script(tfn.NSS / "inc_hench_ai.nss")
+    assert 'GetLocalInt(GetModule(), "rw_on")' in ask
+    assert "HenchmanAIAsked(oPC)" in ask
+    assert ask.index("NuiCreate(") < ask.index('"option_rw_asked", TRUE')
+    assert "Player Options" in ask and 'NPCs Talk With AI' in ask
+
+    entry = tfn.script(tfn.NSS / "hen_ai_ask.nss")
+    assert "ShowHenchmanAIOffer(OBJECT_SELF)" in entry
+
+    evt = tfn.script(tfn.NSS / "hen_ai_ask_evt.nss")
+    assert '"turn_on"' in ask and '"leave_off"' in ask
+    assert 'AnswerHenchmanAIOffer(oPC, nToken, NuiGetEventElement())' in evt
+    assert 'SetCampaignInt(sKey, "option_rw_off", TRUE)' in ask
+    assert 'DeleteCampaignVariable(sKey, "option_rw_off")' in ask
+    assert 'SetLocalInt(oPC, "rw_off", bOff)' in ask

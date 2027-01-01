@@ -37,6 +37,7 @@ A window can skip all of this by passing an event script to `NuiCreate`. The fur
 | `maker2cntrl` | Maker dungeon control panel | [maker2_cntrl](../../src/nss/maker2_cntrl.nss) | [maker2cntrl_evt](../../src/nss/maker2cntrl_evt.nss) |
 | `plcraftwin` | Item appearance editor | [tmog_inc_layout](../../src/nss/tmog_inc_layout.nss) | `tmog_nui_event` |
 | `namepet` | Name a house pet | [dlg_name_pet_win](../../src/nss/dlg_name_pet_win.nss) | `name_pet_nui` |
+| `hen_ai_ask` | Offers to turn AI talk on after a first henchman is hired | [hen_ai_ask](../../src/nss/hen_ai_ask.nss) | [hen_ai_ask_evt](../../src/nss/hen_ai_ask_evt.nss) |
 | `moveplaceablewin` | Furniture editor | [placeable_edit](../../src/nss/placeable_edit.nss) | [placeable_nui](../../src/nss/placeable_nui.nss) |
 
 The appearance editor closes when a player changes area ([area_enter](../../src/nss/area_enter.nss)).

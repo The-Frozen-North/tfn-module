@@ -6,6 +6,7 @@ void main()
 
     IncrementPlayerStatistic(oPlayer, "henchman_recruited");
     SetMaster(OBJECT_SELF, oPlayer);
+    ExecuteScript("hen_ai_ask", OBJECT_SELF);
 
     ForceRest(OBJECT_SELF);
 }

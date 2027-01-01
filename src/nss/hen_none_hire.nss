@@ -8,5 +8,6 @@ void main()
     {
         IncrementPlayerStatistic(oPC, "henchman_recruited");
         SetMaster(OBJECT_SELF, oPC);
+        ExecuteScript("hen_ai_ask", OBJECT_SELF);
     }
 }
