@@ -136,7 +136,7 @@ class Wiki:
     def __init__(self, path):
         self.path, self.db, self.lock = Path(path) if path else None, None, threading.Lock()
 
-    def find(self, line, ours):
+    def find(self, line, ours, only=""):
         """Articles about what's named in the line. `ours` is a Facts, whose people and places it stays away from."""
         blocked = ours.ours
         if not self.path or not (self.db or self.path.exists()):
@@ -160,7 +160,14 @@ class Wiki:
                        or re.search(rf"\b(?:are|of|about|know|seen)(?: the| any)? {re.escape(n)}s\b", text))}
         # Names of our own take their words with them, so Neverwinter Wood never finds an article about wood.
         found, _ = spans(line, blocked | asking)
-        return [f"{rows[n][1]}: {rows[n][2]}" for n in found if n in asking and n not in blocked]
+        known = None
+        if only:
+            # A character who knows one region only gets wiki articles about things in its own facts there.
+            written = " ".join(
+                f"{r['text']} {key(' '.join(r['names']))}" for r in ours.rows if r["where"].startswith(only)
+            )
+            known = {n for n in asking if re.search(rf"(?<!\w){re.escape(n)}(?!\w)", written)}
+        return [f"{rows[n][1]}: {rows[n][2]}" for n in found if n in asking and n not in blocked and (known is None or n in known)]
 
 
 class Lookup:
@@ -177,7 +184,7 @@ class Lookup:
     def _find(self, line, area, only):
         facts, _ = self.facts.find(line, area, only)
         try:
-            return facts + self.wiki.find(line, self.facts)
+            return facts + self.wiki.find(line, self.facts, only)
         except sqlite3.Error as error:  # an NPC can do without it
             print(f"ERROR Couldn't read the wiki: {error}", flush=True)
             return facts

@@ -710,6 +710,26 @@ def test_the_wiki_is_only_fetched_when_it_is_not_there(tmp_path):
     assert "bad luck" in lookup.Lookup(tmp_path / "wiki.db").find("Who is Tymora?")[0]
 
 
+def test_the_wiki_follows_a_character_who_knows_one_region(tmp_path):
+    """A character who only knows one place doesn't get an article about another."""
+    (tmp_path / "pages.md").write_text(DUMP, encoding="utf-8")
+    wiki.prepare(tmp_path, None)
+    (tmp_path / "facts.json").write_text(
+        json.dumps({
+            "facts": [{"names": ["Tymora"], "where": "Neverwinter - Temple",
+                       "fact": "Tymora is worshipped at the temple."}],
+            "not_from_wiki": [], "hidden_places": [],
+        }),
+        encoding="utf-8",
+    )
+    (tmp_path / "places.json").write_text("{}", encoding="utf-8")
+    look = lookup.Lookup(tmp_path / "wiki.db")
+    look.facts = lookup.Facts(tmp_path)
+    assert "Tymora" in look.find("Who is Tymora?", only="Neverwinter")[0]
+    assert look.find("Who is Tymora?", only="Underdark") == []
+    assert look.find("What is a bridge?", only="Neverwinter") == []
+
+
 def test_what_the_wiki_tells_and_what_it_keeps_quiet(tmp_path):
     (tmp_path / "pages.md").write_text(DUMP, encoding="utf-8")
     wiki.prepare(tmp_path, None)
