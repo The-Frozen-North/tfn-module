@@ -2,6 +2,7 @@
 #include "inc_test"
 #include "rw_chat_inc"
 #include "inc_quest"
+#include "nwnx_util"
 
 object oTomi;
 
@@ -10,7 +11,7 @@ void Addressed(string sText, int bWant)
     CheckInt(RWNameMatch(RWAddress(sText), RWTrimAddress(sText), oTomi) > 0, bWant, "'" + sText + "' speaks to Tomi");
 }
 
-// Reading the whole journal is slow, so StoryStage keeps this from its own read.
+// From StoryStage's last read, so the journal is only read once per check.
 string sSpeakerIs;
 
 // What a talking NPC would be told about q_auril: 0 nothing, or the stage whose text it is.
@@ -118,7 +119,11 @@ void main()
 
     CheckString(RWSpokenPunctuation("<cABC>Hi <CUSTOM1></c>"), "cABCHi CUSTOM1/c", "answers can't carry colours or tokens");
 
+    // This runs while handling chat. A script that goes over the limit is stopped, and so is whatever called it.
+    int nBefore = NWNX_Util_GetInstructionsExecuted();
     CheckInt(StoryStage(oPC), 0, "a quest they don't have isn't mentioned");
+    int nUsed = NWNX_Util_GetInstructionsExecuted() - nBefore;
+    Check(nUsed < NWNX_Util_GetInstructionLimit() / 10, "reading the journal takes under a tenth of what a script may do", "used " + IntToString(nUsed));
     CheckString(sSpeakerIs, GetGender(oPC) == GENDER_FEMALE ? "a woman" : "a man", "Tomi knows whether to say m'lord or m'lady");
     SetQuestEntry(oPC, "q_auril", 1);
     CheckInt(StoryStage(oPC), 1, "an active quest is read from the journal");

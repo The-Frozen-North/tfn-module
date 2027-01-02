@@ -2,7 +2,7 @@
 // Runs on a player and leaves their unfinished quests in rw_story. It only reads: going
 // through GetQuestEntry could add journal entries.
 #include "nwnx_player"
-#include "util_i_csvlists"
+#include "util_i_strings"
 
 // The service drops the whole thing over 16000, so past this only the names go.
 const int RW_JOURNAL_LENGTH = 9000;
@@ -12,10 +12,15 @@ void main()
     object m=GetModule();
     string tags=GetLocalString(m,"quests")+","+GetLocalString(m,"bounties");
     json quests=JsonArray();
-    int i,used=0,count=CountList(tags);
-    for(i=0;i<count && used<14000;i++)
+    // Walks the list once. GetListItem starts from the front every time, and with every quest
+    // and bounty that used a quarter of what one script may do.
+    int start=0,used=0,length=GetStringLength(tags);
+    while(start<length && used<14000)
     {
-        string tag=GetListItem(tags,i);
+        int comma=FindSubString(tags,",",start);
+        if(comma==-1)comma=length;
+        string tag=TrimString(GetSubString(tags,start,comma-start));
+        start=comma+1;
         if(tag=="")continue;
         struct NWNX_Player_JournalEntry entry=NWNX_Player_GetJournalEntry(OBJECT_SELF,tag);
         if(entry.nUpdated==-1 || entry.sText=="" || entry.nQuestCompleted)continue;
